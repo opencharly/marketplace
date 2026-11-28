@@ -73,13 +73,12 @@ charly config openwebui --env-file .secrets --update-all
 charly start ollama openwebui
 ```
 
-### Full workstation (Ollama + Jupyter + Browser)
+### Full workstation (Ollama + Browser)
 ```bash
 charly config ollama
-charly config jupyter --update-all
 charly config selkies-desktop --update-all
 charly config openwebui --env-file .secrets --update-all
-charly start ollama jupyter selkies-desktop openwebui
+charly start ollama selkies-desktop openwebui
 ```
 
 ## LLM provider wiring
@@ -169,7 +168,7 @@ charly start openwebui
 Open WebUI receives:
 - `OLLAMA_BASE_URL=http://charly-ollama:11434` — local LLM inference
 - `TOOL_SERVER_CONNECTIONS=[...]` — MCP servers (chrome-devtools)
-- `CODE_EXECUTION_ENGINE=jupyter` — code execution via Jupyter
+- `CODE_EXECUTION_ENGINE=jupyter` — code execution via an externally provided Jupyter server (the entrypoint derives it when a jupyter MCP server is supplied; the retired image family is not required)
 
 ### `TOOL_SERVER_CONNECTIONS` shape
 

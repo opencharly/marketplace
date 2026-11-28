@@ -182,7 +182,7 @@ When deployed via `charly config ollama`, this box automatically provides `OLLAM
 charly config ollama --update-all
 ```
 
-This means containers like `jupyter-ml-notebook` automatically discover the Ollama endpoint without manual `OLLAMA_HOST` configuration.
+This means every deployed container that consumes the `env_provide` contract automatically discovers the Ollama endpoint without manual `OLLAMA_HOST` configuration.
 
 ## Related Candies
 
