@@ -1,6 +1,6 @@
 {
   "name": "charly-ollama",
-  "description": "Self-contained skills for running the ollama LLM-server image. Pair with charly-jupyter to expose Ollama models to Jupyter notebooks via the jupyter MCP.",
+  "description": "Self-contained skills for running the ollama LLM-server image. An externally provided jupyter MCP server can expose its models to notebooks.",
   "author": {
     "name": "opencharly"
   },
@@ -8,8 +8,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "OpenCharly Ollama",
-    "shortDescription": "Self-contained skills for running the ollama LLM-server image. Pair with charly-jupyter to expose Ollama models to Jupyter notebooks via the jupyter MCP.",
-    "longDescription": "Self-contained skills for running the ollama LLM-server image. Pair with charly-jupyter to expose Ollama models to Jupyter notebooks via the jupyter MCP.",
+    "shortDescription": "Self-contained skills for running the ollama LLM-server image. An externally provided jupyter MCP server can expose its models to notebooks.",
+    "longDescription": "Self-contained skills for running the ollama LLM-server image. An externally provided jupyter MCP server can expose its models to notebooks.",
     "developerName": "opencharly",
     "category": "images",
     "capabilities": [

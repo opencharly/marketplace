@@ -182,7 +182,7 @@ When deployed via `charly config ollama`, this box automatically provides `OLLAM
 charly config ollama --update-all
 ```
 
-This means containers like `jupyter-ml-notebook` automatically discover the Ollama endpoint without manual `OLLAMA_HOST` configuration.
+This means every deployed container that consumes the `env_provide` contract automatically discovers the Ollama endpoint without manual `OLLAMA_HOST` configuration.
 
 ## Related Candies
 
@@ -193,7 +193,6 @@ This means containers like `jupyter-ml-notebook` automatically discover the Olla
   backticks, not as `/charly-<plugin>:<skill>` references: neither candy declares a
   `skill:` entity, so a reference form would be a well-formed link to nothing and the
   docs generator's fail-closed gate rejects it.
-- `/charly-jupyter:notebook-ollama` — 6 Jupyter notebooks demonstrating Ollama APIs (requests, OpenAI, ollama lib, Anthropic, HuggingFace, GPU)
 
 ## Related Boxes
 

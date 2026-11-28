@@ -1,6 +1,6 @@
 {
   "name": "charly-openwebui",
-  "description": "Self-contained skills for the openwebui chat-frontend image. Consumes the jupyter MCP server (enable charly-jupyter alongside) for in-chat code execution.",
+  "description": "Self-contained skills for the openwebui chat-frontend image. Can use an externally provided jupyter MCP server for in-chat code execution.",
   "author": {
     "name": "opencharly"
   },
@@ -8,8 +8,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "OpenCharly Openwebui",
-    "shortDescription": "Self-contained skills for the openwebui chat-frontend image. Consumes the jupyter MCP server (enable charly-jupyter alongside) for in-chat code execution.",
-    "longDescription": "Self-contained skills for the openwebui chat-frontend image. Consumes the jupyter MCP server (enable charly-jupyter alongside) for in-chat code execution.",
+    "shortDescription": "Self-contained skills for the openwebui chat-frontend image. Can use an externally provided jupyter MCP server for in-chat code execution.",
+    "longDescription": "Self-contained skills for the openwebui chat-frontend image. Can use an externally provided jupyter MCP server for in-chat code execution.",
     "developerName": "opencharly",
     "category": "images",
     "capabilities": [

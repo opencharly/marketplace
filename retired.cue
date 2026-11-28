@@ -98,12 +98,32 @@ retired: [
 	"github.com/opencharly/plugin-appium",
 	"github.com/opencharly/plugin-jetkvm",
 	"github.com/opencharly/charly-jetkvm",
+	// The Jupyter/notebook/unsloth retirement (opencharly/opencharly#1358): these nine REPOS
+	// are retired, not deleted, and their tags stay cloneable. Eight held a pin in this repo's
+	// refs list and are dropped there in the same change; `layer-notebook-graph` never had a
+	// pin of its own, and is named HERE so a stale subpath pin in another source's closure can
+	// never republish it. `layer-llama-cpp` is NOT retired: the operator ruled its `llama-cpp`
+	// skill out of the retired family, and it moved to `family: ollama`.
+	"github.com/opencharly/pod-jupyter",
+	"github.com/opencharly/layer-jupyter-mcp",
+	"github.com/opencharly/layer-unsloth",
+	"github.com/opencharly/layer-notebook-graph",
+	"github.com/opencharly/layer-notebook-templates",
+	"github.com/opencharly/layer-notebook-finetuning",
+	"github.com/opencharly/layer-notebook-ollama",
+	"github.com/opencharly/layer-notebook-openrouter",
+	"github.com/opencharly/layer-notebook-llm-on-supercomputers",
 ]
 
 // Individual CARDS whose thing was consolidated or removed while its owner repo lives on
 // (opencharly/plugin-marketplace#64). Their nodes survive only in the owners' OLD tags; without
 // this list a stale edge could republish them, and the docs generator would project them.
 retired_skills: [
+	// The moved `llama-cpp` card under its OLD family/name, still reachable from stale
+	// `layer-llama-cpp` tags that sibling sources pin (opencharly/plugin-marketplace#71).
+	// The dedupe key includes the family, so without this the moved card cannot merge with the
+	// stale one and the generation refuses it.
+	"jupyter/llama-cpp",
 	// The stale jupyter-ml-notebook card: its owner (distro-fedora) deleted it at #137.
 	"jupyter/jupyter-ml-notebook",
 	// The AgentTeams phantoms: plugin-agentteams' main carries no skill; only old tags do.
