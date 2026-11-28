@@ -849,24 +849,6 @@
       ]
     },
     {
-      "name": "jupyter",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "jupyter-layer",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "jupyter-mcp",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "k3s",
       "files": [
         "SKILL.md"
@@ -1084,36 +1066,6 @@
     },
     {
       "name": "nodejs",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "notebook-finetuning",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "notebook-llm-on-supercomputers",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "notebook-ollama",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "notebook-openrouter",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "notebook-templates",
       "files": [
         "SKILL.md"
       ]
@@ -1639,12 +1591,6 @@
     },
     {
       "name": "udev",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "unsloth",
       "files": [
         "SKILL.md"
       ]

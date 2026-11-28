@@ -19,12 +19,12 @@ Plugins are sorted into **four use-case buckets**:
 | **commands** | "I want to run charly verbs" | `charly-agent`, `charly-authoring`, `charly-automation`, `charly-bpf`, `charly-build`, `charly-cache`, `charly-candy-cli`, `charly-cardwire`, `charly-check`, `charly-core`, `charly-feature`, `charly-pipeline`, `charly-pod-verbs`, `charly-review` |
 | **kind** | "I want to author the YAML schema for an entity" | `charly-image`, `charly-vm`, `charly-kubernetes`, `charly-local`, `charly-pod` |
 | **development** | "I'm a contributor working on the charly source code itself" | `charly-internals` |
-| **images** | "I want to deploy a specific image" | `charly-agentteams`, `charly-coder`, `charly-comfyui`, `charly-crabbox`, `charly-distros`, `charly-filebrowser`, `charly-hermes`, `charly-immich`, `charly-infrastructure`, `charly-jupyter`, `charly-languages`, `charly-ollama`, `charly-openclaw`, `charly-openwebui`, `charly-punktfunk`, `charly-selkies`, `charly-tools`, `charly-versa` |
+| **images** | "I want to deploy a specific image" | `charly-agentteams`, `charly-coder`, `charly-comfyui`, `charly-crabbox`, `charly-distros`, `charly-filebrowser`, `charly-hermes`, `charly-immich`, `charly-infrastructure`, `charly-languages`, `charly-ollama`, `charly-openclaw`, `charly-openwebui`, `charly-punktfunk`, `charly-selkies`, `charly-tools`, `charly-versa` |
 
 The layout is **flat** — every plugin sits at `<family>/` (no `charly-` prefix in directory
 names). The `charly-` prefix lives exclusively in each `plugin.json`'s `name:` field, which
 means every skill invocation is `/charly-<plugin>:<skill>` (e.g. `/charly-core:ssh`,
-`/charly-jupyter:jupyter`, `/charly-distros:arch`). The `category:` field in
+`/charly-languages:python-ml`, `/charly-distros:arch`). The `category:` field in
 `marketplace.json` provides the four-bucket grouping for the plugin manager UI.
 
 ## Install per harness
@@ -116,7 +116,6 @@ a corpus landing and the consumer's own PR.
 | **charly-languages** | — | Language images. |
 | **charly-infrastructure** | — | Infrastructure services. |
 | **charly-tools** | — | The CLI tools catalog (blogwatcher, charly, crabbox, cue, docs-site, dsh, dsh-cli, gifgrep, gogcli, goplaces, himalaya, mcporter, nano-pdf, ordercli, ripgrep, sag, sherpa-onnx, songsee, summarize, vscode, whisper, xurl, yay). |
-| **charly-jupyter** | — | JupyterLab + jupyter-mcp. |
 | **charly-coder** | — | Coder dev images. |
 | **charly-selkies** | — | Selkies virtual-desktop streaming. |
 | **charly-openclaw** | — | OpenClaw. |

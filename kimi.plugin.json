@@ -25,7 +25,6 @@
     "./immich/skills",
     "./infrastructure/skills",
     "./internals/skills",
-    "./jupyter/skills",
     "./kubernetes/skills",
     "./kubevirt/skills",
     "./languages/skills",

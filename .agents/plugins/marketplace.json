@@ -305,18 +305,6 @@
       "category": "development"
     },
     {
-      "name": "charly-jupyter",
-      "source": {
-        "source": "local",
-        "path": "./jupyter"
-      },
-      "policy": {
-        "installation": "INSTALLED_BY_DEFAULT",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "images"
-    },
-    {
       "name": "charly-kubernetes",
       "source": {
         "source": "local",

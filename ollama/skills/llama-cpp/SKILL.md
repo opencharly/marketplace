@@ -43,10 +43,6 @@ The user-phase tasks run after the pixi environment is established by the parent
 
 - `/charly-languages:python-ml` — via `candy: [llama-cpp]`
 
-## Related Candies
-
-- `/charly-jupyter:unsloth` — Fine-tuning (depends on llama.cpp for GGUF conversion)
-
 ## Used In Boxes
 
 - `/charly-languages:python-ml` (via `python-ml` metalayer)

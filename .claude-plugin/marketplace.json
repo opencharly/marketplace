@@ -381,7 +381,7 @@
     {
       "name": "charly-hermes",
       "source": "./hermes",
-      "description": "Self-contained skills for the hermes agent image (hermes + hermes-playwright variants). Consumes the jupyter MCP server for notebook manipulation — enable charly-jupyter alongside.",
+      "description": "Self-contained skills for the hermes agent image (hermes + hermes-playwright variants). Can use an externally provided jupyter MCP server for notebook manipulation.",
       "author": {
         "name": "opencharly"
       },
@@ -474,26 +474,6 @@
       "category": "development"
     },
     {
-      "name": "charly-jupyter",
-      "source": "./jupyter",
-      "description": "Self-contained skills + MCP wiring for the jupyter image family (jupyter, jupyter-ml, jupyter-ml-notebook, unsloth-studio). Ships the jupyter MCP server (port 8888).",
-      "author": {
-        "name": "opencharly"
-      },
-      "homepage": "https://github.com/opencharly/charly",
-      "repository": "https://github.com/opencharly/marketplace",
-      "license": "MIT",
-      "keywords": [
-        "charly",
-        "jupyter",
-        "notebooks",
-        "mcp",
-        "collaboration",
-        "ml"
-      ],
-      "category": "images"
-    },
-    {
       "name": "charly-kubernetes",
       "source": "./kubernetes",
       "description": "Schema authoring for `kind: kubernetes` — Kustomize manifests, cluster probes via the `kube:` check verb, and the helm words (`helm-release` install step + `helm:` check verb).",
@@ -567,7 +547,7 @@
     {
       "name": "charly-ollama",
       "source": "./ollama",
-      "description": "Self-contained skills for running the ollama LLM-server image. Pair with charly-jupyter to expose Ollama models to Jupyter notebooks via the jupyter MCP.",
+      "description": "Self-contained skills for running the ollama LLM-server image. An externally provided jupyter MCP server can expose its models to notebooks.",
       "author": {
         "name": "opencharly"
       },
@@ -603,7 +583,7 @@
     {
       "name": "charly-openwebui",
       "source": "./openwebui",
-      "description": "Self-contained skills for the openwebui chat-frontend image. Consumes the jupyter MCP server (enable charly-jupyter alongside) for in-chat code execution.",
+      "description": "Self-contained skills for the openwebui chat-frontend image. Can use an externally provided jupyter MCP server for in-chat code execution.",
       "author": {
         "name": "opencharly"
       },

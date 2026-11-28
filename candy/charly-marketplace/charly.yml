@@ -16,7 +16,7 @@ charly-marketplace:
             # referenced here … resolved to unknown candy" — described the pre-cutover SUBPATH
             # form's refusal and an older candy-resolution failure. Both are answered: the
             # subpath form stays refused by design, and the repo-root ref is now admitted.
-            - '@github.com/opencharly/pod-charly-hooks:v2026.332.0202'
+            - '@github.com/opencharly/pod-charly-hooks:v2026.332.1342'
             # layer-charly owns the `charly` skill (family tools). It had NO direct pin here,
             # so that skill was published from whatever tag a SIBLING pin's closure happened
             # to name — the hazard this list's own rule names ("a source reachable ONLY
@@ -31,8 +31,8 @@ charly-marketplace:
             - '@github.com/opencharly/distro-arch:v2026.330.1808'
             # The remaining distro-* image families own their OS/base skills too
             # (same wave as distro-arch).
-            - '@github.com/opencharly/distro-fedora:v2026.330.1904'
-            - '@github.com/opencharly/distro-cachyos:v2026.331.0903'
+            - '@github.com/opencharly/distro-fedora:v2026.332.1010'
+            - '@github.com/opencharly/distro-cachyos:v2026.332.1008'
             - '@github.com/opencharly/distro-debian:v2026.330.1905'
             - '@github.com/opencharly/distro-ubuntu:v2026.330.1558'
             # charly ITSELF is a DIRECT corpus source (issue opencharly/sdk#468, landed by
@@ -49,7 +49,7 @@ charly-marketplace:
             # and `plugin`), which carry this pin's corrected `spec/schema/*.cue` trigger instead
             # of the carrier's stale `sdk/schema/*.cue` (`go-quality`'s trigger is identical at
             # both sources, so its row does not move).
-            - '@github.com/opencharly/charly:v2026.331.1233'
+            - '@github.com/opencharly/charly:v2026.332.1150'
             # --- the post-migration source set at this end of the list (opencharly/opencharly#600).
             #
             # ONE rule, stated here once for the whole set: a skill reachable ONLY through
@@ -186,14 +186,14 @@ charly-marketplace:
             # replaces its "both harness-config surfaces" note with the single `.dsh/skills`
             # symlink-farm derivation. No other projection moves, and no trigger text
             # changed, so `DISPATCHER.md` and the catalogs are unchanged.
-            - '@github.com/opencharly/opencharly:v2026.332.0245'
+            - '@github.com/opencharly/opencharly:v2026.332.1237'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026331.1629'
+            - '@github.com/opencharly/spec:v0.2026332.1206'
             - '@github.com/opencharly/sdk:v0.2026331.837'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
@@ -221,14 +221,14 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-docs:v2026.328.0705'
             - '@github.com/opencharly/plugin-secrets:v2026.319.2321'
             - '@github.com/opencharly/plugin-settings:v2026.314.0715'
-            - '@github.com/opencharly/plugin-mcp:v2026.332.0351'
+            - '@github.com/opencharly/plugin-mcp:v2026.332.1000'
             # `layer-charly-check` ADVANCED to v2026.301.1748 (opencharly/layer-charly-check#55,
             # merged as ac220ea): that tag carries the `check` family's `beds-and-r10`
             # reference with the retired podman-era flag spelling replaced by the contract's
             # `--stage-parallelism` (opencharly/plugin-box#66 renamed the flag; the old tag
             # still published the pre-rename prose). The projection of this pin therefore
             # changes in this commit.
-            - '@github.com/opencharly/layer-charly-check:v2026.332.0350'
+            - '@github.com/opencharly/layer-charly-check:v2026.332.1034'
             # The Strata POD's split (opencharly/opencharly#1174): `layer-strata` now carries only
             # the ENGINE LAYER (`candy/strata`) and the `strata-layer` skill beside it, and the POD
             # — the image, the bed and the BOX SKILL — is `pod-strata`. Both are named here, and
@@ -254,19 +254,19 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-pipeline/candy/plugin-pipeline:v2026.324.0037'
             - '@github.com/opencharly/plugin-authoring/candy/plugin-authoring:v2026.314.0711'
             - '@github.com/opencharly/layer-kind:v2026.314.0707'
-            - '@github.com/opencharly/pod-charly-mcp:v2026.330.2226'
+            - '@github.com/opencharly/pod-charly-mcp:v2026.332.1013'
             - '@github.com/opencharly/layer-ripgrep:v2026.314.0709'
             - '@github.com/opencharly/layer-supervisord:v2026.330.2000'
             - '@github.com/opencharly/layer-nodejs:v2026.314.0707'
             - '@github.com/opencharly/layer-golang:v2026.314.0706'
             - '@github.com/opencharly/pod-pipewire:v2026.330.2232'
             - '@github.com/opencharly/layer-ffmpeg:v2026.314.0706'
-            - '@github.com/opencharly/layer-cuda:v2026.330.1221'
+            - '@github.com/opencharly/layer-cuda:v2026.332.1001'
             - '@github.com/opencharly/layer-socat:v2026.314.0709'
             - '@github.com/opencharly/layer-chrome:v2026.330.2007'
             - '@github.com/opencharly/layer-python:v2026.314.0709'
             - '@github.com/opencharly/layer-gemini:v2026.329.0559'
-            - '@github.com/opencharly/layer-nvidia:v2026.331.1949'
+            - '@github.com/opencharly/layer-nvidia:v2026.332.1338'
             # layer-cdi owns the CDI doctrine skill (`/charly-distros:cdi`) and `cdi-layer`. It was
             # reached only transitively, at tags older than the doctrine the pod/deploy skills cite
             # (the mount_setattr measurement and the two legal userns shapes), so it is pinned
@@ -293,7 +293,6 @@ charly-marketplace:
             - '@github.com/opencharly/layer-rocm:v2026.314.0709'
             - '@github.com/opencharly/layer-rpmfusion:v2026.330.2000'
             - '@github.com/opencharly/layer-asciinema:v2026.330.1949'
-            - '@github.com/opencharly/layer-jupyter-mcp:v2026.331.1951'
             - '@github.com/opencharly/layer-rust:v2026.314.0709'
             - '@github.com/opencharly/layer-blogwatcher:v2026.314.0704'
             - '@github.com/opencharly/layer-k3s:v2026.314.0707'
@@ -310,20 +309,17 @@ charly-marketplace:
             - '@github.com/opencharly/pod-sshd:v2026.330.1954'
             - '@github.com/opencharly/layer-libnotify:v2026.330.1954'
             - '@github.com/opencharly/layer-summarize:v2026.314.0710'
-            - '@github.com/opencharly/layer-llama-cpp:v2026.331.1958'
+            - '@github.com/opencharly/layer-llama-cpp:v2026.332.1333'
             - '@github.com/opencharly/layer-tailscale:v2026.321.1210'
             - '@github.com/opencharly/pod-testapi:v2026.328.0734'
             - '@github.com/opencharly/layer-charly-tools:v2026.314.0704'
             - '@github.com/opencharly/pod-traefik:v2026.328.0723'
             - '@github.com/opencharly/layer-typst:v2026.314.0710'
             - '@github.com/opencharly/layer-mcporter:v2026.314.0707'
-            - '@github.com/opencharly/layer-unsloth:v2026.331.1939'
             - '@github.com/opencharly/layer-nano-pdf:v2026.314.0707'
             - '@github.com/opencharly/layer-uv:v2026.328.0726'
             - '@github.com/opencharly/pod-valkey:v2026.314.0718'
-            - '@github.com/opencharly/layer-notebook-llm-on-supercomputers:v2026.331.1934'
-            - '@github.com/opencharly/layer-notebook-templates:v2026.331.2019'
-            - '@github.com/opencharly/pod-ollama:v2026.331.1947'
+            - '@github.com/opencharly/pod-ollama:v2026.332.1008'
             - '@github.com/opencharly/pod-virtualization:v2026.328.0755'
             - '@github.com/opencharly/layer-vscode:v2026.314.0710'
             - '@github.com/opencharly/layer-openclaw:v2026.327.0200'
@@ -350,22 +346,18 @@ charly-marketplace:
             - '@github.com/opencharly/layer-google-cloud-npm:v2026.314.0706'
             - '@github.com/opencharly/layer-himalaya:v2026.314.0706'
             - '@github.com/opencharly/pod-immich:v2026.331.0448'
-            - '@github.com/opencharly/pod-jupyter:v2026.331.1717'
             - '@github.com/opencharly/vm-k3s-agent:v2026.320.0528'
             - '@github.com/opencharly/vm-k3s-server:v2026.320.0528'
             - '@github.com/opencharly/layer-language-runtimes:v2026.328.1639'
-            - '@github.com/opencharly/layer-python-ml:v2026.330.2221'
+            - '@github.com/opencharly/layer-python-ml:v2026.332.1342'
             - '@github.com/opencharly/layer-tailscale-up:v2026.314.0710'
-            - '@github.com/opencharly/pod-hermes:v2026.330.2001'
-            - '@github.com/opencharly/layer-notebook-finetuning:v2026.330.1953'
-            - '@github.com/opencharly/pod-openwebui:v2026.331.0627'
+            - '@github.com/opencharly/pod-hermes:v2026.332.1006'
+            - '@github.com/opencharly/pod-openwebui:v2026.332.1010'
             - '@github.com/opencharly/layer-vectorchord:v2026.328.2251'
             - '@github.com/opencharly/layer-container-nesting:v2026.321.0754'
             - '@github.com/opencharly/layer-hermes-playwright:v2026.314.0706'
-            - '@github.com/opencharly/layer-notebook-ollama:v2026.331.2004'
             - '@github.com/opencharly/pod-github-runner:v2026.330.1220'
             - '@github.com/opencharly/pod-nested-podman-socket:v2026.314.0717'
-            - '@github.com/opencharly/layer-notebook-openrouter:v2026.331.1948'
             - '@github.com/opencharly/layer-punktfunk:v2026.330.1230'
             - '@github.com/opencharly/plugin-agentteams/candy/plugin-agentteams:v2026.330.1956'
             - '@github.com/opencharly/plugin-ollama/candy/plugin-ollama:v2026.314.0714'
@@ -460,7 +452,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-vm:v2026.319.0925'
             - '@github.com/opencharly/plugin-helm:v2026.314.0713'
             - '@github.com/opencharly/plugin-deploy-local:v2026.314.0712'
-            - '@github.com/opencharly/pod-hermes-full:v2026.330.2001'
+            - '@github.com/opencharly/pod-hermes-full:v2026.332.1011'
             - '@github.com/opencharly/layer-playwright:v2026.314.0709'
             - '@github.com/opencharly/layer-kubernetes:v2026.314.0707'
             - '@github.com/opencharly/pod-dbus:v2026.330.2233'
@@ -490,6 +482,14 @@ charly-marketplace:
             - '@github.com/opencharly/pod-wayvnc:v2026.331.1957'
             - '@github.com/opencharly/pod-kde-vnc:v2026.331.1657'
             - '@github.com/opencharly/pod-kde-vnc-cdp:v2026.331.1810'
+            # The Jupyter/notebook/unsloth retirement (opencharly/opencharly#1358). Nine repos
+            # are retired in `retired.cue`; EIGHT of them held a pin in this list and are
+            # dropped here (one of them never had a pin of its own). `layer-llama-cpp` is NOT
+            # retired: the operator ruled its `llama-cpp` skill never belonged to the retired
+            # family, so it moved to `family: ollama` and that family is gone. The producer refs
+            # above are advanced in the same change to the tags their own merges minted (the
+            # W3/W3b sources, the family move and the umbrella's W5), so a retired body cannot
+            # be republished from a stale tag.
         plan:
             - check: the marketplace corpus source resolves via the charly binary
               exit_status: 0
