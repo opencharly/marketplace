@@ -453,32 +453,43 @@ The playbook:
    download 404 as `tar: Child returned status 1`). With the store lock
    removed, RAM/disk/CPU have enough headroom that maxjobs of roughly
    20–24 runs cleanly.
-4b. **Serialize beds that share an exclusive host-resource token — the
-   second concurrency ceiling, orthogonal to the store lock.** A bed
-   declaring `requires_exclusive:` / `requires_shared:` on a resource
-   token (`nvidia-gpu` for the real GPU; a synthetic selector-less token
-   like `test-lock` for the arbiter/preempt beds) contends with every
-   other bed claiming the same token: the arbiter fast-fails a second
-   claim on a held exclusive token (`resource nvidia-gpu is held
-   EXCLUSIVELY by "<bed>" — cannot share it`, exit 1, zero build steps —
-   the bed never builds), because two live claims on one exclusive
-   resource is a contradiction, not a queue. So a parallel roster must
-   partition by token: each exclusive-token set runs as its own serial
-   group (one bed at a time), while different token groups and the
-   no-token pool run in parallel. On this repo: `nvidia-gpu` =
-   {`check-cachyos-{comfyui,immich}-pod`} — all
-   serial among themselves (a shared nvidia+CDI claim cannot overlap
-   another); `test-lock` = {`check-preempt-arbiter-pod`,
-   `check-preempt-live-pod`} — serial (GPU-free, so parallel with the
-   nvidia-gpu group). A read-only GPU detection bed
-   (`check-gpu-local`, `charly vm gpu status`) declares no token → parallel
-   pool. The signature that tells the two ceilings apart: `held
-   EXCLUSIVELY … cannot share` at the acquire step (arbiter → serialize the
-   token group) vs. `database is locked` mid-build (store lock →
-   `transient_store`). Never release a sibling's active lease to force a
-   parallel claim through — serialize the group instead (a stranded lease
-   from a killed claimant is cleared with `charly preempt restore`, not by
-   racing it).
+4b. **Serialize only `requires_exclusive:` claims — the second concurrency
+   ceiling, orthogonal to the store lock. `requires_shared:` claims are
+   REFCOUNTED and run concurrently.** A bed declaring `requires_exclusive:`
+   on a resource token (`nvidia-gpu` for a VM's VFIO binding; a synthetic
+   selector-less token like `test-lock` for the arbiter/preempt beds)
+   contends with every other exclusive claim on the same token: the arbiter
+   fast-fails a second claim on a held exclusive token (`resource nvidia-gpu
+   is held EXCLUSIVELY by "<bed>" — cannot share it`, exit 1, zero build
+   steps — the bed never builds), because two live EXCLUSIVE claims on one
+   resource is a contradiction, not a queue. So a parallel roster partitions
+   by exclusive token: each exclusive-token set runs as its own serial group
+   (one bed at a time), while different token groups and the no-token pool
+   run in parallel.
+
+   **A pod never declares `requires_exclusive:` for a GPU or host device.** A pod's GPU claim is
+   `requires_shared: [nvidia-gpu]`, which is REFCOUNTED: the arbiter flips the
+   IOMMU group vfio → nvidia+CDI at the FIRST claimant and back only when the
+   LAST releases, so any number of pods run CONCURRENTLY on the card (subject
+   to VRAM). On this repo, `check-cachyos-{comfyui,immich}-pod` and every
+   other GPU pod bed are `requires_shared`, so they run concurrently — they
+   are NOT a serial group. A pod bed declaring `requires_exclusive:` on a GPU
+   or host device is an R1 defect: change it to `requires_shared`. The
+   synthetic `test-lock` arbiter beds are the one exception: they claim a
+   selector-less test token exclusively to exercise the preempt path itself
+   and touch no device. `test-lock` =
+   {`check-preempt-arbiter-pod`, `check-preempt-live-pod`} is genuinely
+   exclusive (serial). A read-only GPU detection bed (`check-gpu-local`,
+   `charly vm gpu status`) declares no token → parallel pool.
+
+   The signatures that tell the ceilings apart: `held EXCLUSIVELY … cannot
+   share` at the acquire step (arbiter → serialize the exclusive token group)
+   vs. `database is locked` mid-build (store lock → `transient_store`). A
+   shared claim never produces `held EXCLUSIVELY` against another shared
+   claim. Never release a sibling's active lease to force a parallel claim
+   through — serialize only the exclusive group (a stranded lease from a
+   killed claimant is cleared with `charly preempt restore`, not by racing
+   it).
 4c. **A parallel long-bed roster is owned by the persistent session as N
    `run_in_background` tasks — never an agent-workflow fan-out
    for beds over 600s.** A sub-agent's internal `charly check run` is one
