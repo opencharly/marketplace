@@ -146,7 +146,8 @@ as an agent-team teammate.
   `kind:check-roster` entity: `charly check run <roster>`. The plugin engine
   (candy/plugin-check) enumerates every disposable bed (namespace-qualified),
   runs them on a bounded `lanes` worker pool, serializes beds sharing an
-  `requires_exclusive:`/`requires_shared:` token, refuses host-local beds by
+  `requires_exclusive:` token (a `requires_shared:` GPU claim is refcounted and
+  runs concurrently), refuses host-local beds by
   default, and aggregates honest exit codes. The former `/verify-beds` agent
   workflow is DELETED — the classifier (host-local refusal, token
   serialization, bounded parallelism) lives in the engine, not a workflow. An
