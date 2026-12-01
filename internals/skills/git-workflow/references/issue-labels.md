@@ -117,7 +117,7 @@ Both creation paths are mandatory-label:
    the audit maps exactly those answers — never a guess.
 2. **`node scripts/gh/cli.ts issue`** — the sanctioned agent path in the umbrella. It
    refuses to create without category, type, remedy/files and the cited rule (default
-   `none`). It also refuses without the RCA that R1 requires before any issue exists
+   `none`). It also refuses without the RCA that C1 requires before any issue exists
    (`--mechanism`, `--missed-control`, `--blast-radius`, `--root-fix`, `--evidence` or
    `--evidence-file`, and `--spike` — the spike's result or `none`), and without exactly
    one classification: `--blocking` assigns the filer and posts the `CLAIM` (the filer
@@ -236,7 +236,7 @@ violates.
 **Design debt** (non-conforming code not touched by the current change) carries the
 component's category and `type:fix` when a design decision is contradicted; a cleanup with
 no decision is `type:chore`. A change that touches non-conforming code conforms it or
-files the debt (R11); it never re-labels the debt as `design`.
+files the debt (C3); it never re-labels the debt as `design`.
 
 ## 10. A new repository
 

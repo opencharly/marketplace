@@ -36,9 +36,9 @@ boundary (a teammate hands off, or a session delegates a mid-flight unit),
 the durable carrier is the non-destructive git worktree — the uncommitted
 working tree on its `feat/<slug>` branch — plus a handoff package (the
 branch and absolute worktree path, the WIP state, the exact next steps, any
-captured patch). It is never a "checkpoint commit": un-R10'd non-docs code
+captured patch). It is never a "checkpoint commit": un-C11'd non-docs code
 cannot be committed at any honest tier — `syntax check only` pairs with "do
-not commit" and a runtime tier needs a live R10 that has not run, so the
+not commit" and a runtime tier needs a live C11 that has not run, so the
 fresh validator must reject it. The receiving agent reads the package,
 confirms the worktree (`git -C <path> status --short` lists the WIP), and
 continues from the working tree — the WIP was never at risk because
@@ -384,7 +384,7 @@ the hooks.
 | `pre-push-gate.sh` | `PreToolUse(Bash)` in `.claude/settings.json` (Claude Code), `~/.kimi-code/config.toml` (kimi) | blocks force-push and a direct push to `main` |
 
 Attribution identity/confidence, change class, CHANGELOG coverage,
-architecture, and R0–R12 evidence belong exclusively to the fresh
+architecture, and C0–C12 evidence belong exclusively to the fresh
 `pr-validator`; the hooks contain no duplicate policy regexes. The honest
 division of labor: **hooks guard command mechanics; agents judge policy and
 proof.**

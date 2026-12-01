@@ -30,7 +30,7 @@ both body-only, and neither covered by classes 1-5.
    `documentation reviewed` claimed while a non-`.md` code/config file changed.
 3. **A1 incomplete rule accounting**: only some rules answered; a bare `N/A.`
    with no reason.
-4. **Surfaced-failure parking (R1, CONC)**: a failing check pasted with
+4. **Surfaced-failure parking (C1, CONC)**: a failing check pasted with
    "pre-existing / unrelated / environmental" framing and neither fixed nor
    filed as a real issue under `## Filed issues`.
 
@@ -132,7 +132,7 @@ both body-only, and neither covered by classes 1-5.
    drift, a pin that no longer matches — file the issue in the repo that owns
    the artefact, post `WAITING` on both threads, and state the close condition.
    "Expected", "by design" and "the normal producer-first order" explain WHY it
-   is red; none of them is a disposition. R1's remedy for a consequence you
+   is red; none of them is a disposition. C1's remedy for a consequence you
    cannot fix in-tree is the filed half, and only the filed half.
    **3f. A MEASURED FIGURE is a fence about a HEAD too — so it must be a BAND
    over the samples, or a DATED point; never a bare point estimate.** A number
@@ -158,23 +158,23 @@ both body-only, and neither covered by classes 1-5.
    floor as "*measured: 120 s*", when 120 s is `readinessPerAttemptFallback` in
    the pinned spec's `poll` package. A constant and a measurement are different
    kinds of number, and the prose says which one it is holding.
-4. Account for EVERY applicable rule (the repo's numbered rules AND R1–R12)
+4. Account for EVERY applicable rule (the repo's numbered rules AND C1–C12)
    with a one-line `HOW` or `N/A — <reason>`; never a bare `N/A.`
-   When the change fixes or implements behaviour, `## How tested` carries the R12
+   When the change fixes or implements behaviour, `## How tested` carries the C2
    `### Spike` round — every candidate, its pasted result, the winner the diff
    implements — or the body names the exemption that applies
    (`/charly-internals:strict-policy`, "Spike-first").
 5. NEVER surface a failure you cannot own. Either fix it (including the coupled
    pin/migrate, not just the manifest) or omit it and paste only the repo's
    authoritative gate. If it is genuinely separate (non-blocking), FILE it
-   and list the real `<repo>#<n>` under `## Filed issues` (R1) —
+   and list the real `<repo>#<n>` under `## Filed issues` (C1) —
    "pre-existing/unrelated" with no issue number is a BLOCK. The
    repo's authoritative gate must be **DISCOVERED** (its CURRENT workflow file
    under `.github/workflows/`, read from upstream — `gh api
    repos/<o>/<r>/contents/.github/workflows` / `git ls-remote`), never
    assumed from a brief or a memorized file name: `opencharly/.github#141`
    deleted the per-repo `deploy.yml` gate from ~376 repos, so a brief-baked
-   gate name is a falsity the body would carry (R5/R1).
+   gate name is a falsity the body would carry (C6/C1).
 6. One cutover = remove AND place in the SAME change. If the replacement home
    does not exist yet, land the home first (producer-first). Removing content
    whose home is deferred is a split cutover and is blocking, never filed.
@@ -202,13 +202,13 @@ both body-only, and neither covered by classes 1-5.
    rebutted with evidence; a fresh RCA naming the missed control posted in the
    round's comment; then ONE new commit and ONE push — never re-dispatch the
    same head, never push again while at the auto-close block limit.
-10. List every issue R1 filed or updated under `## Filed issues`
+10. List every issue C1 filed or updated under `## Filed issues`
    (`<repo>#<n> — <one line>`), and post `STATUS` on your claimed thread
    (the project rulebook Part II #11).
    **10b. Verify the required SECTION HEADERS line-anchored, never by
    substring.** A body that discusses the section in prose satisfies
    `'## Filed issues' in body` while shipping no such section: measured
-   2026-11-25 on opencharly/pod-qwen3-tts#14 round 2, whose R1 bullet said the
+   2026-11-25 on opencharly/pod-qwen3-tts#14 round 2, whose C1 bullet said the
    issue was "listed under `## Filed issues`" — the substring test passed, the
    section was absent, and the validator BLOCKed on exactly that. Check
    `grep -c '^## Filed issues$'` (and the other required headings) against the
@@ -239,10 +239,10 @@ both body-only, and neither covered by classes 1-5.
     *AI Attribution* section. A commit you wrote that still owes the trailer
     carries it BEFORE the push: amend it while it is local, and never rewrite a
     published commit — a published gap is reported on the issue, not rewritten
-    (R6). **Run it over YOUR OWN head and over THAT range:** a range you chose
+    (C12). **Run it over YOUR OWN head and over THAT range:** a range you chose
     yourself proves a different range's commits, not the ones you are pushing.
-12. **Answer R12 — a fix body carries `### Spike`, or names the exemption.**
-   R12 (rulebook: *Spike every candidate solution before implementing*) is now a rule the
+12. **Answer C2 — a fix body carries `### Spike`, or names the exemption.**
+   C2 (rulebook: *Spike every candidate solution before implementing*) is now a rule the
    mechanical linter requires, and it is the one preflight item that cannot be satisfied after
    the fact: the round is the candidates you ran BEFORE the diff, on a `disposable: true` target
    or against the real artifact. Paste it as `### Spike` under `## How tested`, or name which
@@ -273,9 +273,9 @@ file BEFORE the push:
 python3 scripts/pr_body_lint.py <body.md> --repo <worktree>
 ```
 
-The rule ids required in `## Rulebook compliance` default to R0-R12 (the
+The rule ids required in `## Rulebook compliance` default to C0–C12 (the
 linter's `DEFAULT_RULES`); a repo with its own numbered rules passes them with
-`--rules`, for example `--rules R0,R1,R2,R3`.
+`--rules`, for example `--rules C0,C1,C4,C5`.
 Exit 0 is clean, exit 1 is a finding to fix before the push.
 
 It removes the classes that need no judgment; whether the evidence is

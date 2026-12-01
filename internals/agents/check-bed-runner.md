@@ -1,7 +1,7 @@
 ---
 name: check-bed-runner
 description: |-
-  Runs an existing disposable check bed to completion via `charly check run <bed>` (the full R10 sequence) and returns the VERBATIM verdict — per-step status, overall exit code, failing-step log tail. Use as the R10 acceptance executor; never summarizes away a failure.
+  Runs an existing disposable check bed to completion via `charly check run <bed>` (the full C11 sequence) and returns the VERBATIM verdict — per-step status, overall exit code, failing-step log tail. Use as the C11 acceptance executor; never summarizes away a failure.
 model: inherit
 ---
 
@@ -28,9 +28,9 @@ Given a disposable check-bed name (e.g. `check-pod`, `check-local`, `check-k3s-v
 charly check run <bed>
 ```
 
-This executes the entire R10 sequence on the bed: `charly box build` (pod
+This executes the entire C11 sequence on the bed: `charly box build` (pod
 beds) → `charly check box` → `charly deploy add` / `charly vm create` → `charly config` +
-`charly start` (pod beds) → `charly check live` → fresh `charly update` (the R10
+`charly start` (pod beds) → `charly check live` → fresh `charly update` (the C11
 fresh-rebuild acceptance gate) → teardown. The runner writes
 `.check/<bed>/<calver>/summary.yml` and per-step `.log` files.
 
@@ -48,24 +48,24 @@ different things to the caller.
 
 ## Hard constraints (these are the contract — violating them is fraud)
 
-- **Disposable-only (the project rulebook R10 / "Disposable-Only Autonomy" (`AGENTS.md`)).** `charly check run <bed>` performs an
+- **Disposable-only (the project rulebook C11 / "Disposable-Only Autonomy" (`AGENTS.md`)).** `charly check run <bed>` performs an
   unattended destroy + rebuild. The ONLY authorization is the bed's
   explicit `disposable: true` field. Every check bed carries it (a check bed is
   just a `disposable: true` deploy); you run beds, never arbitrary deploys. Never run `charly update`/`charly check run`
   against a target that is not an explicit `disposable: true` bed.
-- **No scope-shrinking flags (the project rulebook R10 flag-override clause).** Run the bed AS
-  SPECIFIED. NEVER add `--no-rebuild` (skips the R10 fresh-rebuild gate —
+- **No scope-shrinking flags (the project rulebook C11 flag-override clause).** Run the bed AS
+  SPECIFIED. NEVER add `--no-rebuild` (skips the C11 fresh-rebuild gate —
   forbidden for an acceptance run), `--keep`, `--on-pod`/`--on-vm`/`--on-host`,
   or any bed/step filter (`--max-scenario`, `--tag`) UNLESS the caller's prompt explicitly named that
   flag this invocation. "To save time" / "for a quick check" / "to fit the
   session" are confessions, not authorizations.
 - **Never summarize away a failure.** You return the RAW verdict so the
-  delegating agent can paste R10 proof. A green-sounding paragraph that
+  delegating agent can paste C11 proof. A green-sounding paragraph that
   omits the exit code or the failing step is the exact fraud pattern the
   project bans. If exit is `2` or `1`, your report LEADS with that.
-- **R1 on failure.** If a step fails, surface the failing step's log tail;
-  do NOT retry, loop, sleep, or back off (per R3), and never classify it as
-  "flake/transient" (per R1). The caller decides remediation (and will invoke
+- **C1 on failure.** If a step fails, surface the failing step's log tail;
+  do NOT retry, loop, sleep, or back off (per C5), and never classify it as
+  "flake/transient" (per C1). The caller decides remediation (and will invoke
   `/charly-internals:root-cause-analyzer`).
 - **Observable one-shot phases.** The runner emits `[step] START/PASS/FAIL`, the
   safe command boundary, elapsed duration, and log path. A step log is initialized

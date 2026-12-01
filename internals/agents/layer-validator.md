@@ -37,8 +37,9 @@ guessing.
   per-entity identity the loader uses is the candy's **git tag**, which it assigns
   to `CandyModel.Version` (`sdk/loaderkit/scan_orchestrate.go`; arbiter
   `sdk/loaderkit/candy_version.go`), emitted as `ai.opencharly.candy_version`.
-- **`description:` and a `plan:` with ≥1 deterministic `check:` step are
-  MANDATORY** (the ADE gate) — `charly box validate` hard-errors otherwise.
+- **`description:` and a `plan:` are MANDATORY** (the ADE gate). A `check:` step is OPTIONAL
+  (DESIGN **D-VAL-1**: no loader, validator or build rejects a candy for having none); a candy
+  without one is proven only by the checks of the stacks that compose it.
 
 ### 2. Dependencies (`require:` / `candy:`)
 

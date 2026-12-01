@@ -94,7 +94,7 @@ the checklist below.
 2. **Which family does it belong to** (`openclaw`, `strata`, `punktfunk`, …)?
    The family word is also the skill namespace (`/charly-<family>:<skill>`) and
    the corpus directory.
-3. **Which repo owns it?** One canonical owner per behaviour (the rulebook's R2);
+3. **Which repo owns it?** One canonical owner per behaviour (the rulebook's C4);
    every other repo *references* it by `@github.com/<owner>/<repo>:<vX.Y.Z>` or a
    namespace import.
 4. **Name it by its class.** Bare names are for core/contract (`charly`, `sdk`,

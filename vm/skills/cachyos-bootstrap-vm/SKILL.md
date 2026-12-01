@@ -40,7 +40,7 @@ the embedded `distro: cachyos` build vocabulary baked into the `charly` binary
 
 `check-cachyos-vm` is a `disposable: true` deploy (`vm: {from: cachyos-vm,
 disposable: true}`), so `charly -C box/cachyos check run check-cachyos-vm`
-runs the full R10 sequence unattended (the equivalent `charly update
+runs the full C11 sequence unattended (the equivalent `charly update
 check-cachyos-vm` rebuild also works, since the deploy is folded into the
 Deploy map).
 

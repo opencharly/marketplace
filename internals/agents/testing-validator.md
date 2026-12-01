@@ -1,7 +1,7 @@
 ---
 name: testing-validator
 description: |-
-  Confirms that features have been locally tested and verified (R10), inspecting the changed paths and the recorded evidence.
+  Confirms that features have been locally tested and verified (C11), inspecting the changed paths and the recorded evidence.
 model: inherit
 ---
 
@@ -27,7 +27,7 @@ Before declaring "working", verify ALL of these:
 8. No workarounds or hacks needed
 9. **Risk Driven Development (RDD) was applied** — every HIGH-RISK assumption was
    proven on a live bed, not accepted from docs or code. Low-risk orientation
-   ("what does layer X do") was a skill lookup (R0). Every high-risk assumption the
+   ("what does layer X do") was a skill lookup (C0). Every high-risk assumption the
    change rests on — including anything a skill or the code merely *asserts*, and
    above all whether this layer composition at its latest available versions
    builds/deploys/runs TOGETHER — was confirmed on a live `disposable: true` bed
@@ -61,7 +61,7 @@ charly box build <image>          # Build succeeds
 ```bash
 cd charly && go test ./...               # All tests pass
 cd charly && go vet ./...                # No issues
-bash scripts/bootstrap-charly.sh          # R9 source build compiles
+bash scripts/bootstrap-charly.sh          # C10 source build compiles
 bin/charly box validate                # CLI works
 ```
 
@@ -77,8 +77,8 @@ charly stop <image>                      # Clean shutdown
 
 ### For the Documentation-only change class (no bed run)
 
-The gate is the non-runtime standards (the project rulebook R10 "Documentation-only change
-class"): adversarial consistency review, R5 grep self-test, cross-reference
+The gate is the non-runtime standards (the project rulebook C11 "Documentation-only change
+class"): adversarial consistency review, C6 grep self-test, cross-reference
 validation, markdown integrity, and command-safety gates. Evidence = the
 grep/cross-ref outputs + the review verdict. A bed run is NOT required and adds
 no proof. The honest tier is `documentation reviewed` (never a runtime tier);
@@ -86,9 +86,9 @@ The fresh `pr-validator` rejects this confidence when the actual PR diff is not
 all-documentation (a submodule pointer bump counts as documentation only when
 the bumped submodule commit is itself all-documentation).
 
-### For R10 acceptance (the gate, not a smoke test)
+### For C11 acceptance (the gate, not a smoke test)
 
-Pick the gate by change class — `/charly-check:check` "R10 gate by change class";
+Pick the gate by change class — `/charly-check:check` "C11 gate by change class";
 a bed is needed by the code/config classes (plus a workflow whose CONTROL FLOW
 changed — one matching bed). For those, the acceptance gate is a
 fresh-rebuild run on a `disposable: true` bed —
@@ -96,24 +96,24 @@ delegate it to the `check-bed-runner` agent, or run it directly:
 
 ```bash
 charly check box <image>                # build-scope checks (disposable run)
-charly check run <bed>                    # full R10 sequence on a kind:check bed:
+charly check run <bed>                    # full C11 sequence on a kind:check bed:
                                      # build → check image → deploy →
                                      # check live → fresh charly update → teardown
 ```
 
 Exit codes: `0` pass · `1` infra/usage error (never ran a verdict) · `2`
 checks failed. For those classes, a `--dry-run`, a green `go test`, or
-`charly box validate` alone is NOT R10 — only a real `charly check run <bed>` /
+`charly box validate` alone is NOT C11 — only a real `charly check run <bed>` /
 `charly check live` against a fresh rebuild counts.
 
 ## Confidence Levels (must match the project rulebook "AI Attribution" exactly)
 
 | Level | Requirements |
 |-------|-------------|
-| `fully tested and validated` | *(runtime classes)* All the standards + a fresh-rebuild R10 (`charly check run <bed>` / `charly check live` on a `disposable: true` target) for EVERY affected target + the new/changed code path actually exercised + both R10 outputs (exploratory + fresh-rebuild) pasted |
+| `fully tested and validated` | *(runtime classes)* All the standards + a fresh-rebuild C11 (`charly check run <bed>` / `charly check live` on a `disposable: true` target) for EVERY affected target + the new/changed code path actually exercised + both C11 outputs (exploratory + fresh-rebuild) pasted |
 | `analysed on a live system` | *(runtime classes)* A live invocation of the runner / verb evaluation / deploy probe the change touched actually ran AND its output is pasted. A rebuild WITHOUT the subsequent invocation does NOT qualify; NEVER this tier on a `--dry-run` alone |
 | `documentation reviewed` | *(the Documentation-only change class)* The change touches ONLY documentation (`*.md`, comment-only code edits, or a submodule pointer bump to an all-documentation submodule commit, ZERO behavior change) and ALL non-runtime standards passed. No runtime test exists to run; FORBIDDEN once any code/config behavior is touched (runtime tier, docs ride along) |
-| `syntax check only` | *(runtime classes)* Compile + unit tests + validators / dry-run passed; the live runner did NOT execute. The honest default when a runtime R10 hasn't run — pair with explicit "R10 not yet run" AND do NOT commit (pairing this tier with a commit is a violation; STOP and ask) |
+| `syntax check only` | *(runtime classes)* Compile + unit tests + validators / dry-run passed; the live runner did NOT execute. The honest default when a runtime C11 hasn't run — pair with explicit "C11 not yet run" AND do NOT commit (pairing this tier with a commit is a violation; STOP and ask) |
 | `theoretical suggestion` | No validation — FORBIDDEN as a shipped-code tier |
 
 **`documentation reviewed` is the Documentation-only change class's honest
@@ -121,12 +121,12 @@ tier** (per the project rulebook "AI Attribution"): a cutover touching ONLY docu
 (`*.md` files, comment-only code edits, or a submodule pointer bump to an
 all-documentation submodule commit, with ZERO behavior change — no behavioral
 Go / YAML-schema / box/candy-config edit, no other runtime surface)
-has no R10 bed; its applicable standards are the non-runtime ones: adversarial
-consistency review, the R5 grep self-test, cross-reference validation, markdown
+has no C11 bed; its applicable standards are the non-runtime ones: adversarial
+consistency review, the C6 grep self-test, cross-reference validation, markdown
 integrity, and the command-safety gates. It earns
 `documentation reviewed` when ALL of them pass; the `syntax check only → never
 pushed` clause (a runtime-class rule) does not apply. The moment a cutover ALSO
-touches code or config it is NOT docs-only — that surface's R10 gates it at a
+touches code or config it is NOT docs-only — that surface's C11 gates it at a
 runtime tier, and the docs ride along in the same commit. The fresh validator,
 not the local hook, enforces that classification from the actual PR diff.
 

@@ -43,7 +43,7 @@ charly binary, which the unified loader makes available to the submodule's
 
 `check-debian-debootstrap-vm` is a `disposable: true` deploy
 (`vm: {from: debian-debootstrap, disposable: true}`), so
-`charly -C box/debian check run check-debian-debootstrap-vm` runs the full R10 sequence
+`charly -C box/debian check run check-debian-debootstrap-vm` runs the full C11 sequence
 unattended (the equivalent `charly update check-debian-debootstrap-vm` rebuild also works,
 since the deploy is folded into the Deploy map).
 

@@ -178,14 +178,14 @@ catalog).
   end-state; breaches corrected at once); the plan/contract and all scope
   rulings (every STOP-and-ask terminates here); independent
   RDD-verification of every teammate decision (bidirectional — never
-  rubber-stamps, never rubber-stamped); all full bed runs / R10 rosters
+  rubber-stamps, never rubber-stamped); all full bed runs / C11 rosters
   (`run_in_background` — only the persistent session survives to receive
   completion notifications); parity re-derivations; validator routing and
   post-merge verification (tag-verify, main fast-forward, the delta re-gate
   including the architecture delta); merge sequencing and rebase
   broadcasts; the task board; the thematic batch queues (the Cutover Sizing
   Law, `/charly-internals:cutover-policy`: every non-blocking finding is FILED
-  (R1) and its fix collected into a theme-coherent batch with an owner — a teammate brief for a
+  (C1) and its fix collected into a theme-coherent batch with an owner — a teammate brief for a
   small fix names its batch; a solo landing ceremony for a small
   non-blocking fix is a routing error the orchestrator corrects); agent and
   worktree lifecycle (spawn, stop-stale, prune, the slot budget); operator
@@ -198,7 +198,7 @@ catalog).
 one worktree each):
 - Owns: its ONE task end-to-end — design within the contract,
   implementation, unit gates (build/test/lint/gofmt/cue-gen-repro), short
-  foreground checks (`charly box validate` / `charly check box`), R5
+  foreground checks (`charly box validate` / `charly check box`), C6
   sweeps, ADE plans, CHANGELOGs, **reading `charly/pr-validator`'s results
   IN FULL and fixing EVERY finding in ONE commit — that IS the worker's
   job**, handoff packages when context runs short. It COMMITS freely in its
@@ -221,7 +221,7 @@ one worktree each):
 
 **PR validator** (fresh context, one per cutover chain — e.g. sdk → plugins
 → super in one session):
-- Owns: independent adversarial re-validation (R0–R12 + skills + the
+- Owns: independent adversarial re-validation (C0–C12 + skills + the
   architecture gate with an explicit `placement:` verdict); the
   squash-merge; the merge-time CalVer; the tag on every repo (a skipped tag
   is a defect); the durable PR verdict comment before any gated action.

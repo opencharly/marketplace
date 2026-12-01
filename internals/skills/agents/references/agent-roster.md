@@ -65,7 +65,7 @@ VM/emulator check bed): no agent can reliably hold it — a sub-agent returns
 synchronously (its background children die on return) and a teammate is
 torn down on idle — so it runs as a harness-tracked background task owned
 by the persistent session, driven by the completion notification (see "The
-binding rule: running a bed is R10-class" in
+binding rule: running a bed is C11-class" in
 `references/parallel-bed-testing.md`). "Prefer agents" governs bounded
 work.
 
@@ -74,7 +74,7 @@ work.
 **Executors** — run `charly check` and return verbatim proof:
 
 - **`check-bed-runner`** — runs `charly check run <bed>` one-shot (the full
-  R10 sequence: build → check image → deploy → check live → fresh `charly
+  C11 sequence: build → check image → deploy → check live → fresh `charly
   update` → teardown) on a disposable check bed; returns per-step status,
   exit code (0 pass / 1 infra / 2 checks-failed), and the failing-step log
   tail. A persistent owner runs every full bed as a `run_in_background`
@@ -92,15 +92,15 @@ work.
 
 **Enforcers** — gate claims (dev discipline):
 
-- **`root-cause-analyzer`** — R1 mandatory invocation on any
+- **`root-cause-analyzer`** — C1 mandatory invocation on any
   failure/anomaly; 8-step RCA before any fix.
-- **`testing-validator`** — blocks "it works" claims lacking R10 proof;
+- **`testing-validator`** — blocks "it works" claims lacking C11 proof;
   owns the 4-tier confidence table (must match the project rulebook).
 - **`layer-validator`** — pre-edit `charly.yml` sanity gate; defers the
   full schema to `/charly-image:layer` + `charly box validate`.
 - **`pr-validator`** — the fresh PR evaluator (the validating half of the
   two-step landing). Spawned with new context, it independently
-  re-validates a PR against R0–R12 and the relevant skills and certifies
+  re-validates a PR against C0–C12 and the relevant skills and certifies
   `Verdict: PASS|BLOCK` for the ORG-WIDE `charly/pr-validator` GitHub
   Actions gate, whose check run is the branch-protection context. The
   landing (native auto-merge squash, then the tag-on-merge workflow's
@@ -158,7 +158,7 @@ as an agent-team teammate.
   check box` and optionally `charly check live`, and calls `deploy-verifier`
   over a set of deploy configs; aggregates a health report.
 - **`/triage-verify-failure [invariant]`** — competing-hypotheses RCA of a
-  FAILING umbrella pinning gate (`./charly/bin/charly task verify`, R1): it
+  FAILING umbrella pinning gate (`./charly/bin/charly task verify`, C1): it
   reproduces the failure, fans out independent root-cause hypotheses that
   each validate against the live checkout's gitlinks, cross-checks them
   adversarially, and returns the surviving root cause plus a concrete fix to

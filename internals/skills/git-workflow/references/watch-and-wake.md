@@ -3,7 +3,7 @@
 ## Watch and wake — arm, wake, act, re-arm
 
 A landing that depends on a verdict, a merge or another session's work is a WAIT, and a wait
-you poll by hand is the R3 band-aid. Arm ONE watcher instead: it exits the moment the event
+you poll by hand is the C5 band-aid. Arm ONE watcher instead: it exits the moment the event
 you care about fires, and the harness wakes you when a background command finishes — so
 **exiting IS the notification**.
 
