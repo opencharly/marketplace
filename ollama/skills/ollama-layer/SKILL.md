@@ -18,7 +18,7 @@ description: |-
 |----------|-------|
 | Dependencies | `supervisord` |
 | Ports | 11434 |
-| Volumes | `models` -> `~/.ollama` |
+| Volumes | `models` -> `~/.ollama` — declared here with `sharing: shared` (D-VOL-1); the deploy places `type` + `host` only (D-VOL-2) |
 | Aliases | `ollama` -> `ollama` |
 | Service | `ollama` (supervisord) — a charly-owned wrapper that runs `ollama serve` and rides the default-model pull |
 | Install | the packaged `ollama` via `distro:` where the distro ships one (Arch and its derivatives), else a `download:` + `extract:` plan step gated on `unless_exists:` |
@@ -47,7 +47,7 @@ it to `0` (Ollama's VRAM-derived choice), `8192`, or any explicit value in its e
 
 ## Disposable bed model cache
 
-`check-cachyos-ollama-pod` backs the `models` volume with the host bind
+`check-cachyos-ollama-pod` backs the `models` volume with the host bind (the volume itself is the layer's declared `sharing: shared` store)
 `~/.cache/charly/check-models/ollama`, not a named volume. Disposable pod beds
 tear down with `charly remove <name> --purge`, which removes named volumes; a
 named model store would be downloaded again on every run and the bed would test
