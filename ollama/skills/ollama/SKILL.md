@@ -30,7 +30,7 @@ all this page should claim:
 | Property | Value |
 |----------|-------|
 | Ports | 11434 |
-| Volumes | `models` → `~/.ollama` |
+| Volumes | `models` → `~/.ollama` — declared by the LAYER with `sharing: shared` (D-VOL-1): one store per image box, so every deployment of it shares the pulled models; the deploy places only the backing and the host |
 | Registry | ghcr.io/opencharly |
 
 The GPU base and the backend candy it composes are the box's choice; see
@@ -98,7 +98,7 @@ and Volumes.)
 
 | Name | Path | Purpose |
 |------|------|---------|
-| models | ~/.ollama | Model storage |
+| models | ~/.ollama | Model storage — LAYER-declared `sharing: shared`; a deploy binds it (`type: bind`, `host:`), never a `path:` |
 
 ## Default models
 

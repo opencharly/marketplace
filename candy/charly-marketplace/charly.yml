@@ -237,7 +237,7 @@ charly-marketplace:
             # skill name (`strata`, family `strata`) existed in two source repos, and the corpus has
             # ONE path per name, so a refs bump that named both at pre-split tags would publish
             # one skill from two homes.
-            - '@github.com/opencharly/layer-strata:v2026.328.0240'
+            - '@github.com/opencharly/layer-strata:v2026.334.2126'
             - '@github.com/opencharly/pod-strata:v2026.334.0815'
             - '@github.com/opencharly/plugin-strata/candy/plugin-strata:v2026.314.0715'
             - '@github.com/opencharly/plugin-wl/candy/plugin-wl:v2026.330.1938'
@@ -271,13 +271,13 @@ charly-marketplace:
             # reached only transitively, at tags older than the doctrine the pod/deploy skills cite
             # (the mount_setattr measurement and the two legal userns shapes), so it is pinned
             # directly (opencharly/marketplace#640).
-            - '@github.com/opencharly/layer-cdi:v2026.331.0355'
+            - '@github.com/opencharly/layer-cdi:v2026.334.2208'
             - '@github.com/opencharly/layer-docker-ce:v2026.314.0705'
             - '@github.com/opencharly/layer-docs-site:v2026.314.0705'
             - '@github.com/opencharly/pod-dsh:v2026.314.0717'
             - '@github.com/opencharly/layer-forgecode:v2026.328.1647'
             - '@github.com/opencharly/layer-gh:v2026.328.0725'
-            - '@github.com/opencharly/pod-qwen3-tts:v2026.331.0410'
+            - '@github.com/opencharly/pod-qwen3-tts:v2026.334.2232'
             - '@github.com/opencharly/layer-gifgrep:v2026.314.0706'
             - '@github.com/opencharly/pod-postgresql:v2026.327.1758'
             - '@github.com/opencharly/layer-github-actions:v2026.314.0706'
@@ -319,7 +319,7 @@ charly-marketplace:
             - '@github.com/opencharly/layer-nano-pdf:v2026.314.0707'
             - '@github.com/opencharly/layer-uv:v2026.328.0726'
             - '@github.com/opencharly/pod-valkey:v2026.314.0718'
-            - '@github.com/opencharly/pod-ollama:v2026.334.1442'
+            - '@github.com/opencharly/pod-ollama:v2026.335.0228'
             - '@github.com/opencharly/pod-virtualization:v2026.328.0755'
             - '@github.com/opencharly/layer-vscode:v2026.314.0710'
             - '@github.com/opencharly/layer-openclaw:v2026.327.0200'
@@ -345,7 +345,7 @@ charly-marketplace:
             - '@github.com/opencharly/pod-cloud-init:v2026.314.0716'
             - '@github.com/opencharly/layer-google-cloud-npm:v2026.314.0706'
             - '@github.com/opencharly/layer-himalaya:v2026.314.0706'
-            - '@github.com/opencharly/pod-immich:v2026.331.0448'
+            - '@github.com/opencharly/pod-immich:v2026.335.0654'
             - '@github.com/opencharly/vm-k3s-agent:v2026.320.0528'
             - '@github.com/opencharly/vm-k3s-server:v2026.320.0528'
             - '@github.com/opencharly/layer-language-runtimes:v2026.328.1639'

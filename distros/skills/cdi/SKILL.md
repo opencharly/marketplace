@@ -240,9 +240,10 @@ The rule:
 
 ## Bind mounts and XDG paths — the real shape
 
-A GPU pod's durable data is host binds (or named volumes) on the paths the **image declares in its
-environment**, and the mechanism that makes them work is the container user being the host owner.
-Measured with the real `immich-cdi` image under `--userns=keep-id --user 1000`:
+A GPU pod's durable data is placed by the volume contract: the LAYER declares each path and its
+sharing, and the deploy chooses the backing — a host bind or a named volume — on the path the image
+declares in its **environment**. The mechanism that makes either work is the container user being
+the host owner. Measured with the real `immich-cdi` image under `--userns=keep-id --user 1000`:
 
 - the image declares `HF_HOME=/home/user/.immich/models`,
   `IMMICH_MEDIA_LOCATION=/home/user/.immich/library`, `PGDATA=/home/user/.postgresql/data` and
@@ -256,6 +257,16 @@ Measured with the real `immich-cdi` image under `--userns=keep-id --user 1000`:
 - a missing `POSTGRES_PASSWORD` stops postgres before `initdb` (supervisor shows `BACKOFF`) — the
   secret is part of the deploy, not an afterthought;
 - supervisor `RUNNING` is not readiness: the port binds only after the DB migration.
+
+**Sharing and the volume contract (D-VOL-1/D-VOL-2).** A pod's durable paths are declared by the
+LAYER, not the deploy: the candy declares each volume's `path` and its `sharing`, while the deploy
+chooses only the backing (`type: volume|bind|encrypted`) and the `host` — a `path:` in a deploy's
+`volume:` list is a schema error. Model and download caches (an `HF_HOME` store, `models`, `cache`)
+are `sharing: shared`: one store per image box, so a sibling deployment of the same image re-uses
+the bytes instead of fetching them again. Every single-writer directory stays EXCLUSIVE — `PGDATA`
+above all, and a media library: two servers writing one PostgreSQL data directory corrupt it.
+Encryption is a local backing decision and is orthogonal to sharing — an `encrypted` volume may be
+shared or exclusive, and the sharing never changes the cipher path.
 
 **The migration trap, measured:** the old `userns=host` + `User=0:0` shape leaves `PGDATA` owned by
 an **unmapped subuid** (`100967:100967`) because the entrypoint re-execs as the `postgres` user, and

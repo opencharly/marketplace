@@ -38,10 +38,10 @@ port 3003, and the server reaches it on `http://127.0.0.1:3003`.
 
 | Name | Path | Purpose |
 |------|------|---------|
-| library | ~/.immich/library | Media storage (`IMMICH_MEDIA_LOCATION` — upload, thumbnails, encoded video all live here) |
+| library | ~/.immich/library | Media storage (`IMMICH_MEDIA_LOCATION` — upload, thumbnails, encoded video all live here). Single-writer DATA: exclusive, never `sharing: shared` |
 | import | ~/.immich/import | Operator staging directory; Immich has no env var for it (import paths are per-job), so nothing writes here on its own |
 | external | ~/.immich/external | External library root; Immich uses it only through a library record's `importPaths` (Admin → External Libraries or `POST /api/libraries`) |
-| models | ~/.immich/models | ML model cache, wired through `HF_HOME` (the venv honours HF_HOME; nothing in v3.4.2 reads `TRANSFORMERS_CACHE`) |
+| models | ~/.immich/models | ML model cache, wired through `HF_HOME` (the venv honours HF_HOME; nothing in v3.4.2 reads `TRANSFORMERS_CACHE`). LAYER-declared `sharing: shared` (D-VOL-1): one store per image box; the deploy places `type` + `host` only (D-VOL-2) |
 | pgdata | ~/.postgresql | PostgreSQL data |
 
 ## Quick Start
