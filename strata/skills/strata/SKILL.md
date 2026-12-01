@@ -47,7 +47,7 @@ older than the distro package.
 | Candy | `@github.com/opencharly/layer-strata/candy/strata:<tag>` — the engine layer |
 | Platforms | `linux/amd64` (the release's engine components are x86_64) |
 | Port | `8080` (inherited from the candy; the box declares no `port:`) |
-| Volume | `strata-data` → `/data` — the model store, a **host bind** on the deployment |
+| Volume | `strata-data` → `/data` — the model store. The LAYER declares the path and `sharing: shared`; the deployment places the backing only |
 | Secret | `API_KEY`, declared `secret_require` by the layer — `charly config` mints it if you store none |
 | Bed | `check-strata-gpu-pod` — the family's ONLY witness, `disposable: true`, on demand |
 
@@ -78,7 +78,11 @@ charly status strata
 ```
 
 The deploy entry supplies the GPU device through CDI (`nvidia.com/gpu=all`) — that is the base's
-contract, not a per-deployment flag — and binds the model store:
+contract, not a per-deployment flag — and places the model store. The container path and the
+sharing are the LAYER's (D-VOL-1): `candy/strata` declares `strata-data` at `/data` with
+`sharing: shared`, because one directory serves every deployment of the image and the shards,
+packs and presets tolerate concurrent readers. The deploy states only the backing and the host —
+a deploy `path:` is a load error, and a deploy cannot name a volume the layer never declared:
 
 ```yaml
 strata:
@@ -87,11 +91,10 @@ strata:
     env:
       FAMILY: qwen
       MODEL: IQ2_XS
-      MODEL_PATH: /models                       # shards you already staged (see below)
+      MODEL_PATH: /data/Strata-data/models/IQ2_XS   # shards inside the store (see below)
       CONTEXT: "65536"
     volume:
-      - {name: strata-data, type: bind, host: ~/.local/share/strata, path: /data}
-      - {name: gguf,        type: bind, host: ~/.local/share/strata/models/IQ2_XS, path: /models}
+      - {name: strata-data, type: bind, host: ~/.local/share/strata}
 ```
 
 No `secret:` entry: the LAYER declares `API_KEY` as `secret_require`, so `charly config` mints a
@@ -140,8 +143,10 @@ warns when `/sys/fs/cgroup/memory.max` is set.
 
 ## The model store
 
-`/data` is the operator's host directory, bind-mounted. Upstream writes everything under it and
-the image holds only the engine and the Terminal, so updating the image never touches your files:
+`/data` is the operator's host directory, bind-mounted, and the layer declares it
+`sharing: shared` — every deployment of this box mounts the same store, which is safe because the
+shards, packs and presets are read concurrently. Upstream writes everything under it and the
+image holds only the engine and the Terminal, so updating the image never touches your files:
 
 | Path | What |
 |---|---|
@@ -233,8 +238,8 @@ those assertions already belongs to the candy that owns the surface (R2).
 | the driver's user-space is in the image | something composed `layer-nvidia` | remove it — `layer-cdi`'s build steps will fail the build, and its assertions name the file |
 | `/health` says `"images": false` | `VISION` is `off`, or the family ships no reader | set `VISION: cpu`; for a community fine-tune name its reader explicitly |
 | a completion returns `content: null` | the model spent the budget thinking | send `reasoning_effort: none` and a `max_tokens` above ~16 |
-| `MODEL_PATH=… is not in the container` | the folder was never mounted, or names a parent folder | mount the folder that holds the shards directly and name *that* in `MODEL_PATH` |
-| the start says model files of the older layout were left unread | a mounted `/data/models` (its own mount, so not migrated) | name the folder in `MODEL_PATH`, or let upstream migrate an unmounted store |
+| `MODEL_PATH=… is not in the container` | the path is outside the one `/data` mount, or names a parent folder | name a folder INSIDE the store — `/data/Strata-data/models/<model>` |
+| the start says model files of the older layout were left unread | a candy-declared volume mounted over `/data/models` (its own mount, so upstream never migrates it) | name the folder in `MODEL_PATH`, or place the store as the single `/data` bind so upstream migrates it |
 | killed under a memory cap | upstream plans from the host's RAM (`/proc/meminfo`) | raise or remove the container's memory limit; upstream warns when one is set |
 
 ## Related

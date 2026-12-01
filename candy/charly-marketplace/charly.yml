@@ -238,7 +238,7 @@ charly-marketplace:
             # ONE path per name, so a refs bump that named both at pre-split tags would publish
             # one skill from two homes.
             - '@github.com/opencharly/layer-strata:v2026.334.2126'
-            - '@github.com/opencharly/pod-strata:v2026.334.0815'
+            - '@github.com/opencharly/pod-strata:v2026.335.1304'
             - '@github.com/opencharly/plugin-strata/candy/plugin-strata:v2026.314.0715'
             - '@github.com/opencharly/plugin-wl/candy/plugin-wl:v2026.330.1938'
             - '@github.com/opencharly/plugin-quickshell/candy/plugin-quickshell:v2026.314.0715'
@@ -346,6 +346,12 @@ charly-marketplace:
             - '@github.com/opencharly/layer-google-cloud-npm:v2026.314.0706'
             - '@github.com/opencharly/layer-himalaya:v2026.314.0706'
             - '@github.com/opencharly/pod-immich:v2026.335.0654'
+            # pod-ai-toolkit owns the `ai-toolkit` and `ai-toolkit-layer` skills. It had NO
+            # direct pin, so the corpus published them from whatever tag a sibling pin's
+            # closure happened to name (the hazard this list's own rule names) and missed the
+            # volume-sharing prose that merged in pod-ai-toolkit#9. Pinned DIRECT so the body
+            # follows THIS list.
+            - '@github.com/opencharly/pod-ai-toolkit:v2026.335.1018'
             - '@github.com/opencharly/vm-k3s-agent:v2026.320.0528'
             - '@github.com/opencharly/vm-k3s-server:v2026.320.0528'
             - '@github.com/opencharly/layer-language-runtimes:v2026.328.1639'

@@ -80,18 +80,18 @@ Both pods mount **one host directory**:
 
 | Pod | Mount |
 |---|---|
-| ai-toolkit | host dir → `/workspace/shared-loras` |
+| ai-toolkit | host dir → `/workspace/shared-loras` (layer-declared, `sharing: shared`) |
 | comfyui | the same host dir → `~/ComfyUI/models/loras` |
 
 The example config's `training_folder` is already `/workspace/shared-loras`, so a finished LoRA
-appears in ComfyUI's LoRA list with no copy step. Declare the bind on the deploy:
+appears in ComfyUI's LoRA list with no copy step. The LAYER declares the shelf (`shared-loras` at `/workspace/shared-loras`, `sharing: shared`,
+D-VOL-1); the deploy places only the host directory (D-VOL-2):
 
 ```yaml
 volume:
     - name: shared-loras
       type: bind
       host: /home/<user>/charly-shared/zimage-loras
-      path: /workspace/shared-loras
 ```
 
 In ComfyUI, load Z-Image-Turbo (quantized), then add a **LoraLoader** naming the trained file,
