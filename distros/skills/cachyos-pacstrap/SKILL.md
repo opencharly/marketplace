@@ -42,7 +42,7 @@ used by both `runPrivilegedBootstrap` and the VM bootstrap engine — the former
 2. it emits each repo's `SigLevel` — the VM bootstrap path previously open-coded
    the loop and dropped `SigLevel`, so `SigLevel = Never` cachyos repos fell
    back to signature-required and GPGME failed. Both paths now share one renderer
-   (R3), so they can't diverge again.
+   (C4), so they can't diverge again.
 
 Verified live: `charly -C box/cachyos box build cachyos-pacstrap` produces a
 rootfs with `linux-cachyos` (`%ARCH% = x86_64_v3`) installed. (Requires an `charly`

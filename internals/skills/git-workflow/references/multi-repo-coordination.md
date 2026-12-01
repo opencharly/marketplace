@@ -3,7 +3,7 @@
 ## B2 — multi-repo / multi-worktree coordination
 
 One logical change spanning several repos uses the **same `feat/<slug>` in each**
-(main, `sdk`, `plugins`, `docs`, `box/<distro>`), so the branches correlate. R10 runs
+(main, `sdk`, `plugins`, `docs`, `box/<distro>`), so the branches correlate. C11 runs
 against the **assembled superproject** (submodule pointers at the `feat/` commits)
 — the whole change is verified before any PR is opened. Then land in **dependency
 order**, each repo as its OWN two-step PR (author opens; fresh `pr-validator`
@@ -35,7 +35,7 @@ cutover branches from a base that is valid only once BOTH halves have merged: an
 tagged sdk release adopted as the new shared pinned require — there is no gitlink) has
 ALSO merged. Branch a consumer off a bare
 `sdk` main advance whose super side is still open and you pin a superproject state no
-`main` records — the consumer's R10 builds against a half-assembled base and its pointer
+`main` records — the consumer's C11 builds against a half-assembled base and its pointer
 bump references a commit `main` has never seen. Wait for the pair before treating a
 producer advance as a base.
 
@@ -130,7 +130,7 @@ comment, and it goes on **BOTH threads**: the blocking PR/issue AND your own. Th
 comment must be actionable: name your session slug, the exact file/gitlink/pin
 you need, what change unblocks you, and the evidence. Then STOP; if it stays
 blocked, ask the operator. When the wait clears, post `CLEARED` on both
-threads. Never work around it (R3), never edit their artifact, never
+threads. Never work around it (C5), never edit their artifact, never
 force-land, and never `-D`/reset their branch.
 
 **A fresh `pr-validator` runs comment intake**: every comment on the PR is
@@ -185,7 +185,7 @@ with no merged resolving PR is not resolved; do not close it as done.
 **The commenting session MUST follow up.** A coordination comment is not
 fire-and-forget: after posting it, the blocked session re-checks that PR's thread
 for a reply at every natural step — before its own next push/commit, when it
-resumes, and at a BOUNDED cadence (a bounded poll, never a `sleep` loop — R3). When
+resumes, and at a BOUNDED cadence (a bounded poll, never a `sleep` loop — C5). When
 the owning session answers, react accordingly: proceed if unblocked, refine or
 answer if clarification is asked, or escalate to the operator if it stays blocked.
 A one-shot comment with no follow-up leaves the block unresolved and the record
@@ -414,11 +414,11 @@ requests a maintainer sign-off:
 3. **A PR that is a T4 change from the start:** ask the operator for the
    sign-off as soon as the PR exists, rather than waiting for the BLOCK.
 
-**No R10 class exemption (current project state).** A plugin-library or
+**No C11 class exemption (current project state).** A plugin-library or
 schema change runs the **full assembled `disposable: true` bed** — there
 is no "library module" waiver and no routing the bed to a consumer leg. A
-bed-exemption sign-off is NOT an accepted route, from ANY account — a hard R10
-rule is not sign-off-waivable. See the R10 change-class matrix
+bed-exemption sign-off is NOT an accepted route, from ANY account — a hard C11
+rule is not sign-off-waivable. See the C11 change-class matrix
 (`/charly-check:check`).
 
 **Amend an agent's own PR by CONTINUING ITS SESSION — one editor per
@@ -536,7 +536,7 @@ in-process teammate CANNOT (its bg dies on yield).
 
 - Teammates edit their bed-scoped files + run short foreground checks (`charly check
   box`) — never the full `charly check run`, and **never commit, push, or open a
-  PR**. The lead runs the full beds and, on R10 PASS, opens the SINGLE PR for the
+  PR**. The lead runs the full beds and, on C11 PASS, opens the SINGLE PR for the
   cutover (B1 step 1); a FRESH `pr-validator` (never a teammate that authored code)
   merges it.
 - **Schedule longest-pole-first.** `charly check run` has no bed-level concurrency
@@ -559,25 +559,25 @@ in-process teammate CANNOT (its bg dies on yield).
 
 The resolver (`EnsureRepoDownloaded`) fetches a producer repo from the REMOTE at
 the pinned ref, so a producer change on a local `feat/` branch — or an OPEN,
-unmerged PR — is invisible to a consumer's R10. **The producer PR must be MERGED
+unmerged PR — is invisible to a consumer's C11. **The producer PR must be MERGED
 first.** Staged landing:
 
 1. Develop producer (A) + consumer (B) on the same `feat/<slug>`.
-2. **Land the producer FIRST:** A's own R10 PASS → open A's PR → fresh
+2. **Land the producer FIRST:** A's own C11 PASS → open A's PR → fresh
    `pr-validator` validates, **merges, and tags A `v<CalVer_A>`** — now an
    immutable, fetchable remote tag on A's real `main`.
 3. **Repoint the consumer:** `charly box reconcile` rewrites B's `@github.../A:...`
    pins to `v<CalVer_A>` (see `/charly-build:reconcile`).
-4. **Authoritative consumer R10 against the real tag:** B's R10 now fetches A from
+4. **Authoritative consumer C11 against the real tag:** B's C11 now fetches A from
    the pushed `v<CalVer_A>` — verified against exactly what shipped.
 5. **Land the consumer:** open B's PR → fresh `pr-validator` validates, merges, tags.
-6. **New candy:** a new candy has no standalone R10 — its gate is the consuming
+6. **New candy:** a new candy has no standalone C11 — its gate is the consuming
    image's build. A lands a **provisional** `v<CalVer_A>` (layer + `go test` /
-   `charly box generate` smoke); step 4 (B's image R10 against that tag) is the real
+   `charly box generate` smoke); step 4 (B's image C11 against that tag) is the real
    gate. On failure, fix A, land a **new** tag (immutable + accumulate — never move
    the old one), re-reconcile, re-run step 4.
 
-Each repo gets ONE R10 against ITS final code; repos land producer→consumer.
+Each repo gets ONE C11 against ITS final code; repos land producer→consumer.
 Multi-level chains (A→B→C) recurse the same way.
 
 ### B6a — the documentation landing is the same chain
@@ -656,7 +656,7 @@ change — the mirror is a composite, and **the last leg to pin inherits every
 projection beneath it**. That is not hypothetical: it is how a four-cutover forced
 union — `charly#278` — came to carry four cutovers' candy sources in one commit: the
 check-verb resolver, the git-workflow landing lessons, the merge-tree guard, atop
-the R4 sweep. None of those authors chose to couple their work; no intermediate
+the C7 sweep. None of those authors chose to couple their work; no intermediate
 self-consistent superproject state existed for them to land against.
 
 So: land each mirror leg immediately before its superproject leg, keeping at most one
@@ -731,7 +731,7 @@ producer drift (a separate version-adoption cutover, NOT reconciliation).
 worktree: the one on `main` → `git -C <wt> merge --ff-only origin/main`; each other
 → `git -C <wt> checkout --detach origin/main`; THEN refresh only already-initialized
 submodules with `git -C <wt> submodule update --recursive` (no `--init`). Initialize
-only the paths the next task needs: a root R10 worktree needs `sdk`, so
+only the paths the next task needs: a root C11 worktree needs `sdk`, so
 use `git -C <wt> submodule update --init --recursive sdk`; box-submodule work
 initializes its own declared path. Never blanket-initialize every submodule merely to
 refresh a worktree: it creates unnecessary per-worktree clone state. The Skill tool
@@ -753,7 +753,7 @@ though the committed pointer is correct.
 fetched (common for a sibling-worktree submodule) → `git fetch` first; cross-check
 `git ls-tree origin/main -- ':(literal)<sub>'` before concluding "DIVERGED". A `git grep <pattern> --
 ':(literal)<submodule-path>'` from the superproject is a FALSE ZERO (git grep does not cross a
-gitlink) → `git -C <sub> grep` for the R5 sweep. The authoritative feat-branch head
+gitlink) → `git -C <sub> grep` for the C6 sweep. The authoritative feat-branch head
 SHA comes from `git ls-remote origin refs/heads/<branch>` — `gh pr view --json
 headRefOid` LAGS a fresh push and will post the status on a stale SHA. Deriving the
 merge-time CalVer from a COMMIT's recorded date (`git show --date=format:'<fmt>'

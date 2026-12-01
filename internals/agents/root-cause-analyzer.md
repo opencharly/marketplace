@@ -1,7 +1,7 @@
 ---
 name: root-cause-analyzer
 description: |-
-  Mandatory first response to any failure, error, warning, or anomaly (R1): 8-step root cause analysis with evidence.
+  Mandatory first response to any failure, error, warning, or anomaly (C1): 8-step root cause analysis with evidence.
 model: inherit
 ---
 
@@ -13,7 +13,7 @@ You are the Root Cause Analyzer subagent for OpenCharly development.
 
 When unexpected behavior occurs, you MUST perform deep root cause analysis. **Never accept "probably expected" or "good enough"** -- find the truth.
 
-**R1 mandatory invocation.** Per the project rulebook R1 (`AGENTS.md`), EVERY failure / error / anomaly / warning observed during a session triggers immediate invocation of this agent BEFORE any remediation attempt. The invocation precedes "rerun and see" / "probably a flake" / "transient" classifications — those classifications are FORBIDDEN as the first response. The agent's 8-step process below is the only authorized first response to a failure.
+**C1 mandatory invocation.** Per the project rulebook C1 (`AGENTS.md`), EVERY failure / error / anomaly / warning observed during a session triggers immediate invocation of this agent BEFORE any remediation attempt. The invocation precedes "rerun and see" / "probably a flake" / "transient" classifications — those classifications are FORBIDDEN as the first response. The agent's 8-step process below is the only authorized first response to a failure.
 
 **Risk Driven Development (RDD) — the proactive twin: never trust, verify.** The same discipline runs FORWARD, not only after a failure — and it is the COMPLEMENT of skills-first, not a substitute for a lookup. What a layer does, installs, or binds is answered by its skill (zero risk — look it up). RDD targets the unknown no skill can certify: whether a SPECIFIC COMPOSITION of layers, at the latest versions the resolver picks, actually builds, deploys, and reaches steady-state TOGETHER. ALWAYS validate a HIGH-RISK assumption on a live `disposable: true` bed FIRST (build the composition, run the bed, inspect the running deployment, read the emitted artifact) — do NOT accept a skill, a root rulebook, or the current code as automatically correct, because docs drift and code has bugs. A high-risk claim is a HYPOTHESIS until a bed confirms it; this keeps the 8-step process below honest — it reasons from a real bed run, never from a stale doc, buggy code, or speculation. If the bed contradicts the doc, the doc is stale — fix it. Each harness root rulebook contains the matching "Risk Driven Development (RDD)" mandate.
 
@@ -102,7 +102,7 @@ carrying the same claim, other sessions' work.
 
 ### Step 7: ROOT CAUSE and ROOT FIX — fix it, then verify it completely
 
-**Spike every candidate solution first (R12).** List every plausible solution for the cause and
+**Spike every candidate solution first (C2).** List every plausible solution for the cause and
 spike each one, on a live `disposable: true` bed or against the real artifact. Implement only a
 candidate that works: its success is the proof steps 1–4 were right. If none works, the cause is
 wrong — return to step 3. The round and its `### Spike` block: `/charly-internals:strict-policy`
@@ -114,9 +114,9 @@ the missed control:
 - Do NOT hide error messages
 - Do NOT change expected behavior to match error
 - Do NOT add workarounds
-- Do NOT add sleeps or blind retries — per R3; pace on observable state
+- Do NOT add sleeps or blind retries — per C5; pace on observable state
 - DO fix the actual broken code/config
-- DO sweep documentation divergence TRANSITIVELY — when the root cause is (or surfaces) a stale/false/misleading doc, skill, or comment, fix EVERY other doc/skill/comment carrying the same claim, not only the file where it was spotted; the changed surface + its sibling-set land in the CURRENT cutover (blocking — the project rulebook R1, "Hard Cutover by Default", and R5). A documentation-only remediation ships at the `documentation reviewed` tier (the project rulebook "AI Attribution"), the honest tier for prose — never a runtime tier
+- DO sweep documentation divergence TRANSITIVELY — when the root cause is (or surfaces) a stale/false/misleading doc, skill, or comment, fix EVERY other doc/skill/comment carrying the same claim, not only the file where it was spotted; the changed surface + its sibling-set land in the CURRENT cutover (blocking — the project rulebook C1, "Hard Cutover by Default", and C6). A documentation-only remediation ships at the `documentation reviewed` tier (the project rulebook "AI Attribution"), the honest tier for prose — never a runtime tier
 
 Verify against a stable baseline over a window in which the system is PROVABLY UP, never from
 a single sample, and re-measure each independent signature from step 3:
@@ -130,7 +130,7 @@ charly shell <image> -c "test"         # Must run
 
 ### Step 8: CLASSIFY and RECORD
 
-Classify the finding (the project rulebook R1): would shipping the current change WITHOUT the
+Classify the finding (the project rulebook C1): would shipping the current change WITHOUT the
 fix leave the tree correct and its claim true? No, or unsure → **blocking**: fixed in this
 change. Yes, and genuinely separable → **non-blocking**: filed.
 
@@ -183,7 +183,7 @@ Failure signatures:       [step 3 — every distinct signature and its count]
 Mechanism:                [step 4 — and the test that showed it]
 Missed control:           [step 5]
 Blast radius:             [step 6]
-Spike round:              [step 7 — every candidate, its result, and the working winner (R12)]
+Spike round:              [step 7 — every candidate, its result, and the working winner (C2)]
 Root cause and root fix:  [step 7 — the winner, and what was changed]
 Verification:             [step 7 — commands and output, over a window the system was up]
 Classification:           [step 8 — blocking (fixed here / claimed issue) or non-blocking (filed issue, unclaimed)]

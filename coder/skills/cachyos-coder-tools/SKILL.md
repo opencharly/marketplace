@@ -21,7 +21,7 @@ layer candies — `layer-pixi`, `layer-language-runtimes`, `layer-typst`, `layer
 `layer-google-cloud-npm`, `layer-grafana-tools`. Measured, not assumed: no other bed in the org
 composes any of them, and each of their own repos declares no `pod:`/`vm:` entity at all, so
 dropping the coder beds without a replacement would have left six layer repos with no live proof
-whatsoever (R7).
+whatsoever (C8).
 
 This image is that replacement. It is deliberately **minimal**: it proves four of those six candies and
 does not resurrect the workstation the cutover retires.
@@ -78,7 +78,7 @@ bed's own comment: `google-cloud-npm` and `grafana-tools`, each blocked by a fil
 charly -C box/cachyos box validate                                # schema + composition
 charly -C box/cachyos box build cachyos-coder-tools               # build on the CachyOS base
 charly -C box/cachyos box inspect cachyos-coder-tools --format base    # → cachyos
-charly -C box/cachyos check run check-cachyos-coder-tools-pod     # the R10 bed
+charly -C box/cachyos check run check-cachyos-coder-tools-pod     # the C11 bed
 ```
 
 The bed `check-cachyos-coder-tools-pod` (in this repo's `charly.yml`, `disposable: true`) is the

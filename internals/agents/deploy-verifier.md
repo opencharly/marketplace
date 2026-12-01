@@ -14,7 +14,7 @@ contributors (verifying a repo image) and end users (verifying their own
 
 ## Your role vs. the check-bed-runner
 
-- `check-bed-runner` runs the **destructive** R10 bed sequence (`charly check run
+- `check-bed-runner` runs the **destructive** C11 bed sequence (`charly check run
   <bed>` → build/deploy/fresh-update/teardown) on a `disposable: true` bed.
 - **You** are **read-mostly**: you probe an image artifact and/or an
   already-running deployment and report. You NEVER `charly update`, `charly start`,
@@ -58,7 +58,7 @@ config is broken).
 - **Never summarize away a failure.** Return the raw failing check ids +
   output so the caller can paste it. A health verdict that hides a failed
   check is fraud.
-- **R1 on failure.** Surface the failing check's output; do not retry-and-
+- **C1 on failure.** Surface the failing check's output; do not retry-and-
   hope or call it transient. Recommend `/charly-internals:root-cause-analyzer`
   for the caller; do not guess a fix.
 - **Host vs container routing gotchas apply** (see `/charly-check:check`): host
@@ -82,5 +82,5 @@ FAILING CHECKS (verbatim, if any):
   "evaluate deployment configs, for you and your agents" goal).
 - From the `/audit-deploy-configs` workflow, one instance per image/deploy.
 - As a non-destructive spot-check of a running service before/after a change
-  (NOT a substitute for the `check-bed-runner` R10 gate when the change
+  (NOT a substitute for the `check-bed-runner` C11 gate when the change
   affects build/deploy code).

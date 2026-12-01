@@ -261,13 +261,13 @@ instant it lands, not a convenience.
 - **Working-tree cleanliness.** After the merge, `git status` is clean in every
   repo (refresh worktrees per B7 step 6). Untracked files that aren't part of the
   cutover (test artifacts, build outputs) belong in `.gitignore`; if they aren't,
-  that is FILED (R1) and its fix joins its thematic batch (the Cutover Sizing Law,
+  that is FILED (C1) and its fix joins its thematic batch (the Cutover Sizing Law,
   `/charly-internals:cutover-policy` "Cutover sizing — the batch law").
 - **Report format.** The final message states: what was committed (commit subject +
   hash, per repo), the confidence tier with the proof that supports it, the PR + the
   `pr-validator` verbatim verdict + the merge SHA + the finalized `v<CalVer>` tag,
-  and the pasted R10 outputs (exploratory + fresh-rebuild). The tier must match
-  the project rulebook "AI Attribution", keyed to the change class (`/charly-check:check` "R10
+  and the pasted C11 outputs (exploratory + fresh-rebuild). The tier must match
+  the project rulebook "AI Attribution", keyed to the change class (`/charly-check:check` "C11
   gate by change class") — a Documentation-only change class commit lands at
   `documentation reviewed`, runtime classes at a runtime tier. A worked commit
   message:
@@ -325,7 +325,7 @@ Commit-time checks are an advisory mechanical backstop only; the fresh PR
 validator independently verifies the trailer on every repository, including a
 submodule checkout or standalone clone.
 
-## If validation FAILS or R10 fails
+## If validation FAILS or C11 fails
 
 A FAIL is a return-to-implementation signal, not a stopping point:
 
@@ -333,7 +333,7 @@ A FAIL is a return-to-implementation signal, not a stopping point:
    retry is forbidden.
 2. Fix in the same working tree, on the same `feat/<slug>` — never a new PR.
 3. Re-push the fix (the head SHA moves → `charly/pr-validator` resets → the
-   fresh `pr-validator` re-runs). Re-run the full R10 from a fresh `charly update`,
+   fresh `pr-validator` re-runs). Re-run the full C11 from a fresh `charly update`,
    not just the failing piece — a fix that survives only the targeted re-run is a
    regression in waiting.
 4. The PR merges only when validation passes end-to-end on the final code.

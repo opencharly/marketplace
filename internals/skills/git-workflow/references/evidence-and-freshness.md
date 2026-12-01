@@ -217,7 +217,7 @@ This applies to any two agents working one artifact, not only to validators.
 
 ### Sweep for what the fix invalidated
 
-R1's claim-keyed sweep, turned inward on the document you are editing. Fixing one claim
+C1's claim-keyed sweep, turned inward on the document you are editing. Fixing one claim
 routinely falsifies a different one elsewhere in the same artifact, and grepping for the
 claim you just corrected will never surface it.
 
@@ -240,7 +240,7 @@ left behind.**
 | scoping the `head -1` note by intent | the note's own claim to be the page's only such use |
 | rewriting the recipe over three commits | the CHANGELOG paragraph describing the first draft |
 | replacing `\|\| exit 1` with nesting | the prose under the probe recipe, still crediting `\|\| exit 1` |
-| the numstat reusing `$RESOLVED` | the R5 sweep pasted in the PR body, still counting six `merge-tree` sites |
+| the numstat reusing `$RESOLVED` | the C6 sweep pasted in the PR body, still counting six `merge-tree` sites |
 
 **All four were caught by a reviewer. The sweep caught none of them** — zero for four,
 which is the honest measure of how weak grepping-for-the-construct is. The fourth row is
@@ -350,7 +350,7 @@ Four measured instances, each with the observation that separated them:
 
 - **A shared worktree, written by a concurrent process.** `go test ./...` green, the same
   tests under `-run` failing seconds later on the same tree. A concurrent writer presents
-  as a flaky test — the worst disguise available where R1 forbids that classification.
+  as a flaky test — the worst disguise available where C1 forbids that classification.
   Discriminator: **file mtime against the test-run timestamps**, not the test output.
 - **A test reaching real storage.** A provenance test stubbed a var the code under test
   never consulted, so it reached the real image store for weeks; it surfaced only when a
@@ -487,7 +487,7 @@ $ echo $?
 ```
 
 A per-run `mktemp -d` removes the collision, and nesting the cleanup inside the
-`add`'s success branch means a failed setup never reaches a removal. This is R6
+`add`'s success branch means a failed setup never reaches a removal. This is C12
 tree-safety applied to the recipe rather than to the reader: the guard belongs in
 the command, not in remembering to be careful.
 

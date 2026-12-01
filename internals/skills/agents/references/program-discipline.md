@@ -47,7 +47,7 @@ must become true before it can be collected, and the wave that delivers
 that enabler. No wave closes while it holds an unregistered IOU, and the
 next wave's plan is built from the register, not from memory — nothing
 deferred is silently dropped and every "later" has a named owner. (This is
-the whole-program form of R1's fix-it-or-file-it: a deferral is legal
+the whole-program form of C1's fix-it-or-file-it: a deferral is legal
 only as a registered, wave-owned entry — the program's filed issue.)
 
 **Companion instrument — per-merge measurement.** At every merge the
@@ -123,7 +123,7 @@ an in-flight report, the orchestrator's next message explicitly reconciles
 both states — naming which stands and which is superseded ("my X is
 superseded by your finding; your Y still applies" / "my X stands; revert
 your Y"). An unreconciled pair of partial rulings is the failure mode: a
-teammate unable to tell which wins may revert already-R10-gated work to
+teammate unable to tell which wins may revert already-C11-gated work to
 satisfy the older instruction. One unambiguous instruction always beats
 several partial ones. A teammate that receives apparently-conflicting
 rulings STOPS and asks the orchestrator rather than picking one.
@@ -177,10 +177,10 @@ discovery command instead of the value.
 (2026-09-27T14:08Z) DELETED the per-repo `deploy.yml` gate from ~376 repos
 mid-campaign, replacing it with the org reusable `candy-validate.yml`. Every
 brief that said "paste the repo's `deploy.yml` gate" then instructed a
-falsity: the worker either pastes a nonexistent gate (R5/R1
+falsity: the worker either pastes a nonexistent gate (C6/C1
 body-truthfulness BLOCK) or, correctly, stops (wasted dispatch). Hardcoded
 `deploy.yml`/pin facts also made waves 1–3's already-merged docs reference a
-deleted file — now R1 issue `opencharly/opencharly#293`.
+deleted file — now C1 issue `opencharly/opencharly#293`.
 
 **Brief-verification extension.** Before EVERY dispatch, re-verify the
 brief's load-bearing premise against upstream — if a fact it depends on can
@@ -202,7 +202,7 @@ expressed as discovery steps.
 - `references/hooks-and-lifecycle.md` — delegation, teammate context
   lifecycle, agent lifecycle hygiene.
 
-## The goal round budget (R1 2026-10-08)
+## The goal round budget (C1 2026-10-08)
 
 A goal's round budget is the `maxGoalRounds` given at creation, and the
 harness's own default is sane — **do not shrink it by reflex.**
@@ -234,7 +234,7 @@ the work survived only because the ledger and hand-over were current.
   to proceed, with options — the driver's only signal is the hard block,
   so the ask is the agent's duty (umbrella `AGENTS.md` Part II rule 10).
 
-## Wait with the watchers, never with rounds (R1 2026-10-08)
+## Wait with the watchers, never with rounds (C1 2026-10-08)
 
 Goal rounds are a **budget, not a clock**. When the remaining work is
 dominated by EXTERNAL latency — a validator run, a bed run, another
@@ -249,7 +249,7 @@ rounds while the environment clock advanced **8 seconds in one round**.
   a STATE fire is terminal. **The watcher is not yet reachable from the
   `charly` binary alone** — today it lives in the org's marketplace
   checkout, so naming that path here would prescribe a checkout-relative
-  recipe, which R4 forbids. The portable `charly` command it needs is
+  recipe, which C7 forbids. The portable `charly` command it needs is
   filed as `opencharly/charly#837`; document whichever form that row
   lands.
 - **One watcher per scope.** A DELTA fire (`verdict`/`comment`) arms its

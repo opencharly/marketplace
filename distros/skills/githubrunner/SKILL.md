@@ -141,7 +141,7 @@ charly remove githubrunner -e RUNNER_TOKEN=<remove-token>
 Build-scope (`charly check box githubrunner`) + deploy-scope (`charly check live`) checks
 ship on the `github-runner` candy (functional: `config.sh --version` proves the
 .NET deps resolved; rootless nested `podman run` proves the posture). The
-disposable R10 bed is **`check-githubrunner-pod`** (`charly check run check-githubrunner-pod`)
+disposable C11 bed is **`check-githubrunner-pod`** (`charly check run check-githubrunner-pod`)
 — it proves the rootless composition WITHOUT GitHub registration (no token →
 guarded hooks no-op).
 
@@ -162,4 +162,4 @@ reading source code or launching Explore agents.
 
 - `/charly-image:image` — image family umbrella (`candy:` image entries — those carrying `base:`/`from:` — in `charly.yml`, build/validate/inspect/list)
 - `/charly-build:build` — the embedded build vocabulary (distros, builders, init-systems)
-- `/charly-check:check` — the `check:` checks + the `check-githubrunner-pod` R10 bed
+- `/charly-check:check` — the `check:` checks + the `check-githubrunner-pod` C11 bed

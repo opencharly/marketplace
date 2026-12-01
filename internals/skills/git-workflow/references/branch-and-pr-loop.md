@@ -22,7 +22,7 @@ It fetches `origin/main`, adds `<umbrella>/.worktrees/<slug>/opencharly` on
 `feat/<slug>`, brings every module store in the common git dir up to the new pins
 (the pre-push DESIGN gate reads them), materializes the working set — each path
 borrowing its objects from that store through a Git alternate — and builds the
-worktree's own `charly/bin/charly` (R9). A bare `git worktree add` there gives a
+worktree's own `charly/bin/charly` (C10). A bare `git worktree add` there gives a
 tree with no working set: its pre-push BLOCKS, because the body linter it must run
 is not in the tree, until `bash scripts/init-submodules.sh` materializes it.
 
@@ -41,7 +41,7 @@ git worktree add .claude/worktrees/<slug> -b feat/<slug> origin/main
 # commit LOCALLY as often as you like — any honest tier, amend freely —
 # nothing is pushed yet (the project rulebook "Commit, push, land")
 
-# run the change-class R10 gate on the COMMITTED tree you will push; on PASS,
+# run the change-class C11 gate on the COMMITTED tree you will push; on PASS,
 # reword the commit to the tier it EARNED, write the WHOLE body, then push and
 # open a READY PR (no draft PRs; never push at `syntax check only`). Do NOT merge:
 # the PR body IS the changelog — no CHANGELOG file is staged; the
@@ -59,7 +59,7 @@ gh pr create --base main --head feat/<slug> \     # fill the PR template complet
 ```
 
 **Step 2 — Org-wide gate** (`marketplace/internals/agents/pr-validator.md`, the fresh
-evaluator in NEW context): it independently re-validates the PR vs R0–R12 + the
+evaluator in NEW context): it independently re-validates the PR vs C0–C12 + the
 relevant skills and certifies `Verdict: PASS|BLOCK` for the ORG-WIDE
 `charly/pr-validator` GitHub Actions workflow (`opencharly/.github`), whose
 check run is the branch-protection context (green on PASS, red on BLOCK). On
@@ -73,7 +73,7 @@ granted or denied authority merely by existing (see
 here). The author pastes the validator's verbatim verdict + the gate outcomes
 (paste-proof survives delegation). On FAIL the check stays RED and the PR is
 **UPDATED IN PLACE** → the author reads every new comment and the full verdict,
-runs a fresh R1 RCA that names the MISSED CONTROL, fixes EVERY finding in the same
+runs a fresh C1 RCA that names the MISSED CONTROL, fixes EVERY finding in the same
 tree, APPENDS ONE fix commit, and pushes it fast-forward (the check resets) → the
 validator re-runs ("BEFORE ANY UPDATE PUSH"). **Never close a PR and open a replacement to carry a fix.**
 
@@ -105,10 +105,10 @@ more serialization than that without a technical reason:
   `git diff --name-only <old-main>..main` ∩ the branch's touched files —
   EMPTY → rebuild + `go test ./...` + `golangci-lint run` + re-post (minutes);
   NON-EMPTY → additionally re-run the cutover's primary beds; a full roster re-run
-  only when the overlap hits the cutover's risky paths. The ORIGINAL full R10
+  only when the overlap hits the cutover's risky paths. The ORIGINAL full C11
   against the branch's final code remains mandatory before the FIRST validation —
   the delta re-gate covers only the mechanical update-branch merge on top of an
-  already-R10'd `main`.
+  already-C11'd `main`.
 
 **Re-running the bed is HALF the remedy — re-pointing the citations is the other
 half.** `gh pr update-branch` merges `main` into the branch, and that merge can
@@ -247,7 +247,7 @@ source — treat an out-of-tree merge IDENTICALLY to an internal one:
 A multi-repo cutover hits a genuine tension: the WIP must be COMMITTED before a
 rebase onto freshly-advanced mains (a submodule-spanning working tree makes
 `git stash` unsafe — a gitlink stash can silently drop a submodule's in-progress
-pointer, R6), yet a runtime-class commit gate demands LIVE proof of the FINAL code,
+pointer, C12), yet a runtime-class commit gate demands LIVE proof of the FINAL code,
 which does not exist until AFTER the rebase. Resolve it by committing at the tier
 that is HONEST at each stage on an UNPUSHED branch, then re-stamping the tier once
 the final code is proven — never by shipping anything pre-bed:
@@ -262,10 +262,10 @@ the final code is proven — never by shipping anything pre-bed:
 - **(c) Rebase onto the current mains.** Bring the branch onto the just-advanced
   `origin/main` of every repo, and REGENERATE every generated file from the merged
   sources (`charly task cue-gen`, codegen) — never hand-merge a generated artifact
-  (generated-artifact drift is an R1 incident).
+  (generated-artifact drift is an C1 incident).
 - **(d) Re-run the gates, re-freeze.** `go test` / `golangci-lint` / build /
   `charly box validate` on the rebased tree, then freeze again.
-- **(e) FINAL roster on the rebased FINAL code.** The R10 acceptance roster runs on
+- **(e) FINAL roster on the rebased FINAL code.** The C11 acceptance roster runs on
   the rebased, transitional-free code — the state that will actually ship.
 - **(f) Amend/reword to the EARNED tier, then push + open the PRs.** Re-stamp the
   commit's attribution tier to what the FINAL roster earned (`fully tested and
@@ -324,7 +324,7 @@ rulebook's "never by hook regexes".
     3. **Remove after landing** — once `gh pr view <n> --json state` confirms
        the PR is MERGED, `git worktree remove .claude/worktrees/<slug>` + `git
        branch -d feat/<slug>` (clean-status and confirmed-merged checks first,
-       R6). A session never touches another session's worktree — each owns its
+       C12). A session never touches another session's worktree — each owns its
        own lifecycle (an independent parallel session is NOT an
        orchestrator-managed teammate; `/charly-internals:agents` "Worktree
        lifecycle").
@@ -365,7 +365,7 @@ checkouts stay DETACHED at their recorded gitlinks.
    `git fetch --prune` drops the stale remote-tracking ref.
 4. Fast-forward the local default branch (`main`) ONLY: `git fetch origin
    --prune --tags && git switch main && git merge --ff-only origin/main`. If it
-   cannot fast-forward, STOP and RCA (R1) — never force-reset a diverged main.
+   cannot fast-forward, STOP and RCA (C1) — never force-reset a diverged main.
 
 **In the umbrella:**
 5. Remove your umbrella worktree after its PR merged: `git -C <umbrella>

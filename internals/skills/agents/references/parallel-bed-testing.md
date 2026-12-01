@@ -5,7 +5,7 @@
 Companion reference for `/charly-internals:agents`. Owns the bed-scoped
 parallel real-deployment testing model: the per-bed ownership rules, the
 concurrency ceilings and their fixes, the charly-binary multi-worktree
-rules, and the binding rule that running a bed is R10-class.
+rules, and the binding rule that running a bed is C11-class.
 
 ## Implementation workflows are bed-scoped too
 
@@ -30,7 +30,7 @@ an exemption from it:
   verifies before it changes (Risk Driven Development — proves its bed's
   high-risk assumptions, above all composition, on its live bed/backend
   first, never trusting a doc or the code for a high-risk call) and runs
-  its bed's real `charly check run <bed>` as the fresh-rebuild R10.
+  its bed's real `charly check run <bed>` as the fresh-rebuild C11.
 - **Read-only review is an additional layer, never a substitute.** A
   workflow that replaces real-deployment bed runs with a read-only
   diff-review phase is a protocol violation. Adversarial diff review is
@@ -41,7 +41,7 @@ an exemption from it:
   each parallel unit is an independent `init()`-registered file (no
   shared-file edits), and each teammate's worktree carries its own
   `bin/charly` — there is no shared binary to freeze, so the
-  parallel-implement and parallel-bed-R10 phases overlap freely.
+  parallel-implement and parallel-bed-C11 phases overlap freely.
   Canonical shape: `Core (seq) → Implement (parallel by bed, one
   worktree each) → Integrate+build (seq) → BedR10 (parallel by bed) →
   Review (parallel, read-only, optional)`. The per-worktree binary is
@@ -85,7 +85,7 @@ common way an in-flight cutover leaks onto shared host state.
   mid-cutover: both write to host state (`$PATH` or `$HOME`) every
   concurrent teammate may resolve, and either would publish an unmerged
   branch's binary where a sibling teammate or the operator expects
-  `main`'s behavior — an R9 violation. (Observed failure mode: a worktree
+  `main`'s behavior — an C10 violation. (Observed failure mode: a worktree
   smoke bed tripped the stale-binary guard, and the fix attempt ran a
   system-wide install task, publishing an unmerged branch's binary onto
   the host — the reason this rule is absolute.) The host is updated from
@@ -189,7 +189,7 @@ common way an in-flight cutover leaks onto shared host state.
   left pointing at a pre-merge binary while its worktree source has moved
   on.
 
-## The binding rule: running a bed is R10-class
+## The binding rule: running a bed is C11-class
 
 `charly check run <bed>` and `charly update` perform an unattended destroy
 and rebuild. Therefore, for any agent or workflow that runs them:
@@ -216,7 +216,7 @@ and rebuild. Therefore, for any agent or workflow that runs them:
   mutex — bed runs tag them per-run `<bed-root>-<runCalver>`,
   collision-free by construction; `/charly-check:check`.)
 - **Paste-proof survives delegation.** Sub-agents are built to summarize,
-  but R10 demands pasted proof. The executors return the raw verdict, exit
+  but C11 demands pasted proof. The executors return the raw verdict, exit
   code, and failing-log tail; the delegating (main) agent pastes it into
   the conversation. A delegated bed run whose failure is summarized away
   is the exact fraud pattern the project bans.
@@ -228,7 +228,7 @@ and rebuild. Therefore, for any agent or workflow that runs them:
   - **Launch as a harness-tracked background task** (`run_in_background`).
     Never foreground — the Bash tool's `timeout` (120s default, 600s
     maximum) kills the call mid-`vm-create`, orphaning the domain. Never a
-    sleep/poll loop to "keep it alive" — that busy-poll is the exact R3
+    sleep/poll loop to "keep it alive" — that busy-poll is the exact C5
     bandaid this replaces. A spawned sub-agent is not exempt from this
     just because it is a different agent from its spawner: a
     `check-bed-runner`-style sub-agent that foreground-runs a long VM bed
@@ -368,7 +368,7 @@ two different worktrees collides on that one deterministic domain/container
 name exactly as two teammates in the same tree would — the worktree
 boundary does not create a second namespace. This matters even when
 partitions look clean: a `pr-validator` (or any other agent) exercising its
-own R10 authority — e.g. re-running a bed to disprove a PR's false
+own C11 authority — e.g. re-running a bed to disprove a PR's false
 narrative — is a legitimate, different reason to run a bed, on a different
 worktree, that can still collide by name with an unrelated in-flight run.
 So the orchestrator's bed serialization duty (declare-and-wait-for-a-slot,
@@ -474,7 +474,7 @@ The playbook:
    to VRAM). On this repo, `check-cachyos-{comfyui,immich}-pod` and every
    other GPU pod bed are `requires_shared`, so they run concurrently — they
    are NOT a serial group. A pod bed declaring `requires_exclusive:` on a GPU
-   or host device is an R1 defect: change it to `requires_shared`. The
+   or host device is an C1 defect: change it to `requires_shared`. The
    synthetic `test-lock` arbiter beds are the one exception: they claim a
    selector-less test token exclusively to exercise the preempt path itself
    and touch no device. `test-lock` =
@@ -531,7 +531,7 @@ The playbook:
    `os.Executable()` against the
    cwd-walked source root, so a worktree with its own `scripts/bootstrap-charly.sh`
    output is self-consistent: `PATH=$PWD/bin:$PATH charly check run <bed>`
-   runs the full R10 sequence (deploy-add → check-live → fresh update →
+   runs the full C11 sequence (deploy-add → check-live → fresh update →
    cleanup, external plugins included) on the worktree's binary without
    ever installing — `/usr/bin/charly` untouched. Proven concurrently
    across worktrees on different branches: two different beds from two
@@ -589,7 +589,7 @@ One-agent-per-bed is the headline speedup; these compound it, each grounded
 in how `charly check run` actually behaves:
 
 - **A pod bed builds the image once.** Step 1 (`charly box build`) is the
-  only build; the "fresh `charly update`" R10 gate is a `systemctl
+  only build; the "fresh `charly update`" C11 gate is a `systemctl
   restart` onto the already-built image (`charly update` carries no
   `--build`, and `EnsureImage` short-circuits on `LocalImageExists`). The
   cost model is roughly one build per bed — never pessimistically assume
@@ -612,9 +612,9 @@ in how `charly check run` actually behaves:
 **Flag discipline — speed levers vs. scope-shrinking.** A "go faster"
 mandate tempts the forbidden shortcut. Legitimate: `--stage-parallelism`,
 `--jobs`, `context_ignore`, pre-warming, agent-layer parallelism,
-longest-pole scheduling. R10-scope-shrinking (need explicit per-turn
-operator authorization, the project rulebook's R10 flag-override clause):
-`--no-rebuild` (skips the R10 fresh-update gate), `--keep`,
+longest-pole scheduling. C11-scope-shrinking (need explicit per-turn
+operator authorization, the project rulebook's C11 flag-override clause):
+`--no-rebuild` (skips the C11 fresh-update gate), `--keep`,
 `--skip-rebuild`. "To go faster / to fit the session" is the confession,
 not the defense. The full flag catalog and rule: `/charly-check:check`
 "Flag discipline".

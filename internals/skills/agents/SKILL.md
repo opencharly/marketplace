@@ -16,11 +16,11 @@ harness, the charly agent roster, the shipped workflows, the default
 multi-agent execution model, the bed-scoped parallel-testing discipline, and
 the hooks/lifecycle rules that hold an autonomous run together.
 
-The one rule that binds every reference below: **a bed run is R10-class —
+The one rule that binds every reference below: **a bed run is C11-class —
 the commit is gated on a full final-code bed test (pasted), but beds run
 freely throughout to verify** (see `references/parallel-bed-testing.md`
 "The binding rule"). The project rulebook is `AGENTS.md`, the single
-harness-neutral rulebook carrying R0–R12; this skill never restates it,
+harness-neutral rulebook carrying C0–C12; this skill never restates it,
 only points to it.
 
 ## Index
@@ -40,11 +40,11 @@ only points to it.
   exit codes).
 - `/charly-internals:disposable` — why `disposable: true` is the sole
   destroy authorization.
-- `/charly-internals:git-workflow` — the R10-gated landing the executors
+- `/charly-internals:git-workflow` — the C11-gated landing the executors
   feed.
 - `/charly-internals:skills` — agent/skill discovery and the signpost
   convention.
-- The project rulebook's "Agents, Workflows & Teams", R10 / "Hard Cutover
+- The project rulebook's "Agents, Workflows & Teams", C11 / "Hard Cutover
   by Default", and AI Attribution sections.
 
 ## When to Use This Skill
@@ -54,19 +54,19 @@ agent team, before wiring agent-lifecycle or commit/push gate hooks, and
 whenever deciding which primitive should drive the `charly check` beds for a
 given verification.
 
-## Every delegated worker MUST read the relevant skill before its first tool call (R1 2026-09-07)
+## Every delegated worker MUST read the relevant skill before its first tool call (C1 2026-09-07)
 
 **No sub-agent / dynamic-workflow child may start working without reading the
 SKILL.md(s) the task triggers.** The parent brief must name the skill(s) AND the
 worker must load them (their SKILL.md + the referenced reference docs) BEFORE its
 first tool call - this is a hard precondition, not a suggestion. Measured
 failures this rule exists for: a worker chose `charly check live` (verify-only,
-skips every mutating step) over `charly check run` for an R10 proof because it
+skips every mutating step) over `charly check run` for an C11 proof because it
 never read the check skill, producing 26 skipped mutating steps + 43 downstream
 failures; a worker pushed four un-gated heads (gofmt-dirty, stale worktree
 replace) because it never loaded the git-workflow skill's gate-before-push rule.
 A parent that fails to name the skill, or a worker that proceeds without loading
-it, commits an R1 violation - STOP and load it before continuing.
+it, commits an C1 violation - STOP and load it before continuing.
 
 **And every worker MUST run the pre-validator self-audit before its FIRST push.**
 The parent brief MUST embed the pre-validator self-audit checklist from
@@ -84,7 +84,7 @@ command; the worker discovers the value at run time. Full rule and the measured
 `.github#141` evidence: `references/program-discipline.md` ("Volatile facts are
 DISCOVERED, never baked into a brief").
 
-**A spike round can be delegated, one candidate per worker.** The R12 round spikes
+**A spike round can be delegated, one candidate per worker.** The C2 round spikes
 every plausible solution for a named cause, and the candidates are independent, so a
 parent may hand each one to its own worker. The brief names the RCA's cause, the one
 candidate, and the instrument (a `disposable: true` bed, or the real generator or
@@ -122,11 +122,11 @@ it (`read_wiki_structure`, `read_wiki_contents`, `ask_wiki_question`) about the
 repo's GitHub name instead of guessing — and treat the answer as a pointer to read,
 never as truth: when the wiki and the code disagree, the code wins.
 
-## A plugin resolves DIFFERENT PIECES FROM DIFFERENT REFS — verify the pin its BACKEND resolves from (R1 2026-09-29)
+## A plugin resolves DIFFERENT PIECES FROM DIFFERENT REFS — verify the pin its BACKEND resolves from (C1 2026-09-29)
 
 A plugin is not one artifact and does not resolve from one ref. Its **code** may load from the workspace / origin checkout, while a **backend script it shells out to** resolves from a **pinned submodule** (a gitlink) or a pinned `@github` ref. Those two refs advance independently, so a plugin can be **HALF-USABLE**: one tool works, another fails inside the same plugin, in the same session.
 
-**The rule.** Before assuming a plugin works, verify the pin its BACKEND resolves from — not only that the plugin file loaded. A tool failure of the form **"X not found" from a backend whose pin is behind** is a **PIN-LAG**, not a plugin defect: the tool is present in the plugin, but the script/submodule it dispatches to is older than the commit that added it. Do NOT debug the plugin's code for it, and do NOT reimplement or hand-copy the missing script into the pinned checkout (that is an R3 workaround and a generated-copy edit).
+**The rule.** Before assuming a plugin works, verify the pin its BACKEND resolves from — not only that the plugin file loaded. A tool failure of the form **"X not found" from a backend whose pin is behind** is a **PIN-LAG**, not a plugin defect: the tool is present in the plugin, but the script/submodule it dispatches to is older than the commit that added it. Do NOT debug the plugin's code for it, and do NOT reimplement or hand-copy the missing script into the pinned checkout (that is an C5 workaround and a generated-copy edit).
 
 **Remedy.** Identify the submodule / ref the backend script resolves from; compare the pinned gitlink (or `@github` ref) against the commit that merged the script; then advance the pin the sanctioned way — `charly task ff` for an umbrella gitlink (a wave: it fast-forwards EVERY pin the repo declares onto its branch tip), or a refs-list bump + `charly marketplace generate` for the marketplace corpus — never a hand-pin and never a checkout into the submodule.
 
