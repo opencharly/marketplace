@@ -65,10 +65,10 @@ e0280295 docs: add CHANGELOG 2026.296.1310 for PR #1037
 ```
 
 Every command below was re-run on this head, with a binary rebuilt on it, after
-the validator's finding (see the R1 row) required the evidence to be
+the validator's finding (see the C1 row) required the evidence to be
 re-derived rather than carried over from the pre-amend commit.
 
-### R9 — the binary equals the source
+### C10 — the binary equals the source
 
 The gate runs the **worktree-local** CalVer build, and it was rebuilt **after**
 the commit: `scripts/calver.sh` derives the CalVer from HEAD's commit date, so a
@@ -90,7 +90,7 @@ box/debian
 box/ubuntu
 ```
 
-The last command is the dependency half of R9: the diff names four gitlinks
+The last command is the dependency half of C10: the diff names four gitlinks
 and no Go module, so no `go.mod` pin moved with this change and no new runtime
 OS dependency is introduced.
 
@@ -128,7 +128,7 @@ task pins: 1 step(s), 0 failed
 VERIFY_RC=0
 ```
 
-### R7 — the discriminating proof: the same audit on the pre-change gitlinks
+### C8 — the discriminating proof: the same audit on the pre-change gitlinks
 
 The audit is the discriminator, because the change IS the pin set. With the
 pre-change gitlinks in the index (and nothing else changed — same binary, same
@@ -162,7 +162,7 @@ $ git rev-parse HEAD
 f1df920c6d6db67212981eb816b69f1501339ef3
 ```
 
-### R5 — the claim-keyed sweep: the four superseded gitlinks are gone
+### C6 — the claim-keyed sweep: the four superseded gitlinks are gone
 
 A grep of the index for the four superseded gitlinks returns no matches, so
 none of them survives in this repo's tracked tree:
@@ -243,17 +243,17 @@ and the four `distro-*` edges inherit the values this PR records.
 
 | Rule | How it is honoured |
 |---|---|
-| R0 | The skills this change class selects were read before the first tool action of this leg — `/charly-internals:git-workflow` (the landing lifecycle and the body-before-push rule), `/charly-internals:strict-policy` (R1–R5, R7–R8), `/charly-internals:root-cause-analyzer`, `/charly-internals:cutover-policy` (one cutover, no partial), `/charly-internals:go` (the R9 build) and `/charly-build:validate` (the box pre-flight). This harness does not resolve the `/charly-<family>:<skill>` form, so each skill was read by path from the marketplace corpus. |
-| R1 | Two anomalies arose in this leg, and both were RCA'd before any measurement was trusted. **(a)** The gate binary reported `2026.296.1310` while `scripts/calver.sh` reported `2026.296.1314`. Mechanism — the CalVer is derived from HEAD's commit date, and the binary had been built from the parent commit, so committing necessarily invalidated it. Missed control — the gate must run on a binary rebuilt *after* the commit, not on the one built before it. Blast radius — every measurement taken with the stale binary would have been evidence about a different tree. The root fix went into the gate, not into the diff: `scripts/bootstrap-charly.sh` was re-run on the committed tree, and every command below comes from that binary. **(b)** The validator's first round returned `BLOCK` on this PR: *"The evidence is anchored to a commit that is not the PR head"* — the body's `## How tested` block still named `6668ef08`, the pre-amend commit, after the head moved to `f1df920c`. That is a validation failure, so it is an R1 anomaly. Mechanism — the head moved when the commit was amended after the body was written, and only the body's headline `Head` line was re-pasted; the fence that pastes `git rev-parse HEAD` was carried over verbatim. Missed control — `scripts/pr_body_lint.py`'s `head` rule, the mechanical control that stands between a hand-written body and the validator: its regex matches only the headline spelling `Head \`<sha>\``, so it compared the headline to the head and never compared the *pasted evidence's* sha — the linter reported **0 findings** on the blocked body. Blast radius — every PR in the org whose body pastes a `git rev-parse HEAD` block, which is the house form in every `## How tested` block. The root fix goes into that control as well as into the body: every measurement below was re-run on `f1df920c` with a binary rebuilt on it, and the linter's missing second anchor form is filed as opencharly/marketplace#551, whose owner is the repo that holds the linter. |
-| R2 | One implementation of the advance: the sanctioned verb `charly task sync`. No hand-pin, and no second copy of the pin set — the four paths move by the same mechanism in one cutover. |
-| R3 | No workaround, no retry, no fallback branch: the gitlinks are the verb's own output, and the audit that judges them is the repo's own `pins` task. |
-| R4 | The product was fixed before the prose: the producer's content landed first (opencharly/distro-ubuntu#58 → squash `9c499e16` → tag `v2026.296.1308`), and this PR only records the gitlink that points at it. |
-| R5 | The four superseded gitlinks survive in no tracked file — the claim-keyed grep is pasted above and returns exit 1 with zero matches. |
-| R6 | One repo, one session worktree branched off fresh `origin/main`; no submodule edited, no other session's work touched. The index was restored after the BEFORE measurement and the tree is left clean at `f1df920c`. |
-| R7 | The coverage fails without the change: the same audit on the pre-change gitlinks reports `4 of 6 pin(s) NOT current [4 behind, 2 cur]`, and on the committed tree it reports `0 of 6`. Both runs are pasted above, with the same binary and the same command. |
-| R8 | Nothing is mocked: the twin content is validated by the real binary against the real files, and the content each pin resolves to was gated in its own repo on that content. |
-| R9 | The gate binary is the worktree-local CalVer build (`scripts/bootstrap-charly.sh`) and `charly version` equals `scripts/calver.sh` at `2026.296.1323`. The diff names no Go module, so no dependency moved with it. |
-| R10 | The change class is a pin advance, and its gate is the pin surface's own audit plus the content pre-flight for every advanced twin: `charly task pins --param MODE=currency` (0 of 6 NOT current), `charly task pins --param MODE=verify` (6 checkouts clean at their gitlink) and `charly box validate` over all four twins' new content — all on the committed tree, on a fresh rebuild, with 0 warnings and 0 errors. |
+| C0 | The skills this change class selects were read before the first tool action of this leg — `/charly-internals:git-workflow` (the landing lifecycle and the body-before-push rule), `/charly-internals:strict-policy` (C1, C4–C7, C8–C9), `/charly-internals:root-cause-analyzer`, `/charly-internals:cutover-policy` (one cutover, no partial), `/charly-internals:go` (the C10 build) and `/charly-build:validate` (the box pre-flight). This harness does not resolve the `/charly-<family>:<skill>` form, so each skill was read by path from the marketplace corpus. |
+| C1 | Two anomalies arose in this leg, and both were RCA'd before any measurement was trusted. **(a)** The gate binary reported `2026.296.1310` while `scripts/calver.sh` reported `2026.296.1314`. Mechanism — the CalVer is derived from HEAD's commit date, and the binary had been built from the parent commit, so committing necessarily invalidated it. Missed control — the gate must run on a binary rebuilt *after* the commit, not on the one built before it. Blast radius — every measurement taken with the stale binary would have been evidence about a different tree. The root fix went into the gate, not into the diff: `scripts/bootstrap-charly.sh` was re-run on the committed tree, and every command below comes from that binary. **(b)** The validator's first round returned `BLOCK` on this PR: *"The evidence is anchored to a commit that is not the PR head"* — the body's `## How tested` block still named `6668ef08`, the pre-amend commit, after the head moved to `f1df920c`. That is a validation failure, so it is an C1 anomaly. Mechanism — the head moved when the commit was amended after the body was written, and only the body's headline `Head` line was re-pasted; the fence that pastes `git rev-parse HEAD` was carried over verbatim. Missed control — `scripts/pr_body_lint.py`'s `head` rule, the mechanical control that stands between a hand-written body and the validator: its regex matches only the headline spelling `Head \`<sha>\``, so it compared the headline to the head and never compared the *pasted evidence's* sha — the linter reported **0 findings** on the blocked body. Blast radius — every PR in the org whose body pastes a `git rev-parse HEAD` block, which is the house form in every `## How tested` block. The root fix goes into that control as well as into the body: every measurement below was re-run on `f1df920c` with a binary rebuilt on it, and the linter's missing second anchor form is filed as opencharly/marketplace#551, whose owner is the repo that holds the linter. |
+| C4 | One implementation of the advance: the sanctioned verb `charly task sync`. No hand-pin, and no second copy of the pin set — the four paths move by the same mechanism in one cutover. |
+| C5 | No workaround, no retry, no fallback branch: the gitlinks are the verb's own output, and the audit that judges them is the repo's own `pins` task. |
+| C7 | The product was fixed before the prose: the producer's content landed first (opencharly/distro-ubuntu#58 → squash `9c499e16` → tag `v2026.296.1308`), and this PR only records the gitlink that points at it. |
+| C6 | The four superseded gitlinks survive in no tracked file — the claim-keyed grep is pasted above and returns exit 1 with zero matches. |
+| C12 | One repo, one session worktree branched off fresh `origin/main`; no submodule edited, no other session's work touched. The index was restored after the BEFORE measurement and the tree is left clean at `f1df920c`. |
+| C8 | The coverage fails without the change: the same audit on the pre-change gitlinks reports `4 of 6 pin(s) NOT current [4 behind, 2 cur]`, and on the committed tree it reports `0 of 6`. Both runs are pasted above, with the same binary and the same command. |
+| C9 | Nothing is mocked: the twin content is validated by the real binary against the real files, and the content each pin resolves to was gated in its own repo on that content. |
+| C10 | The gate binary is the worktree-local CalVer build (`scripts/bootstrap-charly.sh`) and `charly version` equals `scripts/calver.sh` at `2026.296.1323`. The diff names no Go module, so no dependency moved with it. |
+| C11 | The change class is a pin advance, and its gate is the pin surface's own audit plus the content pre-flight for every advanced twin: `charly task pins --param MODE=currency` (0 of 6 NOT current), `charly task pins --param MODE=verify` (6 checkouts clean at their gitlink) and `charly box validate` over all four twins' new content — all on the committed tree, on a fresh rebuild, with 0 warnings and 0 errors. |
 
 ## Change classification
 

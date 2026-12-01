@@ -39,7 +39,7 @@
 # artifact, so the artifact is what is graded.
 #
 # THE RED ARMS mutate a COPY of the shipped files and require each mutation to turn
-# this suite RED. A test that cannot fail proves nothing (R7). Each mutation is one way
+# this suite RED. A test that cannot fail proves nothing (C8). Each mutation is one way
 # the change can be undone: the second progress shape admitted, the artifact class
 # dropped, the workflow's call replaced by the pre-fix inline elision, the size gate
 # moved back behind the push, the notice's false claim restored, the drift gate's result
@@ -240,11 +240,11 @@ check_suite() {
     bad "[$label] the workflow does NOT paste the elision notice into the body"
   fi
   # The retired one-literal elision — the mechanism #413 shipped and that let the second
-  # shape through — must not be able to come back (R5, claim-keyed).
+  # shape through — must not be able to come back (C6, claim-keyed).
   if grep -qF "grep -v '^Downloading '" "$wf"; then
     bad "[$label] the retired one-literal elision is still in the workflow"
   else
-    ok "[$label] the retired one-literal elision is absent from the workflow (R5 claim-keyed)"
+    ok "[$label] the retired one-literal elision is absent from the workflow (C6 claim-keyed)"
   fi
 
   # --- E-ORDER -----------------------------------------------------------------------
@@ -264,7 +264,7 @@ check_suite() {
   fi
 
   # --- E-GATE: the drift gate is RUN here, and its RESULT is pasted -----------------
-  # The body used to promise the R10 gate's "exact gate, commands, and pasted output"
+  # The body used to promise the C11 gate's "exact gate, commands, and pasted output"
   # and carry only the gate STEP's SOURCE, pasted out of deploy.yml. The gate itself
   # runs on the PR — and the PR is created after the body is written, so the body
   # asserted a tier ("fully tested and validated") it could not back at the moment it
@@ -284,7 +284,7 @@ check_suite() {
   # The gate the workflow calls must be the fail-closed one, and it must use the RIGHT
   # instrument. This is a WIRING check, not a second run of the gate's behaviour: that is
   # `scripts/drift_gate_test.sh`'s job, and two suites testing one behaviour is the
-  # duplication R2 forbids. What this asserts is that the body can quote a source that
+  # duplication C4 forbids. What this asserts is that the body can quote a source that
   # really is fail-closed.
   #
   # The instrument is checked in the CODE, not in the prose: the gate's own header says
@@ -315,7 +315,7 @@ check_suite() {
   # The published skill claims "ONE implementation, TWO callers": the refresh job and the
   # `marketplace` workflow. The refresh side is checked above; this is the other half. If
   # the `marketplace` workflow stopped calling the shared script — or grew its own copy of
-  # the check — the gate would have a second implementation (R2) and the claim in the
+  # the check — the gate would have a second implementation (C4) and the claim in the
   # published prose would be false. A claim about a workflow's behaviour is CHECKED here,
   # not asserted in prose (opencharly/marketplace#595).
   assert_shared_gate_caller "$deploy" "the marketplace workflow" "$label"
@@ -451,7 +451,7 @@ check_suite() {
     bad "[$label] a usage error exits $rc, want 2"
   fi
 
-  # --- E-BODY: the artifact boundary (R7) --------------------------------------------
+  # --- E-BODY: the artifact boundary (C8) --------------------------------------------
   # The body is the artifact, so the body is what is graded: the shipped body
   # assembly runs against a capture at the scale that broke the refresh, and the body
   # it PUBLISHES is asserted.
@@ -660,7 +660,7 @@ mutate_verdict_after_push() {
 }
 
 # The shared gate is COPIED back into the workflow instead of being called: the drift
-# check becomes a second implementation, which is what R2 forbids — and two
+# check becomes a second implementation, which is what C4 forbids — and two
 # implementations of a gate drift apart silently, the copy nobody runs being the one that
 # goes stale.
 mutate_inline_drift_gate() {
@@ -676,7 +676,7 @@ mutate_inline_drift_gate() {
 }
 
 # The OTHER caller gets the shared gate COPIED back into it: the `marketplace` workflow's
-# step becomes a second implementation of the check, the gate has two implementations (R2),
+# step becomes a second implementation of the check, the gate has two implementations (C4),
 # and the published claim "one gate, two callers" is false. The suite must catch that.
 mutate_inline_drift_gate_deploy() {
   awk '
@@ -804,7 +804,7 @@ if [ "$SELFTEST" -eq 1 ]; then
   # as a SUBPROCESS with its arms made undetectable (a mutation that cannot change the
   # shipped files), and that subprocess must EXIT NON-ZERO. Checking a function's
   # return value would not do — only the exit code is what a gate reads. A suite that
-  # cannot fail is not coverage (R7).
+  # cannot fail is not coverage (C8).
   if [ "$RET_FORCE_NOOP_ARM" -eq 0 ]; then
     printf '\nthe arms themselves — an UNDETECTED arm must make the PROCESS exit non-zero\n'
     meta_log="$WORK/meta-arm.log"

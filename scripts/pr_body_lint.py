@@ -23,11 +23,11 @@ BLOCKs on the body alone):
              squash_body.py's (one definition);
   rules      `## Rulebook compliance` answers EVERY rule id in --rules, each with a HOW or an
              `N/A — <reason>` (a bare `N/A` fails);
-  plan       `## Rulebook compliance` carries R11's PLAN CONFORMANCE map: a
+  plan       `## Rulebook compliance` carries C3's PLAN CONFORMANCE map: a
              `### Plan conformance` block naming the `**Winning candidate:**` and, per
              planned change, the DESIGN requirement that governs it and the sentence of it the
              change satisfies — disposition `conforms` or `debt filed #<n>` (whose number must
-             also be under `## Filed issues`). `amends DESIGN` is NOT a disposition: R11 is
+             also be under `## Filed issues`). `amends DESIGN` is NOT a disposition: C3 is
              conformance, and a design is never edited to fit an implementation. Two one-line
              forms exist for the rest: `No DESIGN-governed surface — <reason>`, and
              `Design change — <reason>`, the operator's own DESIGN cutover, which must paste
@@ -85,7 +85,7 @@ BLOCKs on the body alone):
 It cannot judge whether evidence is SUFFICIENT — that stays the validator's job. It removes the
 classes that need no judgment.
 
-usage: pr_body_lint.py <body.md> [--head <sha>] [--repo <dir>] [--base <ref>] [--rules R0,R1,…]
+usage: pr_body_lint.py <body.md> [--head <sha>] [--repo <dir>] [--base <ref>] [--rules C0,C1,…]
 exit:  0 clean · 1 findings · 2 usage
 """
 
@@ -111,7 +111,7 @@ SESSION_LINE = re.compile(
 SESSION_SHAPE = "`*Agent: `<slug>` · <Harness> session `<id>`*`"
 
 REQUIRED_SECTIONS = ("Summary", "How tested", "Rulebook compliance", "Change classification")
-DEFAULT_RULES = tuple(f"R{i}" for i in range(13))
+DEFAULT_RULES = tuple(f"C{i}" for i in range(13))
 # The ASSERTED-CHECK shapes the validator measurably BLOCKed (opencharly/marketplace#404): a sweep
 # result stated as fact ("this was their only occurrence in the repo", distro-fedora#79), a check
 # reported as done without its output ("the open docs PRs were checked", docs#142), and an
@@ -130,8 +130,8 @@ SWEEP_COMMAND = re.compile(r"^\s*\$ .*\b(?:grep|rg)\b", re.IGNORECASE)
 NO_MATCH_STATUS = re.compile(r"\b(?:exit|rg exit|grep exit)\s*[:=]\s*1\b", re.IGNORECASE)
 POINTER = re.compile(r"\b(above|below)\b", re.IGNORECASE)
 NA = re.compile(r"\bN/A\b(?P<rest>.*)$")
-# ── R11's PLAN CONFORMANCE map (opencharly/opencharly#1336) ─────────────────────────
-# R11 fires twice: once over the PLAN, after R12's spike names its winning candidate and
+# ── C3's PLAN CONFORMANCE map (opencharly/opencharly#1336) ─────────────────────────
+# C3 fires twice: once over the PLAN, after C2's spike names its winning candidate and
 # before the first implementation edit, then over the DIFF before the push. The map is the
 # artifact, and it lives inside `## Rulebook compliance` so the author, the linter, the
 # umbrella reconciler and the validator all read ONE thing.
@@ -148,7 +148,7 @@ PLAN_NO_SURFACE = re.compile(r"^\s*No DESIGN-governed surface\s*[—–-]\s*(?P<
 PLAN_DESIGN_CHANGE = re.compile(r"^\s*Design change\s*[—–-]\s*(?P<rest>\S.*)$")
 PLAN_WINNING = re.compile(r"^\s*\*\*Winning candidate:\*\*\s*(?P<rest>\S.*)$")
 PLAN_SEPARATOR = re.compile(r"^\s*\|?[\s|:-]+\|?\s*$")
-# A disposition must carry its EVIDENCE after an em dash. R11 says "show that it CONFORMS", and the
+# A disposition must carry its EVIDENCE after an em dash. C3 says "show that it CONFORMS", and the
 # skill says the row names "the sentence of it the change satisfies" — so a bare `conforms` is not
 # the shape the rule describes. The first version made the evidence optional, and the org validator
 # caught the gap on opencharly/marketplace#669: the linter advertised a rule it did not enforce.
@@ -872,11 +872,11 @@ def ellipsis_findings(section: str, text: list[str]) -> list[str]:
 
 
 def plan_findings(rc: list[str], filed: list[str], body: str) -> list[str]:
-    """R11's plan conformance map — its PRESENCE and SHAPE, inside `## Rulebook compliance`.
+    """C3's plan conformance map — its PRESENCE and SHAPE, inside `## Rulebook compliance`.
 
     One row per PLANNED CHANGE (a field, shape, kind, verb, capability, mechanism, dependency or
     config key, or an emitted artifact), each naming the DESIGN requirement that governs it and
-    the sentence of it the change satisfies. R11 is CONFORMANCE: the disposition set is exactly
+    the sentence of it the change satisfies. C3 is CONFORMANCE: the disposition set is exactly
     `conforms` and `debt filed #<n>`, and `amends DESIGN` is not a disposition at all — the design
     is never edited to fit an implementation.
 
@@ -891,7 +891,7 @@ def plan_findings(rc: list[str], filed: list[str], body: str) -> list[str]:
     findings: list[str] = []
     if not any(PLAN_HEADING.match(ln) for ln in rc):
         return [
-            "plan: `## Rulebook compliance` carries no `### Plan conformance` map — R11's map is "
+            "plan: `## Rulebook compliance` carries no `### Plan conformance` map — C3's map is "
             "required (the one-line `No DESIGN-governed surface — <reason>` form is enough when "
             "the change touches none)"
         ]
@@ -993,7 +993,7 @@ def plan_findings(rc: list[str], filed: list[str], body: str) -> list[str]:
             continue
         if PLAN_AMENDS.match(disp):
             findings.append(
-                "plan: a row may not `amends DESIGN` — R11 is conformance, and a design is never "
+                "plan: a row may not `amends DESIGN` — C3 is conformance, and a design is never "
                 "edited to fit an implementation. Redesign the change; if it genuinely cannot "
                 "conform, STOP and put the deviation to the operator"
             )

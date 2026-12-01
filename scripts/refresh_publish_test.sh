@@ -11,11 +11,11 @@
 #   2. the attempt failed but a PR exists         → the write landed, the response was lost
 #   3. the attempt failed and no PR exists        → ::error, the branch is preserved by hand
 # This harness asserts all three, asserts exactly ONE `gh pr create` call in each case, and
-# asserts the retired loop cannot come back (no `sleep`, no `for attempt in`) — the R5 claim-keyed
+# asserts the retired loop cannot come back (no `sleep`, no `for attempt in`) — the C6 claim-keyed
 # self-check, in the harness itself.
 #
 # The block is EXTRACTED from the workflow at run time, never copied: a second copy of the logic
-# would be the very duplication (R2) this repo removes.
+# would be the very duplication (C4) this repo removes.
 #
 # usage: bash scripts/refresh_publish_test.sh [<workflow-file>]
 set -uo pipefail
@@ -44,11 +44,11 @@ BLOCK="$(cat "$WORK/publish.sh")"
 
 # ---- the retired mechanism must not come back, in the block or anywhere in its step.
 if grep -qE '(^|[^a-zA-Z])sleep[^a-zA-Z]' <<<"$BLOCK"; then
-  bad "the publication block contains a sleep (R3: no blind retry)"
+  bad "the publication block contains a sleep (C5: no blind retry)"
 else ok "no sleep in the publication block"; fi
 if grep -q 'for attempt in' <<<"$BLOCK"; then
   bad "the publication block still contains the retired 'for attempt in' retry loop"
-else ok "the retired retry loop is absent (R5 claim-keyed check)"; fi
+else ok "the retired retry loop is absent (C6 claim-keyed check)"; fi
 
 # ---- run one case: <label> <CREATE_RC> <PR_LIST> <EXPECT_RC> <GREP> [<GREP2>]
 run_case() {
@@ -88,7 +88,7 @@ run_case "created"      0 7     0 "published: PR #7"
 run_case "response-lost" 1 9    0 "the PR EXISTS (#9)" "the write landed"
 run_case "not-created"  1 ""    1 "did not create a PR" "Open it by hand"
 
-# ---- the EMITTED compliance block, validated at its actual boundary (R7). The block is shell
+# ---- the EMITTED compliance block, validated at its actual boundary (C8). The block is shell
 # `echo`s; running them is what the workflow does, so run them here. Two properties, both aimed
 # at the round-2 defect this harness now guards: a renumbering that drops a bullet's HEADER
 # leaves its body lines printed with no rule id — the artifact this PR exists to fix — and a
@@ -114,7 +114,7 @@ def emit(run):
         if a.startswith('"') and a.endswith('"'): a = a[1:-1]
         out.append(a.replace('\\`', '`').replace('\\"', '"'))
     return out
-block = next((r for r in runs if any(t.startswith('- **R') for t in emit(r))), None)
+block = next((r for r in runs if any(t.startswith('- **C') for t in emit(r))), None)
 open(sys.argv[2], 'w').write('\n'.join(emit(block)) + '\n' if block else '')
 # The WHOLE assembled body — every `echo` run the workflow emits, in order — so a count claim
 # can be asserted at the artifact boundary (what the PR body actually says), not only in the
@@ -138,12 +138,12 @@ HEAD="$WORK/emitted-head.txt"
 if [ -s "$HEAD" ]; then
   bad "a fence-close is followed by a headerless body line: $(tr '\n' ';' < "$HEAD")"
 else ok "every fence-close is followed by a heading, never an orphaned body line"; fi
-dupes="$(grep -oE '^- \*\*R[0-9]+' "$EMITTED" | sort | uniq -d)"
+dupes="$(grep -oE '^- \*\*C[0-9]+' "$EMITTED" | sort | uniq -d)"
 [ -z "$dupes" ] && ok "no rule id is emitted twice" || bad "rule ids emitted twice: $dupes"
 orphans=""
 while IFS=: read -r n _; do
   prev="$(sed -n "$((n-1))p" "$EMITTED")"
-  case "$prev" in '- **R'*|'  '*) ;; *) orphans="$orphans $n" ;; esac
+  case "$prev" in '- **C'*|'  '*) ;; *) orphans="$orphans $n" ;; esac
 done < <(grep -nE '^  ' "$EMITTED" || true)
 [ -z "$orphans" ] && ok "every continuation line follows a rule bullet" \
   || bad "continuation lines with no rule bullet above them: line(s)$orphans"
@@ -154,7 +154,7 @@ done < <(grep -nE '^  ' "$EMITTED" || true)
 # workflow still had to advance — and the validator read the contradiction there. The CLASS is
 # what is forbidden (a count of pins or of refs, of the refs left over, or of the per-ref
 # progress lines), not one instance of it, so a later list cannot re-introduce the same drift
-# under a different number. The nouns are the sweep's own: the R1 sweep greps for a count of
+# under a different number. The nouns are the sweep's own: the C1 sweep greps for a count of
 # `pins?` OR `refs?`, so the guard covers both — a guard narrower than the sweep would let a
 # "N refs" phrasing through the very hole the sweep is looking for.
 COUNT_PATTERN='\b[0-9]{2,} +(hand-maintained +)?(pins?|refs?)\b|\bthe remaining +[0-9]+\b|\b[0-9]{2,} +of them\b'

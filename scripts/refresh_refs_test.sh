@@ -16,7 +16,7 @@
 # plus the ordinary advances.
 #
 # THE RED ARMS mutate a COPY of the shipped resolver and require each mutation to turn this
-# suite RED. A test that cannot fail proves nothing (R7), and the two mutations are the two
+# suite RED. A test that cannot fail proves nothing (C8), and the two mutations are the two
 # rules above: the scheme filter and the backward guard.
 #
 # usage: bash scripts/refresh_refs_test.sh

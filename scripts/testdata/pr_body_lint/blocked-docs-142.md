@@ -68,12 +68,12 @@ $
 
 ## Rulebook compliance
 
-- **R0:** `/charly-internals:git-workflow` and `/charly-build:docs` were loaded.
-- **R4a:** the page leads with the native package, per the "one exception is the INSTALL page" clause; working on charly is scoped to the umbrella.
-- **R5:** the go-task / clone-charly path is removed.
-- **R6:** a feat branch, a single push, no force push.
+- **C0:** `/charly-internals:git-workflow` and `/charly-build:docs` were loaded.
+- **C7a:** the page leads with the native package, per the "one exception is the INSTALL page" clause; working on charly is scoped to the umbrella.
+- **C6:** the go-task / clone-charly path is removed.
+- **C12:** a feat branch, a single push, no force push.
 - **Rule 9:** no other session's PR touches `start/` (the open docs PRs were checked); the work is coordinated on #747.
-- **R10:** no runtime path changed.
+- **C11:** no runtime path changed.
 
 ## Change classification
 

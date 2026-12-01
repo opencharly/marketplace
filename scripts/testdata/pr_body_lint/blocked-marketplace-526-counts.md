@@ -31,17 +31,17 @@ tree, and the deterministic script suite is run against the committed script.
 
 ## Rulebook compliance
 
-- **R0:** the dispatcher rows for this change were loaded before the first edit.
-- **R1:** every step of the change-class gate exited 0 on the committed tree.
-- **R2:** the closed set has one implementation per repo and the copies are compared by a gate.
-- **R3:** no workaround — the retired label is rejected with a non-zero exit.
-- **R4:** the intent holder is the rulebook, and the layer repos own the authored prose.
-- **R5:** legacy deleted — the sweep returns only classified hits.
-- **R6:** the worktree was clean before the first edit, and no history was rewritten.
-- **R7:** the coverage fails without the change, and the changed path ran live.
-- **R8:** `N/A — no live service boundary in this diff.`
-- **R9:** the corpus in this PR is the output of the CI-time engine.
-- **R10:** the change-class gate passed on the committed tree, with no warning printed.
+- **C0:** the dispatcher rows for this change were loaded before the first edit.
+- **C1:** every step of the change-class gate exited 0 on the committed tree.
+- **C4:** the closed set has one implementation per repo and the copies are compared by a gate.
+- **C5:** no workaround — the retired label is rejected with a non-zero exit.
+- **C7:** the intent holder is the rulebook, and the layer repos own the authored prose.
+- **C6:** legacy deleted — the sweep returns only classified hits.
+- **C12:** the worktree was clean before the first edit, and no history was rewritten.
+- **C8:** the coverage fails without the change, and the changed path ran live.
+- **C9:** `N/A — no live service boundary in this diff.`
+- **C10:** the corpus in this PR is the output of the CI-time engine.
+- **C11:** the change-class gate passed on the committed tree, with no warning printed.
 
 ## Change classification
 

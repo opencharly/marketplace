@@ -22,7 +22,7 @@
 # it: once with the wrong instrument (`git status --porcelain`, which compares the index
 # with HEAD as well) and once with the untracked half dropped. Without them the suite
 # would pass on a script that had lost the check it exists to make, and a test that
-# cannot fail proves nothing (R7). An arm that did NOT turn the suite red is a FINDING,
+# cannot fail proves nothing (C8). An arm that did NOT turn the suite red is a FINDING,
 # and the process exits non-zero.
 #
 # usage:
