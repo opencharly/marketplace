@@ -12,7 +12,7 @@
 # THE RULES THIS HOLDS.
 #   R-STATUS     the report's status block IS the commit's status block: the same files, with
 #                the same codes, as the staged commit carries.
-#   R-ONE-STAGE  the run stages exactly ONCE (R2 — one implementation of a step, not two).
+#   R-ONE-STAGE  the run stages exactly ONCE (C4 — one implementation of a step, not two).
 #   R-COUNTS     the published body's counts are the SHIPPED counters' counts — the numbers
 #                are data the body renders, not text the body happens to contain.
 #
@@ -24,7 +24,7 @@
 # — so a change to the workflow's own logic is followed, not second-guessed.
 #
 # THE RED ARMS mutate a COPY of the shipped workflow and require each mutation to turn this
-# suite RED. A test that cannot fail proves nothing (R7). The two mutations are the two
+# suite RED. A test that cannot fail proves nothing (C8). The two mutations are the two
 # rules: the staging moved back after the snapshot, and the staging duplicated. An arm that
 # does NOT turn the suite red is a FINDING, and the process exits non-zero.
 #
@@ -439,7 +439,7 @@ if [ "$SELFTEST" -eq 1 ]; then
   # workflow), and that subprocess must EXIT NON-ZERO. Checking a function's return value
   # would not do: the defect the validator found was precisely that the failure never
   # reached the exit code, and only the exit code is what a gate reads. A suite that
-  # cannot fail is not coverage (R7).
+  # cannot fail is not coverage (C8).
   if [ "$RRT_FORCE_NOOP_ARM" -eq 0 ]; then
     printf '\nthe arms themselves — an UNDETECTED arm must make the PROCESS exit non-zero\n'
     meta_log="$WORK/meta-arm.log"

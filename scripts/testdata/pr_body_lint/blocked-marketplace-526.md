@@ -18,17 +18,17 @@ a coordination label; they move because the layer repos they are generated from 
 ## How tested
 x
 ## Rulebook compliance
-- **R0:** answered with how.
-- **R1:** answered with how.
-- **R2:** answered with how.
-- **R3:** answered with how.
-- **R4:** answered with how.
-- **R5:** answered with how.
-- **R6:** answered with how.
-- **R7:** answered with how.
-- **R8:** answered with how.
-- **R9:** answered with how.
-- **R10:** answered with how.
+- **C0:** answered with how.
+- **C1:** answered with how.
+- **C4:** answered with how.
+- **C5:** answered with how.
+- **C7:** answered with how.
+- **C6:** answered with how.
+- **C12:** answered with how.
+- **C8:** answered with how.
+- **C9:** answered with how.
+- **C10:** answered with how.
+- **C11:** answered with how.
 ## Change classification
 x
 

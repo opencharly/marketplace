@@ -38,12 +38,12 @@ This is the org-wide condition on current `main`: the identical error appears fo
 
 ## Rulebook compliance
 
-- **R0:** `/charly-internals:git-workflow` and `/charly-check:check` were loaded before the edit.
-- **R1:** the `box validate` failure was traced to its owner (#745).
-- **R5:** the stale "two-candy" / "NO init" claims are removed; this was their only occurrence in the repo.
-- **R6:** a feat branch, a single push, no force push.
+- **C0:** `/charly-internals:git-workflow` and `/charly-check:check` were loaded before the edit.
+- **C1:** the `box validate` failure was traced to its owner (#745).
+- **C6:** the stale "two-candy" / "NO init" claims are removed; this was their only occurrence in the repo.
+- **C12:** a feat branch, a single push, no force push.
 - **Rule 9:** no other session's work is touched; the work is coordinated on #747.
-- **R10:** no runtime path changed; only a description string changes.
+- **C11:** no runtime path changed; only a description string changes.
 
 ## Change classification
 

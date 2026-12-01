@@ -7,6 +7,7 @@ the finding the validator named. `clean-*` is a body the validator PASSed and mu
 Run: python3 scripts/pr_body_lint_test.py
 """
 
+import re
 import shutil
 import sys
 import tempfile
@@ -34,7 +35,7 @@ FOOTER = "*Assisted-by: Claude Code Anthropic Claude Opus 5.5 (documentation rev
 AGENT = "*Agent: `containerd-crabbox-program/w10` · Claude Code session `8b1c01cf-7f79-4a75-bff8-240415a06208`*"
 SESSION_FOOTER = AGENT + "\n" + FOOTER
 OK_RULES = "\n".join(f"- **{r}:** answered with how." for r in DEFAULT_RULES)
-# R11's plan conformance map (opencharly/opencharly#1336): the block every body carries, in
+# C3's plan conformance map (opencharly/opencharly#1336): the block every body carries, in
 # its GREEN form. The arms that judge a malformed one mutate this text.
 OK_PLAN = (
     "\n### Plan conformance\n"
@@ -66,22 +67,60 @@ LEGACY_ELLIPSIS_BODIES = {
 }
 
 
+# The review rulebook was renumbered (opencharly/action-review#36): R0→C0, R1→C1, R2→C4,
+# R3→C5, R4→C7, R5→C6, R6→C12, R7→C8, R8→C9, R9→C10, R10→C11, R11→C3, R12→C2.
+OLD_RULE_TO_CURRENT = {
+    "0": "0", "1": "1", "2": "4", "3": "5", "4": "7", "5": "6", "6": "12",
+    "7": "8", "8": "9", "9": "10", "10": "11", "11": "3", "12": "2",
+}
+
+
+def renumber_rule_answers(text: str) -> str:
+    """Map a RECORDED body's old rule ids to the current ones, in memory.
+
+    A recorded body is evidence of what was posted, so its file is not rewritten; when a
+    current-rulebook test reuses it, the ids in its `## Rulebook compliance` ANSWER LABELS —
+    a table row's first cell or a bullet's bold id — are mapped here. Prose references are
+    left alone: a per-token substitution of a range such as `R1–R5` would change the set it
+    names, because the new ids are not contiguous.
+    """
+    out, in_rulebook = [], False
+    for line in text.split("\n"):
+        if re.match(r"^## ", line):
+            in_rulebook = line.strip() == "## Rulebook compliance"
+            out.append(line)
+            continue
+        if in_rulebook:
+            row = re.match(r"^(\s*\|\s*)R(1[0-2]|[0-9])([a-z]?)(\s*\|)", line)
+            bullet = None if row else re.match(r"^(\s*-\s*\*\*)R(1[0-2]|[0-9])([a-z]?)(\b)", line)
+            m = row or bullet
+            if m:
+                line = (
+                    f"{m.group(1)}C{OLD_RULE_TO_CURRENT[m.group(2)]}{m.group(3)}{m.group(4)}"
+                    + line[m.end():]
+                )
+        out.append(line)
+    return "\n".join(out)
+
+
 def answer_predating(text: str) -> str:
-    """A recorded body that predates R11 (opencharly/opencharly#1119), R12 (spike every
-    candidate solution, opencharly/opencharly#1278) and the R11 plan conformance map
-    (opencharly/opencharly#1336) answers R0–R10 only; its `## Rulebook compliance` gains the
-    R11/R12 answers and the map in memory, and the recorded file is untouched."""
+    """A recorded body that predates C3 (opencharly/opencharly#1119), C2 (spike every
+    candidate solution, opencharly/opencharly#1278) and the C3 plan conformance map
+    (opencharly/opencharly#1336) answers every check except C2 and C3; its old rule ids are
+    mapped to the current ones and its `## Rulebook compliance` gains those two answers and
+    the map, all in memory. The recorded file is untouched."""
+    text = renumber_rule_answers(text)
     assert text.count("## Rulebook compliance\n") == 1
     return text.replace(
         "## Rulebook compliance\n",
-        "## Rulebook compliance\n\n- **R11:** N/A — the body predates the rule.\n"
-        "- **R12:** N/A — the body predates the rule.\n\n" + OK_PLAN,
+        "## Rulebook compliance\n\n- **C3:** N/A — the body predates the rule.\n"
+        "- **C2:** N/A — the body predates the rule.\n\n" + OK_PLAN,
     )
 
 
 def charly_1039() -> str:
-    """The REAL charly#1039 body. It predates the session line and R11 (opencharly/opencharly#1119),
-    so its bare `Agent: charly` is upgraded to the canonical shape and R11/R12 answers are added, in
+    """The REAL charly#1039 body. It predates the session line and C3 (opencharly/opencharly#1119),
+    so its bare `Agent: charly` is upgraded to the canonical shape and C3/C2 answers are added, in
     memory; the recorded fixture stays the body as it was posted, and only the head-fence
     behaviour is under test."""
     text = answer_predating((DATA / "charly-1039.md").read_text())
@@ -108,17 +147,17 @@ class Fixtures(unittest.TestCase):
     def test_docs_142_asserted_check_and_missing_rules(self):
         f = run((DATA / "blocked-docs-142.md").read_text())
         self.assertTrue(any("were checked" in x for x in f), f)
-        self.assertTrue(any("does not answer R1" in x for x in f), f)
+        self.assertTrue(any("does not answer C1" in x for x in f), f)
 
     def test_clean_body_passes(self):
-        # A merged PR body the validator PASSed. It predates the session line's harness, R11
-        # (opencharly/opencharly#1119), R12 (opencharly/opencharly#1278) and R11's plan
+        # A merged PR body the validator PASSed. It predates the session line's harness, C3
+        # (opencharly/opencharly#1119), C2 (opencharly/opencharly#1278) and C3's plan
         # conformance map (opencharly/opencharly#1336), so those four are its ONLY findings.
-        f = run((HERE.parent / "CHANGELOG/2026.275.0418.md").read_text())
+        f = run(renumber_rule_answers((HERE.parent / "CHANGELOG/2026.275.0418.md").read_text()))
         self.assertEqual(len(f), 4, f)
         self.assertTrue(any("is not the session line" in x for x in f), f)
-        self.assertTrue(any("does not answer R11" in x for x in f), f)
-        self.assertTrue(any("does not answer R12" in x for x in f), f)
+        self.assertTrue(any("does not answer C3" in x for x in f), f)
+        self.assertTrue(any("does not answer C2" in x for x in f), f)
         self.assertTrue(any("carries no `### Plan conformance` map" in x for x in f), f)
         upgraded = answer_predating((HERE.parent / "CHANGELOG/2026.275.0418.md").read_text()).replace(
             "*Agent: `readme-truth` · session", "*Agent: `readme-truth` · Claude Code session"
@@ -131,11 +170,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(run(body()), [])
 
     def test_r11_is_a_required_rule(self):
-        # R11 — conform to DESIGN (opencharly/opencharly#1119) — is a ground-truth rule, so an
-        # unanswered R11 is a finding like any other rule.
-        self.assertIn("R11", DEFAULT_RULES)
-        f = run(body(rules=OK_RULES.replace("- **R11:** answered with how.", "")))
-        self.assertTrue(any("does not answer R11" in x for x in f), f)
+        # C3 — conform to DESIGN (opencharly/opencharly#1119) — is a ground-truth rule, so an
+        # unanswered C3 is a finding like any other rule.
+        self.assertIn("C3", DEFAULT_RULES)
+        f = run(body(rules=OK_RULES.replace("- **C3:** answered with how.", "")))
+        self.assertTrue(any("does not answer C3" in x for x in f), f)
 
     def test_body_without_footer_is_clean(self):
         # Coverage arm 1: the footer is OPTIONAL for a human body — no `Agent:` line, no trailer,
@@ -205,19 +244,19 @@ class Rules(unittest.TestCase):
         self.assertEqual(run(body(footer=footer)), [])
 
     def test_r12_is_a_required_rule(self):
-        # R12 — spike every candidate solution before implementing (opencharly/opencharly#1278) —
-        # is a ground-truth rule, so an unanswered R12 is a finding like any other rule.
-        self.assertIn("R12", DEFAULT_RULES)
-        f = run(body(rules=OK_RULES.replace("- **R12:** answered with how.", "")))
-        self.assertTrue(any("does not answer R12" in x for x in f), f)
+        # C2 — spike every candidate solution before implementing (opencharly/opencharly#1278) —
+        # is a ground-truth rule, so an unanswered C2 is a finding like any other rule.
+        self.assertIn("C2", DEFAULT_RULES)
+        f = run(body(rules=OK_RULES.replace("- **C2:** answered with how.", "")))
+        self.assertTrue(any("does not answer C2" in x for x in f), f)
 
     def test_the_refresh_bot_answers_every_rule(self):
         # The model-free refresh bot's body answers every ground-truth rule the linter
-        # requires, R11 and R12 included, as .github/workflows/refresh.yml emits it.
+        # requires, C3 and C2 included, as .github/workflows/refresh.yml emits it.
         import re as _re
 
         wf = (HERE.parent / ".github" / "workflows" / "refresh.yml").read_text()
-        answered = set(_re.findall(r'^\s*echo "- \*\*(R\d+)\b', wf, _re.M))
+        answered = set(_re.findall(r'^\s*echo "- \*\*(C\d+)\b', wf, _re.M))
         self.assertEqual(sorted(set(DEFAULT_RULES) - answered), [])
 
     def test_session_line_harness_matches_the_trailer(self):
@@ -246,8 +285,8 @@ class Rules(unittest.TestCase):
         self.assertTrue(any("`Agent:` line" in x for x in f), f)
 
     def test_bare_na_fails_reasoned_na_passes(self):
-        self.assertTrue(any("bare N/A" in x for x in run(body(rules=OK_RULES.replace("R9:** answered with how.", "R9:** N/A")))))
-        self.assertEqual(run(body(rules=OK_RULES.replace("R9:** answered with how.", "R9:** N/A — no binary"))), [])
+        self.assertTrue(any("bare N/A" in x for x in run(body(rules=OK_RULES.replace("C10:** answered with how.", "C10:** N/A")))))
+        self.assertEqual(run(body(rules=OK_RULES.replace("C10:** answered with how.", "C10:** N/A — no binary"))), [])
 
     def test_unbacked_claim_fails_backed_or_pointed_passes(self):
         claim = "The open PRs were checked."
@@ -264,13 +303,13 @@ class Rules(unittest.TestCase):
         unrelated fence further down the section, so the same claim fired in `## Summary` and
         passed one section later.
         """
-        sweep = "R5 was swept by grep over the org, and only older copies retain it."
+        sweep = "C6 was swept by grep over the org, and only older copies retain it."
         # In a Rules bullet, with an UNRELATED fence later in the same section: must STILL fire.
         # The bullet AFTER the claim matters: a fence belongs to the bullet it follows, so the
         # unrelated fence must sit under a LATER bullet for the claim above it to be unbacked.
         unrelated = OK_RULES + (
-            "\n- **R5:** " + sweep
-            + "\n- **R7:** answered with how."
+            "\n- **C6:** " + sweep
+            + "\n- **C8:** answered with how."
             + "\n\n```\n$ gh pr list\n#1\n```"
         )
         self.assertTrue(
@@ -278,11 +317,11 @@ class Rules(unittest.TestCase):
             "a sweep claim backed only by a fence under a LATER bullet must be flagged",
         )
         # The same claim with its command INSIDE its own bullet: must NOT fire.
-        own = OK_RULES + "\n- **R5:** " + sweep + "\n\n```\n$ rg -n 'x' .\n```" + "\n- **R8:** answered with how."
+        own = OK_RULES + "\n- **C6:** " + sweep + "\n\n```\n$ rg -n 'x' .\n```" + "\n- **C9:** answered with how."
         self.assertEqual(run(body(rules=own)), [])
         # An ordinary rule assertion keeps the section-wide rule: a later fence still backs it.
         self.assertEqual(
-            run(body(rules=OK_RULES + "\n- **R6:** `git status` was checked first.\n\n```\n$ git status\n```")),
+            run(body(rules=OK_RULES + "\n- **C12:** `git status` was checked first.\n\n```\n$ git status\n```")),
             [],
         )
 
@@ -340,7 +379,7 @@ class Rules(unittest.TestCase):
         self.assertEqual([x for x in f if x.startswith("ellipsis:")], [])
 
     def test_the_ellipsis_arm_discriminates(self):
-        """R7 — the fixtures' failures must DEPEND on the arm, not on the fixture.
+        """C8 — the fixtures' failures must DEPEND on the arm, not on the fixture.
 
         Mutate the arm's FORM to allow-all and the elided-command fixture must lint
         clean; mutate it to ban-all and the verbatim paste must fail. Each result proves
@@ -451,7 +490,7 @@ class Rules(unittest.TestCase):
         self.assertTrue(any(x.startswith("files:") for x in run(contradiction)))
 
     def test_the_negation_vocabulary_is_one_list_read_in_both_positions(self):
-        """R2 — the words that decide a claim's polarity are ONE list, read before the
+        """C4 — the words that decide a claim's polarity are ONE list, read before the
         predicate and immediately after it.
 
         The two positions differ in WHERE they look, not in WHICH words they recognise. A
@@ -1072,7 +1111,7 @@ class BangMarker(unittest.TestCase):
 
 
 class PlanConformance(unittest.TestCase):
-    """R11's plan conformance map — presence and shape (opencharly/opencharly#1336).
+    """C3's plan conformance map — presence and shape (opencharly/opencharly#1336).
 
     The linter owns what a body can say about itself; the map's AGREEMENT with the diff is
     `scripts/check-pr-body-diff.mjs`'s half, because only the umbrella reads a diff.
@@ -1174,7 +1213,7 @@ class PlanConformance(unittest.TestCase):
         self.assertEqual(f, [])
 
     def test_a_bare_conforms_fails(self):
-        # R11 says "show that it CONFORMS", and the skill says the row names the sentence it
+        # C3 says "show that it CONFORMS", and the skill says the row names the sentence it
         # satisfies. A bare `conforms` asserts without showing, which is the gap the org
         # validator found on opencharly/marketplace#669 after this linter had passed it.
         plan = (
