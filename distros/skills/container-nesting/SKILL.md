@@ -414,9 +414,9 @@ This candy's **pre-pull step used to be exactly that combination** — a
 composing `container-nesting` was affected; the trigger was not the box's
 own steps. The host `/tmp` is untouched (rootless isolation holds — the
 `0755` lives in the image's own overlay layer). The trigger is retired: the
-pre-pull is now a build-time `skopeo copy … dir:` fetch plus a deploy-time
-`containers-storage:` materialise (see the next section), and the emitter's
-cache no longer lives under `/tmp`.
+pre-pull is now a build-time `skopeo copy … dir:` fetch that the
+`nested-podman-run` check runs directly (see the next section), and the
+emitter's cache no longer lives under `/tmp`.
 
 **Detect** (build scope): `podman run --rm --entrypoint /bin/sh <image> -c
 'stat -c "%a %U:%G" /tmp'` must print `1777 root:root`.
@@ -463,22 +463,24 @@ denies `unshare(CLONE_NEWUSER)` to build processes, so:
   containers-storage driver — overlay + fuse-overlayfs included — needs the
   user namespace).
 
-A pure **image fetch** needs no user namespace, so the candy splits the work:
+A pure **image fetch** needs no user namespace, so the build only lands the
+bytes, and the runtime check runs them in place:
 
 | phase | step | command |
 |---|---|---|
 | build (root) | `nesting-smoke-fetch` | `skopeo copy docker://quay.io/libpod/alpine:latest dir:/usr/share/charly/nesting-smoke` |
 | build check | `nesting-smoke-layout` | `file: /usr/share/charly/nesting-smoke/manifest.json` exists |
-| deploy (`${USER}`, `context: [runtime]`) | `nesting-smoke-materialise` | `skopeo copy dir:/usr/share/charly/nesting-smoke containers-storage:quay.io/libpod/alpine:latest` |
+| runtime check | `nested-podman-run` | `podman run --rm dir:/usr/share/charly/nesting-smoke /bin/true` |
 
-The deploy-time copy has no network dependency (the bytes are baked), so a
-host whose outer container cannot resolve `quay.io` still gets a warm
-nested store. The `nested-podman-run` check (`podman run --pull=never`)
-then passes.
+The check needs no network and no prior state: podman reads the image from
+the baked layout itself. **Do not split this into a separate materialise
+`run:` step.** A pod's live check is verify-only, and no pod phase executes a
+candy's plan `run:` steps, so such a step never runs and a `--pull=never` check
+after it always fails with `image not known` (opencharly/layer-container-nesting#22).
 
 **Do not reintroduce a build-time `containers-storage:` write.** A box
 whose build needs one (e.g. an image that bakes its own store) fails on
-every sandboxed drive; the fetch/materialise split is the portable shape.
+every sandboxed drive; fetch-at-build, run-from-layout is the portable shape.
 
 ## Used In Boxes
 
