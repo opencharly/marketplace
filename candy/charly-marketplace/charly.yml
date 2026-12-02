@@ -186,7 +186,13 @@ charly-marketplace:
             # replaces its "both harness-config surfaces" note with the single `.dsh/skills`
             # symlink-farm derivation. No other projection moves, and no trigger text
             # changed, so `DISPATCHER.md` and the catalogs are unchanged.
-            - '@github.com/opencharly/opencharly:v2026.335.1903'
+            #
+            # ADVANCED to v2026.336.1929 (opencharly/opencharly#1406): the umbrella's own
+            # `agents` skill drops the retired architecture-wiki MCP server and names the
+            # Codex rulebook budget in its harness-gate list (opencharly/opencharly#1416).
+            # The range also carries #1397 (the `box-` and `cloud-` repo classes), which
+            # moves `internals/skills/repo-setup/SKILL.md`.
+            - '@github.com/opencharly/opencharly:v2026.336.1929'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme

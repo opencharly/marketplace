@@ -110,17 +110,10 @@ This skill documents the mechanism; the rulebooks stay harness-neutral.
 
 **The harness-config gate.** `scripts/check-harness-config.mjs` (umbrella root) audits
 the harness-config surfaces themselves: each still parses and stays wired (the
-PreToolUse hooks block, the plugin set, the permission arms, the DeepWiki MCP entry,
-the SOUL.md injection), and `--self-test` mutates each surface to prove every check
+PreToolUse hooks block, the plugin set, the permission arms, the Codex
+rulebook budget, the SOUL.md injection), and `--self-test` mutates each surface to prove every check
 can fail. Like the clone-level hook it guards MECHANICS only; attribution, change
 class, and rulebook compliance are judged once by the fresh `pr-validator` at merge.
-
-**DeepWiki (architecture questions).** Every harness declares the `deepwiki` remote
-MCP server (`https://mcp.deepwiki.com/mcp`: `.mcp.json`, `opencode.json`,
-`.codex/config.toml`). Where a grep cannot answer *how* a repo is put together, ask
-it (`read_wiki_structure`, `read_wiki_contents`, `ask_wiki_question`) about the
-repo's GitHub name instead of guessing — and treat the answer as a pointer to read,
-never as truth: when the wiki and the code disagree, the code wins.
 
 ## A plugin resolves DIFFERENT PIECES FROM DIFFERENT REFS — verify the pin its BACKEND resolves from (C1 2026-09-29)
 

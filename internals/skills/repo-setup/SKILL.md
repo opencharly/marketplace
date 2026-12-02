@@ -99,7 +99,8 @@ the checklist below.
    namespace import.
 4. **Name it by its class.** Bare names are for core/contract (`charly`, `sdk`,
    `spec`, `marketplace`, `docs`) and appliances **only**. Everything else carries
-   its prefix — `distro-`, `charly-`/`pkg-`, `layer-`, `plugin-`, `pod-`, `vm-` —
+   its prefix — `distro-`, `charly-`/`pkg-`, `layer-`, `plugin-`, `pod-`, `vm-`,
+   `box-`, `cloud-` —
    and a **product family is a `layer-<family>` repo** (`layer-openclaw` is the
    canonical example). A family is never a bare name.
 
@@ -109,8 +110,8 @@ is in the umbrella `AGENTS.md` ("Repo classes and naming"). Do not copy either
 table into this skill: they are the canonical surfaces, and a copy drifts.
 
 **A repo whose only content is skills is not a class.** No prefix exists for it, and
-none may be invented. A `layer-*`, `distro-*`, `plugin-*`, `pod-*`, `vm-*`, `charly-*` or
-`pkg-*` repo must hold the code, plugin or config its name promises, with its skills
+none may be invented. A `layer-*`, `distro-*`, `plugin-*`, `pod-*`, `vm-*`, `box-*`, `cloud-*`,
+`charly-*` or `pkg-*` repo must hold the code, plugin or config its name promises, with its skills
 beside that content (umbrella `AGENTS.md` Part II #5). A `*-skills` carrier REPO that
 exists only to own prose is retired by this rule. Its skills move to the repo of the
 entity they describe, or to the umbrella when they are general guidance. A carrier
