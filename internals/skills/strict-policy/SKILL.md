@@ -355,9 +355,9 @@ validator's own check red for a reason that has nothing to do with your diff.**
 
 | condition | the ONE action |
 |---|---|
-| branch is `BEHIND` | `gh pr update-branch` — **never a rebase, never a force-push** |
+| branch is `BEHIND` | the ONE act: merge the base locally, re-gate the merged tree, re-key the body, push once (`/charly-internals:git-workflow`, `references/branch-and-pr-loop.md` "A BEHIND branch") — **never `gh pr update-branch`, never a rebase, never a force-push** |
 | an unresolvable / stale `workflow_id`, or a run that produced **no verdict** | a NEW run: **an empty round commit** |
-| `update-branch` on an already-current branch | **nothing — it is a no-op and re-fires nothing** |
+| a PASS, mergeable and armed, that still does not merge (`LANDING`) | **one empty round commit**, the body re-keyed to it |
 | a body-only change | a push still needs a commit to re-fire the gate (a body edit never does) |
 
 **And never interrupt or clean an active long-running bed because it is quiet — wait for its exit and its

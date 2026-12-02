@@ -21,7 +21,7 @@ site honest, not because you invoke them.
 
 | Property | Value |
 |---|---|
-| Requires | `nodejs` |
+| Builder | `mise`, selected by the `mise.toml` beside the candy; Node at the docs repo's own `.node-version` (the plugin resolves at its default branch until D-PLUG-4's project pin exists, opencharly/charly#1365) |
 | Packages | `git` (fedora section) |
 | Builds into | `/srv/docs` (source), `/srv/docs/dist` (built site) |
 | Consumed by | the `docs-site-app` box → the `check-docs` bed |
@@ -31,6 +31,20 @@ committed lockfile, and runs the production Astro build. A build failure — a b
 scalar, a Starlight config a version bump invalidated, a page whose markdown will not parse —
 fails the **image build**, from the same input Cloudflare Pages builds, so the box catches it
 before a deploy can.
+
+## Where Node comes from
+
+The image runs the Node the docs repo declares in its own `.node-version` — the same input
+Cloudflare's CI gives `setup-node` — not a distro package. The `mise.toml` beside the candy
+selects the mise builder (mise and its shims are staged into the image, with `[tools]` left empty);
+after the clone, one step installs `node@$(cat /srv/docs/.node-version)` into the SYSTEM mise
+config, which every user's shims resolve against. So the image's Node moves with `DOCS_REF` by
+construction, and `docs-site-node-matches-node-version` fails the build if they ever differ.
+
+Why not a distro package: Fedora 43's newest `nodejs22` is 22.22.2, while the docs repo's Astro
+7.4.12 requires >=22.23.4, so a Fedora-packaged Node could not build any docs commit after
+opencharly/docs#212 (opencharly/layer-docs-site#17). The bed stayed green only because `DOCS_REF`
+had not been re-pinned past that commit.
 
 ## Why it clones the published repo
 
@@ -125,6 +139,7 @@ and has the right shape without deploying anything.
 | Check | Asserts |
 |---|---|
 | `docs-site-node-present` | node reports a parseable major version |
+| `docs-site-node-matches-node-version` | the image's Node equals (or, for a partial pin like `22`, extends) the cloned repo's `.node-version` |
 | `docs-site-index-built` | `/srv/docs/dist/index.html` exists |
 | `docs-site-cli-page` | a generated CLI reference page rendered |
 | `docs-site-candy-acceptance-plan` | a candy page publishes its `plan:` as an acceptance spec |
@@ -189,7 +204,7 @@ pinned charly is gated by the docs repo's own deploy workflow, not here.
 ## Cross-References
 
 - `/charly-build:docs` — the `charly docs generate` verb that produces the content this builds.
-- `/charly-coder:nodejs` — the node runtime this candy requires.
+- `/charly-image:mise` — the mise builder that installs this candy's Node at the docs repo's `.node-version`.
 - `/charly-check:check` — the bed model and the check-verb catalog.
 
 ## When to Use This Skill

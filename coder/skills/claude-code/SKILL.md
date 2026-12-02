@@ -37,9 +37,7 @@ my-dev:
 
 ## Related Skills
 
-- `/charly-coder:codex`, `/charly-coder:gemini` — sibling AI CLIs (npm-global install pattern; claude-code moved off npm — the deprecated `@anthropic-ai/claude-code` package became a thin launcher that deferred its native-binary download to first runtime and failed in hermetic offline image builds)
-- `/charly-hermes:hermes-full-layer` — metalayer that bundles this with codex, gemini, dev-tools, devops-tools
-- `/charly-hermes:hermes` — primary box that ships this CLI
+- `/charly-coder:codex` — sibling AI CLI (npm-global install pattern; claude-code moved off npm — the deprecated `@anthropic-ai/claude-code` package became a thin launcher that deferred its native-binary download to first runtime and failed in hermetic offline image builds)
 - `/charly-image:layer` — candy authoring reference
 - `/charly-check:check` — declarative testing framework (this candy's test verifies `/usr/local/bin/claude` + `claude --version`)
 

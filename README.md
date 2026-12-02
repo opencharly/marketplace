@@ -19,7 +19,7 @@ Plugins are sorted into **four use-case buckets**:
 | **commands** | "I want to run charly verbs" | `charly-agent`, `charly-authoring`, `charly-automation`, `charly-bpf`, `charly-build`, `charly-cache`, `charly-candy-cli`, `charly-cardwire`, `charly-check`, `charly-core`, `charly-feature`, `charly-pipeline`, `charly-pod-verbs`, `charly-review` |
 | **kind** | "I want to author the YAML schema for an entity" | `charly-image`, `charly-vm`, `charly-kubernetes`, `charly-local`, `charly-pod` |
 | **development** | "I'm a contributor working on the charly source code itself" | `charly-internals` |
-| **images** | "I want to deploy a specific image" | `charly-agentteams`, `charly-coder`, `charly-comfyui`, `charly-crabbox`, `charly-distros`, `charly-filebrowser`, `charly-hermes`, `charly-immich`, `charly-infrastructure`, `charly-languages`, `charly-ollama`, `charly-openclaw`, `charly-openwebui`, `charly-punktfunk`, `charly-selkies`, `charly-tools`, `charly-versa` |
+| **images** | "I want to deploy a specific image" | `charly-agentteams`, `charly-coder`, `charly-comfyui`, `charly-crabbox`, `charly-distros`, `charly-filebrowser`, `charly-hermes`, `charly-immich`, `charly-infrastructure`, `charly-languages`, `charly-ollama`, `charly-openclaw`, `charly-openwebui`, `charly-selkies`, `charly-tools`, `charly-versa` |
 
 The layout is **flat** — every plugin sits at `<family>/` (no `charly-` prefix in directory
 names). The `charly-` prefix lives exclusively in each `plugin.json`'s `name:` field, which
@@ -77,7 +77,7 @@ a corpus landing and the consumer's own PR.
 |---|---|---|
 | **charly-core** | — | Lifecycle: start, stop, service, charly-status, logs, shell, ssh, deploy, charly-update, remove, charly-config, cmd, charly-version, charly-doctor, clean. |
 | **charly-build** | — | Build/authoring: build, generate, list, inspect, load, merge, new, pull, validate, secrets, settings, migrate, reconcile, charly-mcp-cmd, docs (the opencharly.ai site generator). |
-| **charly-check** | — | Live-container evaluation: `check` orchestrator + cdp, wl, wl-overlay, dbus, vnc, spice, libvirt, record, punktfunk, quickshell probes + the `check-sway-browser-vnc-pod` R10 bed. |
+| **charly-check** | — | Live-container evaluation: `check` orchestrator + cdp, wl, wl-overlay, dbus, vnc, spice, libvirt, record, quickshell probes + the `check-sway-browser-vnc-pod` R10 bed. |
 | **charly-automation** | — | tmux verb, agent control plane (agent skill + agent-control-operator agent), host-side wrappers (alias, udev), crabbox-deploy + herdr (incl. herdr-box), topic flags (enc, sidecar, openclaw-deploy). |
 | **charly-agent** | — | `charly tui` — the terminal UI for the agent control plane: browse and drive agent sessions, runs, and terminal channels interactively. |
 | **charly-authoring** | — | The `charly box` authoring verbs (`set`, `add-candy`, `rm-candy`, `write`, `cat`, `fetch`, `refresh`) — mutate box manifests programmatically, fetch remote refs, refresh a project. |
@@ -115,11 +115,10 @@ a corpus landing and the consumer's own PR.
 | **charly-crabbox** | — | The local Crabbox coordinator — remote software-testing/execution runtime (Node.js/PostgreSQL, supervised service on :8080 with `/v1/health` + `/v1/ready`). |
 | **charly-languages** | — | Language images. |
 | **charly-infrastructure** | — | Infrastructure services. |
-| **charly-tools** | — | The CLI tools catalog (blogwatcher, charly, crabbox, cue, docs-site, dsh, dsh-cli, gifgrep, gogcli, goplaces, himalaya, mcporter, nano-pdf, ordercli, ripgrep, sag, sherpa-onnx, songsee, summarize, vscode, whisper, xurl, yay). |
+| **charly-tools** | — | The CLI tools catalog (charly, crabbox, cue, docs-site, dsh, dsh-cli, gifgrep, goplaces, mcporter, nano-pdf, ripgrep, sherpa-onnx, summarize, vscode, whisper, xurl, yay). |
 | **charly-coder** | — | Coder dev images. |
 | **charly-selkies** | — | Selkies virtual-desktop streaming. |
 | **charly-openclaw** | — | OpenClaw. |
-| **charly-punktfunk** | — | Punktfunk streaming host (`punktfunk/1` QUIC + Moonlight compat). |
 | **charly-versa** | — | versa. |
 | **charly-ollama** | — | Ollama. |
 | **charly-openwebui** | — | Open WebUI. |

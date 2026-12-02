@@ -22,9 +22,9 @@ exiting 1 when any differs. `charly marketplace generate` re-emits them. *Superp
 repo, which contains the others as submodules. *Gitlink* — the single commit sha a
 superproject records for a submodule; it moves only when a superproject commit moves it,
 never because the submodule repo gained commits. *`BEHIND`* — GitHub's state for a PR whose
-base branch has advanced past its merge-base; strict branch protection requires
-*`gh pr update-branch`* (a MERGE of the base into the PR branch, never a rebase) before it
-can merge. See `/charly-internals:skills` for the source→projection model and
+base branch has advanced past its merge-base; strict branch protection requires the base to
+be MERGED into the PR branch (never a rebase) before it can merge — locally, with the body
+re-keyed, as one act (`branch-and-pr-loop.md`, "A BEHIND branch"). See `/charly-internals:skills` for the source→projection model and
 `/charly-build:docs` for the site generator.
 
 **Start here — find your symptom, then read the epistemology below if you want the why.**
@@ -432,8 +432,8 @@ before. Assert the emitted PATHS, not just that emission happened.
 ### The gate that matters at merge is the merged tree's, not the head's
 
 Here the artifact does not move; the **base** does. A PR can be green at its head through
-every round and still land a red `main`, because another PR merged in between and
-`update-branch` inherits its state.
+every round and still land a red `main`, because another PR merged in between and the base
+merge inherits its state.
 
 For any PR that goes `BEHIND`, re-derive the gate on the merge result, not the head:
 

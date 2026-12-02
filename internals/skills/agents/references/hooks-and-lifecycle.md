@@ -79,7 +79,7 @@ orchestrator, never one teammate marching through a queue.
 
 - **Continue-same-task (reuse — the loaded context is the point):** a
   CHANGES-REQUESTED fix round on its own PR; the next leg of its cutover
-  chain (sdk leg → superproject leg); rebase / `update-branch` rounds; an
+  chain (sdk leg → superproject leg); base-merge rounds on a `BEHIND` branch; an
   orchestrator-ruled widening or re-scope of the same unit; the RCA of a
   failure its own change caused. Respawning for these throws away the
   worktree state, scoping map, and bed history the fix round needs, and
@@ -142,8 +142,8 @@ artifact-not-liveness rule the watcher family's stall alarm already
 encodes.
 
 **Distinguish rotation from legitimate continue-same-task.** A
-CHANGES-REQUESTED fix round on its own PR, a rebase / `update-branch`
-round, or the next leg of its cutover chain is reuse — the loaded
+CHANGES-REQUESTED fix round on its own PR, a base-merge round on a `BEHIND`
+branch, or the next leg of its cutover chain is reuse — the loaded
 context is the point (see "Continue-same-task" above). **Re-briefing a
 session that has stalled without producing is rotation**, and after the
 trigger it is mandatory. The artifact tells them apart: a session that

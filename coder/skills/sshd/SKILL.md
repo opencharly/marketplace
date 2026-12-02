@@ -72,8 +72,8 @@ This works uniformly across both user-policy modes:
 
 | Box | Resolved account | Sudoers content |
 |---|---|---|
-| fedora-coder, arch-coder, debian-coder | `user` (create mode — `/charly-image:image` "user_policy") | `user ALL=(ALL) NOPASSWD: ALL` |
-| ubuntu-coder | `ubuntu` (adopt mode — `/charly-distros:ubuntu` `base_user:`) | `ubuntu ALL=(ALL) NOPASSWD: ALL` |
+| A box on a create-mode base (Fedora, Arch, Debian) | `user` (create mode — `/charly-image:image` "user_policy") | `user ALL=(ALL) NOPASSWD: ALL` |
+| A box on the Ubuntu base | `ubuntu` (adopt mode — `/charly-distros:ubuntu` `base_user:`) | `ubuntu ALL=(ALL) NOPASSWD: ALL` |
 
 Why not `${USER}` substitution? The generator substitutes `${USER}` in plan-step fields (paths, URLs, etc.) but **not** inside `command:` command text — `command:` is passed verbatim to bash, and bash at RUN time doesn't have `$USER` exported. `getent` is the robust, fully-generic alternative. See `/charly-image:layer` "`${VAR}` substitution scope" and `/charly-image:image` "user_policy" for the full architectural context.
 

@@ -209,7 +209,7 @@
     {
       "name": "charly-coder",
       "source": "./coder",
-      "description": "Self-contained skills + MCP wiring for charly coder/dev images (arch-coder, debian-coder, fedora-coder, ubuntu-coder, charly-arch). Ships the charly MCP server (port 18765). Bundles language runtimes (golang, rust, nodejs).",
+      "description": "Self-contained skills + MCP wiring for charly coder/dev images (charly-arch). Ships the charly MCP server (port 18765). Bundles language runtimes (golang, rust, nodejs).",
       "author": {
         "name": "opencharly"
       },
@@ -381,7 +381,7 @@
     {
       "name": "charly-hermes",
       "source": "./hermes",
-      "description": "Self-contained skills for the hermes agent image (hermes + hermes-playwright variants). Can use an externally provided jupyter MCP server for notebook manipulation.",
+      "description": "Self-contained skills for the hermes agent candy and its hermes-playwright image. Can use an externally provided jupyter MCP server for notebook manipulation.",
       "author": {
         "name": "opencharly"
       },
@@ -655,25 +655,6 @@
       "category": "commands"
     },
     {
-      "name": "charly-punktfunk",
-      "source": "./punktfunk",
-      "description": "Self-contained skills for the punktfunk streaming-host image family (CachyOS base): the punktfunk/1 QUIC host daemon, its browser console and its plugin runner, installed from unom's signed pacman repo with a headless Sway compositor for the host to drive.",
-      "author": {
-        "name": "opencharly"
-      },
-      "homepage": "https://github.com/opencharly/charly",
-      "repository": "https://github.com/opencharly/marketplace",
-      "license": "MIT",
-      "keywords": [
-        "charly",
-        "punktfunk",
-        "streaming",
-        "moonlight",
-        "sway"
-      ],
-      "category": "images"
-    },
-    {
       "name": "charly-qdrant",
       "source": "./qdrant",
       "description": "Self-contained skills for the Qdrant vector-search service family: the pinned static-musl service candy (REST 6333 / gRPC 6334, persistent storage, admin API-key auth from the credential store) and the `charly qdrant` management CLI plus the declarative `qdrant:` check verb.",
@@ -774,7 +755,7 @@
     {
       "name": "charly-tools",
       "source": "./tools",
-      "description": "CLI utilities and the charly binary deploy artifacts — ripgrep, himalaya, whisper, nano-pdf, summarize, ordercli, gogcli, sherpa-onnx, plus the `charly` binary deployment skill.",
+      "description": "CLI utilities and the charly binary deploy artifacts — ripgrep, whisper, nano-pdf, summarize, sherpa-onnx, plus the `charly` binary deployment skill.",
       "author": {
         "name": "opencharly"
       },

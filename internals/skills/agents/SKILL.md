@@ -204,19 +204,22 @@ guidance belongs"): mandate in `AGENTS.md`, detail in the skill.
 
 ## Waiting — the watcher catalogue (closed set; all mandatory where they apply)
 
-Every wait is ONE `node scripts/gh/cli.ts watch` over every item it covers. The event set is
-**CLOSED** (`EVENT_NAMES` in `scripts/gh/lib/watch.ts`) — `verdict`, `merged`, `closed`, `conflict`,
-`comment`, `stall` — and the rulebook's "Agents, Workflows & Teams" owns the wait-class → event
-mapping. This skill's half is the lifecycle:
+Every wait is ONE `node scripts/gh/cli.ts watch` over every item the session depends on. Its one
+purpose is to wake the session on ANY new information GitHub carries about those items, so it is
+armed with NO event selection: the default is the whole CLOSED set (`EVENT_NAMES` in
+`scripts/gh/lib/watch.ts`) — `merged`, `closed`, `verdict`, `merge`, `checks`, `comment`,
+`landing`, `stall` — and `/charly-internals:git-workflow` (`references/watch-and-wake.md`) owns
+what each one fires on and what it drives. This skill's half is the lifecycle:
 
 - arm the watcher **before** the wait, as a managed background command (never `&`/`disown`);
-- arm it with the **UNION** of the events its waits require. An own PR defaults to
-  `verdict,merged,closed,conflict`; add `comment` whenever a reply is owed; a blocking item owned
-  elsewhere takes `merged,closed,stall` (plus `comment`);
+- arm it over **every item** — own PRs, the issues they close (read through the PR), blockers
+  owned elsewhere, threads you wait on — and never narrow it with `--events`: a narrowed own-PR
+  watch is how a PASSed PR sat `BEHIND` for ~40 minutes with nothing watching it
+  (opencharly/opencharly#1398);
 - a **long bed or command** is its own managed background job — its exit is the wake; a
   **file/log/stream** is the Monitor;
 - **one watcher per session**: re-arming REPLACES it (stop the live one first; `pgrep` is the
-  authority, not the launcher);
+  authority, not the launcher); a re-arm after acting passes `--no-arm-wake`;
 - after a wake, act and re-arm. **A wait without its watcher is not a wait** (rulebook "Continuous
   operation").
 

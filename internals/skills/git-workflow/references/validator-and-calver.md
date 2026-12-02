@@ -19,8 +19,9 @@ outside contributors alike. There is no direct-merge fast path.
    cleanup follow (orchestrator-owned in the orchestrator+teammates model, the owning
    session's own otherwise). A changed head, a warning, an anomaly, or a live
    unfinished bed revokes PASS.
-5. After `main` advances, update every interacting PR (`gh pr update-branch`) and run
-   a risk-proportional delta gate; never guess across divergent submodule lineage.
+5. After `main` advances, bring the base into every interacting PR as ONE act (merge it
+   locally, delta-gate the merged tree, re-key the body, push once — `branch-and-pr-loop.md`,
+   "A BEHIND branch"); never guess across divergent submodule lineage.
 
 ### Validator handoff is parent-owned and complete
 
@@ -51,8 +52,8 @@ not bootstrap, run setup, retry around the boundary, or substitute candidate pol
   from the merged PR body, and tags the merged HEAD.
   Sequence + guardrails: `marketplace/internals/agents/pr-validator.md`. The gate
   never runs `gh pr merge --admin` (that bypasses it) and never force-pushes; a
-  `BEHIND` branch is recovered with `gh pr update-branch` (no force-push), then merged
-  on the new head.
+  `BEHIND` branch is recovered by its author's ONE base-merge act (`branch-and-pr-loop.md`,
+  "A BEHIND branch"), then merged on the new head.
 - **No write access — fork + PR:** ensure a fork (`gh repo fork --remote`), push
   `feat/<slug>` to the fork, `gh pr create --base main --head <fork>:feat/<slug>`
   with the full template body. A maintainer's gate then validates
@@ -306,8 +307,9 @@ hybrid; a 100% human-authored body omits both lines.
 **A merge commit is judged by its message, not by its content.** It brings upstream's
 commits in and adds no content of its own; those commits keep their own trailers. Its
 own message is the agent's authorship, so a merge the agent WRITES ends with the trailer
-like any other commit. A merge whose message the agent did NOT write — the one
-`gh pr update-branch` writes on GitHub's behalf — carries no trailer and owes none.
+like any other commit — the local base merge of a `BEHIND` branch included. A merge whose
+message the agent did NOT write (one GitHub writes on its own behalf) carries no trailer and owes
+none.
 
 The canonical constructor is `marketplace/scripts/squash_body.py` in the
 superproject. It receives prose on standard input plus the concrete trailer via

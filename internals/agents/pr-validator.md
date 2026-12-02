@@ -1292,9 +1292,10 @@ author, whose stamps collide and mis-order across concurrent PRs):
 1. **Native auto-merge waits for every required check.** GitHub's
    `enablePullRequestAutoMerge` (squash) merges only when ALL branch-protection
    required checks (the repo's CI gate + `validate / validate`) are green on the
-   head. If the branch is `BEHIND`, `gh pr update-branch <N> --repo <owner>/<repo>`
-   merges `main` into the feat branch (no history rewrite, no force-push; the
-   squash-merge still yields a linear `main`).
+   head. A `BEHIND` branch never merges, and the gate never updates it: its author brings
+   the base in as ONE act — a local merge (no history rewrite, no force-push; the squash-merge
+   still yields a linear `main`), a re-gate of the merged tree, a body re-keyed to the merge
+   head, one push (`git-workflow` `references/branch-and-pr-loop.md`, "A BEHIND branch").
 2. **Generate + guard the CalVer at merge time.** `VER=$(date -u +%Y.%j.%H%M)`. If the tag
    `v$VER` OR `CHANGELOG/$VER.md` already exists on the current `main` (a
    same-minute prior merge), advance to the next free minute. Every repo EXCEPT sdk

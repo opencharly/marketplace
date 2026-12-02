@@ -44,7 +44,7 @@ These env vars are declared via `env_accept:` in `charly.yml` — hermes can use
 | `DISCORD_BOT_TOKEN` | Discord bot token |
 | `CHARLY_MCP_SERVERS` | JSON array of MCP servers (auto-injected by mcp_provide candies) |
 
-Provide via `charly config hermes -e OLLAMA_API_KEY=...` or workspace `.secrets` / `.env` file.
+Provide via `charly config hermes-playwright -e OLLAMA_API_KEY=...` or workspace `.secrets` / `.env` file.
 
 ## Automatic LLM Provider Configuration
 
@@ -131,7 +131,7 @@ Runtime commands: `/browser connect [url]`, `/browser disconnect`, `/browser sta
 
 The WhatsApp bridge is a separate Node.js service with `autostart=false` in supervisord. Enable via:
 ```bash
-charly service start hermes hermes-whatsapp
+charly service start hermes-playwright hermes-whatsapp
 ```
 
 ## Excluded Dependencies
@@ -144,11 +144,11 @@ charly service start hermes hermes-whatsapp
 
 ```yaml
 # charly.yml
-hermes:
+my-agent:
   base: fedora
   candy:
     - '@github.com/opencharly/layer-agent-forwarding'
-    - '@github.com/opencharly/pod-hermes-full'
+    - '@github.com/opencharly/pod-hermes'
     - '@github.com/opencharly/pod-dbus'
 ```
 
@@ -170,7 +170,6 @@ hermes:
 
 ## Related Boxes
 
-- `/charly-hermes:hermes` -- full-featured standalone (claude-code + codex + gemini + dev-tools + devops-tools + charly)
 - `/charly-hermes:hermes-playwright` -- agent with Playwright Chromium (standalone headless)
 - `/charly-openwebui:openwebui` -- alternative web UI frontend with similar MCP/LLM auto-config pattern
 

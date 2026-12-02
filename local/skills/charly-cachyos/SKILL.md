@@ -34,7 +34,7 @@ repo's `candy/` (resolved via its `discover:` block):
 `wheel-nopasswd`, `yay`, `dev-tools`, `gh`, `pre-commit`, `tmux`, `direnv`,
 `gnupg`, `keepassxc`, `keepassxc-keyring`, `tailscale`, `tailscale-up`,
 `build-toolchain`, `golang`, `rust`, `nodejs`, `uv`, `claude-code`, `codex`,
-`gemini`, `oracle`, `forgecode`, `devops-tools`, `docker-ce`, `kubernetes`,
+`devops-tools`, `docker-ce`, `kubernetes`,
 `vscode`, `ghostty`, `chrome`, `nvidia`, `charly`, and the DeepSeek Harness
 family — `pod-dsh/candy/dsh` (the `dsh` CLI) and `pod-dsh/candy/dsh-tui`
 (the dsh-TUI plugin; its candy ships the `ollama-cloud` LLM route as

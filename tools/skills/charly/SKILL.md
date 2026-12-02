@@ -14,7 +14,7 @@ description: |-
 | Property | Value |
 |----------|-------|
 | Install | native package from the published per-distro repos (`distro:` `package:`/`repo:`) |
-| Binary source | the published release (charly-{alpine,arch,fedora,ubuntu,debian,openwrt}); the in-development binary lives in the `charly-dev` candy (check beds only) |
+| Binary source | the published release (charly-{arch,fedora,ubuntu,debian}); the in-development binary lives in the `charly-dev` candy (check beds only) |
 
 ## What It Provides
 
@@ -30,9 +30,9 @@ skips the copy.
 ## Binary source — the published per-distro package repos
 
 The `charly` candy installs the binary from the **published per-distro package
-repos** (charly-{alpine,arch,fedora,ubuntu,debian,openwrt}) via the `distro:`
-`package:` + `repo:` entries above — the native package manager (apk add /
-pacman -S / dnf install / apt install) pulls the release binary + its OS deps.
+repos** (charly-{arch,fedora,ubuntu,debian}) via the `distro:`
+`package:` + `repo:` entries above — the native package manager
+(pacman -S / dnf install / apt install) pulls the release binary + its OS deps.
 The metadata those repos build from is NOT declared here: it is
 `opencharly/charly`'s `packaging/charly.yml`, published as the
 `charly-candy-charly.yml` release asset (`charly generate-packages`,

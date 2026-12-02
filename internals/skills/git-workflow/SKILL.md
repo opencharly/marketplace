@@ -297,21 +297,21 @@ commit is the tier it earned:
 | `syntax check only` | Compile, unit, or dry-run proof only — local commits only, never pushed. |
 | `theoretical suggestion` | No validation — local commits only, never pushed. |
 
-Human-only work carries no trailer; a model-free CI body uses the `<Harness> <Runtime>` form; the
-merge commit `gh pr update-branch` writes owes none.
+Human-only work carries no trailer; a model-free CI body uses the `<Harness> <Runtime>` form. A
+base-merge commit you make locally is yours and carries the trailers like any other commit.
 
 ## Non-negotiable invariants
 
 - **MANDATORY PRECONDITION — read this skill (and every dispatched skill) BEFORE ANY code change.** As soon as a task will edit a file, create a branch, commit, push, open or update a PR, touch a submodule, or run any git/`gh` action, this skill MUST be loaded FIRST. It is NOT optional: a git/PR action taken before loading it is an C0 violation and the change is not landable.
 
 - **No direct push to `main`** (the project rulebook's PR-only landing mandate — see "Commit, push, land"). Enforced by ONE organization branch RULESET on `refs/heads/main` (`creation` + `deletion` + `non_fast_forward` + a strict required status check named exactly **`validate / validate`**), with the `charly-auto-merge` GitHub App as the only bypass actor (its scoped bypass is what lets tag-on-merge's CHANGELOG commit land on a protected `main`). On GitHub Team that ONE ruleset also carries the **`workflows`** rule ("Require workflows to pass") naming `opencharly/.github/.github/workflows/org-wide-pr-validator-required.yml`, so the validator is required ONCE org-wide with no per-repo dispatcher to install. The LEGACY branch-protection API is deliberately NOT used: it has no bypass slot for that app, so `org-ruleset.sh` deletes it wherever it survives, and `enforce_admins` plays no part. The `pre-push-gate` adds a local backstop in every harness that wires it — Claude Code included, via `.claude/settings.json`'s PreToolUse hooks. Organization-wide apply/verify is owned only by `opencharly/.github/scripts/org-ruleset.sh`.
-- **Never force-push, on any branch, ever** (mandate, same rulebook section). `main` only fast-forwards via native auto-merge's squash; a `feat/` branch, once pushed, advances only by ADDING commits (the author's change plus any review-round fix commits), and the squash-merge collapses them. A stale `feat/` catches up with `gh pr update-branch` (a merge, NOT a rebase-force); tags are add-only. **Amending a `feat/` branch is a normal authoring action — legal until the first push** (amending a pushed branch would require a force-push, which is forbidden).
+- **Never force-push, on any branch, ever** (mandate, same rulebook section). `main` only fast-forwards via native auto-merge's squash; a `feat/` branch, once pushed, advances only by ADDING commits (the author's change plus any review-round fix commits), and the squash-merge collapses them. A stale (`BEHIND`) `feat/` catches up by merging the base in LOCALLY as one act — merge, re-gate, re-key the body, push once (a merge, NOT a rebase-force; never `gh pr update-branch`, which pushes a head the body cannot name — `references/branch-and-pr-loop.md`, "A BEHIND branch"); tags are add-only. **Amending a `feat/` branch is a normal authoring action — legal until the first push** (amending a pushed branch would require a force-push, which is forbidden).
 - **C11-gated; the merge requires the `charly/pr-validator` gate's green check run.** C11 PASS authorizes opening the PR (with pasted evidence); a rule violation or C11 FAIL means a red `charly/pr-validator` check and no merge — fix in the same tree, re-run C11, re-push; the check resets and the validator re-runs.
 - **Zero warnings is part of C11** (project rulebook C1). A version-mismatch warning clears with `charly box reconcile`; any other warning gets `/charly-internals:root-cause-analyzer` then a real fix — "warning" is never an accepted end state.
 - **Atomic on `main`, never on `feat/`.** The org-wide `charly/pr-validator` workflow's PASS enables GitHub native auto-merge (squash), which folds the author's change and any review-round fix commits into one commit on `main`; the `feat/` branch may freely accumulate fix commits across review rounds. The merge-time CalVer tag and the `CHANGELOG/<CalVer>.md` entry (written from the PR body — the PR body IS the changelog) are created after merge by the org-wide `tag-on-merge` workflow (see "CalVer" in `references/validator-and-calver.md`). Two separate cutovers must never share one PR.
 - **Update the PR; never close-and-recreate** (except for work that will not land at all — a disproven premise, an abandoned approach). When a review demands changes, append a commit and push it fast-forward — the check resets and the validator re-runs. This is what makes the no-force-push rule livable: because `main` gets a squash, a branch carrying five fix commits still lands as one. **If the PR is AUTO-CLOSED after too many failed validation rounds (or the operator closes it) and the work is carried forward in a NEW PR, you MUST post a comment on the OLD (closed) PR that references the new one (its number/URL) and states what it supersedes** — a closed PR is a durable public record that must point to where the work continued.
 - **FINISH THE BODY BEFORE THE PUSH.** The validator validates the PR — the diff at the branch head and the body — each time it runs, and fetches the PR live. The org REQUIRED workflow fires only on the default push-driven types (`opened`/`synchronize`/`reopened`) and IGNORES `on.types` (MEASURED); because the head SHA is content-addressed and therefore known BEFORE the push (`git rev-parse HEAD`), write the body first: commit → compute head/diff-stats → write the WHOLE body (footer last) → push. A body-only fix after the push needs no empty commit — re-run the gate MANUALLY with the REST call **`gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/rerun`** on the failed run (find it with `gh run list --repo <r> --json databaseId,headSha,conclusion`; `gh run rerun` 404s on the org-required workflow and re-runs nothing; the re-run is a new attempt on the same `GITHUB_SHA` whose newer check run supersedes the failure — measured on opencharly/docs#142). An empty re-freeze commit ALSO re-fires the gate (the ruleset `workflows` rule acts on the push-driven `synchronize` type) but mints a NEW head SHA — equally valid, just re-key the body to it. Full mechanics: "THE BODY-BEFORE-PUSH RULE" above. Corollary: a PR whose diff is EMPTY because the base already contains the change (you branched from a stale snapshot) is a no-op — close it rather than re-pushing (the validator flags it as body-truthfulness violation: body describes files the diff does not carry). Always `git fetch origin main` + diff against CURRENT main before opening or finalizing a PR.
-- **BEFORE ANY UPDATE PUSH: read everything, fix everything, RCA every failure, then write the body** (the project rulebook "Before every update push: read everything, fix everything"). Before ANY push that updates an existing PR — a fix commit, a body edit, or `gh pr update-branch` — do ALL of these, in THIS order:
+- **BEFORE ANY UPDATE PUSH: read everything, fix everything, RCA every failure, then write the body** (the project rulebook "Before every update push: read everything, fix everything"). Before ANY push that updates an existing PR — a fix commit, a body edit, or a base merge — do ALL of these, in THIS order:
   - **(a) Read EVERY new comment IN FULL.** That means every PR comment, review, and review thread since your last push, plus every comment on every ISSUE this PR closes or relates to. Paginate and track ids: `gh api 'repos/<o>/<r>/issues/<n>/comments?per_page=100'`, `gh api 'repos/<o>/<r>/pulls/<n>/reviews?per_page=100'`, `gh api 'repos/<o>/<r>/pulls/<n>/comments?per_page=100'`, and `gh issue view <N> --comments`. The default page is 30 comments, so `.[-1]` on a busy PR is NOT the newest comment. Never use a truncated view.
   - **(b) Read the latest validator result IN FULL.** Read the whole `## Review — BLOCK`/`PASS`/`INCONCLUSIVE` comment and its `### Blocks` list, not the check's one-line status. Do the same for every red check on the head (the watcher's `VERDICT` line names it; then read the run's comment).
   - **(c) Fix EVERY finding.** Every validator block and every reviewer finding is fixed in the new head, or rebutted in-thread with evidence. Never fix a subset, and never file a finding raised ON the PR away as an issue.
@@ -457,24 +457,23 @@ A parent that spawns a worker MUST embed it in the brief (see
 Every wait on GitHub — your PR's verdict, its merge, another session's blocker, a reply — is
 ONE watch of the umbrella's `scripts/gh/cli.ts` (opencharly/opencharly#1140), run as the
 harness's managed background command: its exit is the wake. OpenCode and pi run the same
-engine (`scripts/gh/lib/watch.ts`) through their bindings. The event set is **CLOSED**
-(`EVENT_NAMES` in `scripts/gh/lib/watch.ts`) and **every event is MANDATORY wherever it applies**
-(the rulebook's "Agents, Workflows & Teams" carries the mapping table). Which events to arm, by
-situation:
+engine (`scripts/gh/lib/watch.ts`) through their bindings. **Its one purpose is to wake you on ANY
+new information GitHub carries about the items you depend on**, so you arm it with NO `--events`:
+the default is the whole CLOSED set (`EVENT_NAMES`) — `merged`, `closed`, `verdict`, `merge`
+(BEHIND / DIRTY / auto-merge disarmed), `checks`, `comment` (other sessions only, on the PR and
+the issues it closes), `landing`, `stall`. What to put in the ONE watch:
 
-- **your own PR**, including after a REST re-run: `node scripts/gh/cli.ts watch <owner>/<repo>#<pr>`
-  (the default `verdict,merged,closed,conflict`: a PR that conflicts with its base gets no
-  validator run, so the watch wakes on the conflict instead of waiting; add `comment` — `--events
-  verdict,merged,closed,conflict,comment` — when a reply is owed);
-- **several of your own PRs**: the same command, every PR in ONE watch;
-- **another session's PR or issue that blocks you**: `… watch --events merged,closed,stall <item>`
-  (add `comment` if it needs a reply);
-- **a reply on a thread**: `… watch --events comment <item>`;
+- **your own PRs**, including after a base merge or a REST re-run:
+  `node scripts/gh/cli.ts watch <owner>/<repo>#<pr> …` — the issues each PR closes are read
+  through it;
+- **another session's PR or issue that blocks you, and every thread you wait on**: the same
+  watch, the item added;
 - **a bed or a long command**: the command itself, as a managed background job;
 - **a file, log or stream**: the harness's Monitor, whose events wake the session.
 
-One watcher per session, armed with the **UNION** of the events its waits require, re-armed by
-replacement after every wake you act on; never `&`/`disown`. **A wait without its watcher is not a
+One watcher per session, over EVERY item, re-armed (with `--no-arm-wake`) by replacement after every
+wake you act on; never `&`/`disown`. Narrowing it with `--events` is how a PASSed PR sat `BEHIND`
+for ~40 minutes with nothing watching (opencharly/opencharly#1398). **A wait without its watcher is not a
 wait.** The decision table, the verdict model, the wake lines, the exit codes and the takeover each
 wake drives: `references/watch-and-wake.md`.
 

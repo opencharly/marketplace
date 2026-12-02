@@ -2,10 +2,11 @@
 
 ## Watch and wake — arm, wake, act, re-arm
 
-A landing that depends on a verdict, a merge or another session's work is a WAIT, and a wait
-you poll by hand is the C5 band-aid. Arm ONE watcher instead: it exits the moment the event
-you care about fires, and the harness wakes you when a background command finishes — so
-**exiting IS the notification**.
+**The watcher has ONE purpose: wake you the moment GitHub carries ANY new information you must
+act on about an item you depend on.** A landing that depends on a verdict, a merge or another
+session's work is a WAIT, and a wait you poll by hand is the C5 band-aid. Arm ONE watcher instead:
+it exits the moment something relevant changes, and the harness wakes you when a background
+command finishes — so **exiting IS the notification**.
 
 There is **ONE watcher**, used by every harness: the umbrella's `scripts/gh/` toolset
 (opencharly/opencharly#1140).
@@ -24,76 +25,98 @@ run, and the agent re-arms after acting on it.** Never start the watcher with `&
 
 The loop is:
 
-1. **Arm** the ONE watch that covers the wait (the table below), as a managed background command.
-2. **Wake** on its single output line.
-3. **Act** — read the verdict in full, answer the comment, take over, or proceed.
-4. **Re-arm** in the same turn if the wait continues. Arming the same watch again TAKES OVER the
-   old one (the lock), so a re-arm replaces and never adds. A binding that re-arms automatically
-   passes `--no-arm-wake` after its first arm, so a verdict it already reported is not reported
-   again — and drops every item whose STATE event fired, deciding which events those are by
-   importing the engine's `STATE_EVENTS` (`scripts/gh/lib/watch.ts`), never by listing them
-   (the current set is in "Delta vs STATE events" below). `--no-arm-wake` does not suppress a
-   state event: re-arming an item still in that state re-fires it at once, in a loop.
+1. **Arm** ONE watch over every item you depend on, with NO `--events`, as a managed background
+   command.
+2. **Wake** on its single output line — it names what changed AND carries the item's full state.
+3. **Act** on it (the table in "What each wake drives").
+4. **Re-arm** in the same turn, with `--no-arm-wake` (a state already reported at arm must not
+   wake you again). Arming the same watch again TAKES OVER the old one (the lock), so a re-arm
+   replaces and never adds. A binding that re-arms automatically drops every item whose STATE
+   event fired, deciding which events those are by importing the engine's `STATE_EVENTS`
+   (`scripts/gh/lib/watch.ts`), never by listing them.
 
 ### Which watcher to arm
 
-Pick the ONE row that matches what you are waiting for. It is always the same command; the
-`--events` set is what changes.
+**One watch, every item, no event selection.** The default event set is EVERY event, because the
+question "which events does this wait need?" is the one an agent gets wrong: the narrow own-PR set
+the guidance used to prescribe had no event for a PASSed PR that its base left `BEHIND`, and a
+session sat silent on its armed PR for ~40 minutes (opencharly/opencharly#1398,
+opencharly/marketplace#624).
 
-| You are waiting for … | Arm | It wakes on |
-|---|---|---|
-| **your own PR's verdict and landing**: after the first push, after a fix push, after `gh pr update-branch`, after a REST re-run | `node scripts/gh/cli.ts watch <owner>/<repo>#<pr>` (the default events: `verdict,merged,closed,conflict`) | `VERDICT … PASS\|BLOCK\|INCONCLUSIVE`, `MERGED`, `CLOSED`, `CONFLICT`; an `ARM … verdict=BLOCK` at once when the head already carries a BLOCK |
-| **several of your own PRs** (a producer → consumer chain) | the same command, listing every PR in ONE watch | the first event on any of them |
-| **another session's PR or issue that blocks you** | `… watch --events merged,closed,stall <item>` | `MERGED` (the unblock; fires at once if already merged), `CLOSED` (find the successor), `STALL` (a takeover candidate) |
-| **a reply on a thread** (a question you asked, a `WAITING` you posted) | `… watch --events comment <item>` | the first new comment |
-| **a bed or a long local command** | the command itself as a managed background command, its status captured (`cmd > <log> 2>&1; echo rc=$? >> <log>`) | its exit |
+| You depend on … | Put in the ONE watch |
+|---|---|
+| your own PR (after the first push, a fix push, a base merge, a REST re-run) | `<owner>/<repo>#<pr>` |
+| the issues your PR closes | nothing extra — their new comments are read through the PR |
+| another session's PR or issue that blocks you, or a thread you wait on | `<owner>/<repo>#<n>` |
+| a bed or a long local command | not the GitHub watch — the command itself as a managed background command, its status captured (`cmd > <log> 2>&1; echo rc=$? >> <log>`) |
 
-For a one-shot read without waiting: `node scripts/gh/cli.ts status <item>…` prints each PR's
-state, its verdict class on the current head, and the newest verdict check run.
+```bash
+node scripts/gh/cli.ts watch opencharly/opencharly#1398 opencharly/opencharly#1394 opencharly/charly#1357
+```
 
-**What a verdict is.** The validator's verdict is the newest `validate / validate` check run of
-the `charly/pr-validator` suite on the PR's HEAD, and its class:
+`--events` exists only to NARROW a watch deliberately (a test, a binding with a stated reason);
+narrowing an own-PR watch is how the stall above happened. For a one-shot read without waiting:
+`node scripts/gh/cli.ts status <item>…` prints the same full state line.
 
-- **PASS** — the check run succeeded;
-- **INCONCLUSIVE** — it failed, and the validator's comment for that head says INCONCLUSIVE (an
-  engine or provider condition to escalate, never a code finding);
-- **BLOCK** — any other failing conclusion;
-- **PENDING** — still queued or in progress, or the suite is re-running.
+### What the watch reports
 
-`VERDICT` fires only when a verdict is FINAL and NEW: the newest check run has completed, and
-it is a different check run than at arm, or it was not yet completed at arm. **A REST re-run
-(`gh api -X POST …/actions/runs/<id>/rerun`) creates a new check run, so its verdict fires** —
-the defect of the retired shell watcher, which keyed on the run id and never saw a re-run
-(opencharly/marketplace#628). A run that is merely in flight never wakes anyone.
-
-**A conflict means no verdict will ever come.** A PR that conflicts with its base gets no test
-merge from GitHub, so no `pull_request` workflow runs on it — the validator included — and a watch
-that waited only for `VERDICT` would wait forever (measured on opencharly/opencharly#1145, where two
-pin waves advanced the same gitlink). `conflict` is in the default set: it fires while the open PR
-is `CONFLICTING`, at arm or later. Act on it by merging the base into your branch, resolving, and
-pushing a new commit (never a rebase or force-push after the first push), then re-arm.
-
-**The wake lines** — one line on stdout, then exit:
+Every ARM, wake and STATUS line ends with the item's full state, so a second change that happened
+in the same poll is never hidden:
 
 ```
-MERGED   <item>  (unblocked)  <url>
-CLOSED   <item>  closed without merging — find its successor  <url>
-CONFLICT <item>  conflicts with its base — the validator cannot run until the base is merged in  <url>
-COMMENT  <item>  new comment (<n> -> <m>)  <url>
-VERDICT  <item>  PASS|BLOCK|INCONCLUSIVE  validate / validate <conclusion> at <head>  <url>
-STALL    <item>  no progress for <m>m (open, unmerged) — takeover candidate  <url>
-ARM      <item>  state=<s>  verdict=BLOCK|INCONCLUSIVE  [mergeable=<m>]  <url>
+state=open  verdict=PASS  merge=behind  auto-merge=armed  failing=ci / test:failure
+```
+
+**The events** (the closed set is `EVENT_NAMES` in `scripts/gh/lib/watch.ts`; the first match wins):
+
+```
+MERGED   <item>  (unblocked)
+CLOSED   <item>  closed without merging — find its successor
+VERDICT  <item>  PASS|BLOCK|INCONCLUSIVE  validate / validate <conclusion> at <head>
+MERGE    <item>  BEHIND its base … | DIRTY … | auto-merge was DISARMED …   (with what to do)
+CHECKS   <item>  failing on <head>: <check>:<conclusion>, …
+COMMENT  <item>  <where> @<login> agent=<slug>: <first line> | …
+LANDING  <item>  PASS but auto-merge never armed / armed and <state>, yet not merged after <m>m
+STALL    <item>  no progress for <m>m (open, unmerged) — takeover candidate
+ARM      <item>  <state>        (the item ALREADY needs you at arm)
 TIMEOUT  no event within <n>s
 ```
 
-The ARM baseline of every item goes to stderr when the watch arms. **Exit codes:** `0` an event
-· `4` timeout · `5` usage or API error · `6` a peer watching the same items would not yield ·
-`7` a rate limit (FATAL, never retried) · `8` the initial poll failed · `143` taken over or
+- **verdict** — the validator's verdict is the newest `validate / validate` check run of the
+  `charly/pr-validator` suite on the PR's HEAD: PASS (it succeeded), INCONCLUSIVE (it failed and
+  the validator's comment for that head says INCONCLUSIVE — an engine or provider condition to
+  escalate, never a code finding), BLOCK (any other failing conclusion), PENDING (queued, in
+  progress or re-running). It fires only when FINAL and NEW; a REST re-run is a new check run, so
+  its verdict fires (opencharly/marketplace#628).
+- **merge** — the merge state changed in a way that needs the author: the PR became `BEHIND`
+  (a strict required check holds it until the base is merged in), `DIRTY` (it conflicts with its
+  base, so no `pull_request` workflow — the validator included — can run; opencharly/opencharly#1145),
+  or its auto-merge arm vanished while it is open.
+- **checks** — a check run on the head OTHER than the verdict check completed with a failing
+  conclusion it did not carry before. A red sibling holds the merge even under a PASS verdict.
+- **comment** — a new comment or review on the PR, or a new comment on an issue the PR closes,
+  that THIS session did not post. A comment's session is read from its footer, so the session
+  must be known: the CLI takes it from the harness's environment (`CLAUDE_CODE_SESSION_ID`,
+  `COORD_SESSION`, …) or `--session`; pi and OpenCode pass their own id.
+- **landing** — the PR crossed into: the head carries a PASS, it is open, its merge state is computed
+  (never GitHub's transient `UNKNOWN`) and neither `BEHIND` nor `DIRTY`, and still not merged `--landmin` minutes (default 10) after the verdict completed —
+  auto-merge never armed, or it is armed and silent (opencharly/.github#309).
+- **stall** — the item crossed into: open, unmerged, no update for `--stallmin` minutes (default
+  60, the B2b.1 takeover-window floor). It keys on the item's `updatedAt`, which any session's
+  comment moves — a deadline of YOUR OWN is the watch's `--timeout` ("A wait with a deadline").
+- **ARM** — an item that ALREADY needs you when the watch arms wakes at once with its ARM line:
+  a BLOCK or INCONCLUSIVE verdict, a `BEHIND` or `DIRTY` merge state, a failing check, a PASS
+  that is not landing, or an item already stalled. Nothing that happened before you armed is
+  missed, and a re-arm with `--no-arm-wake` is not woken by it again.
+
+The ARM baseline of every item also goes to stderr when the watch arms. **Exit codes:** `0` an
+event · `4` timeout · `5` usage or API error · `6` a peer watching the same items would not yield
+· `7` a rate limit (FATAL, never retried) · `8` the initial poll failed · `143` taken over or
 terminated.
 
 ### One watcher, one poll per five minutes, and the API budget
 
-- **ONE watcher per session.** Put every item you wait on into ONE watch. The lock keys on the
+- **ONE watcher per session.** Put every item you depend on into ONE watch. The lock keys on the
   watched items and events, so arming the same watch twice takes over the first; a different
   item list is a different watch, so stop the old one before arming the new one, and confirm in
   the process table that exactly one runs: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'`.
@@ -104,47 +127,69 @@ terminated.
   5). `ALLOW_FAST_POLL=1` exists for tests only. Expect up to one interval of lag: when you need
   the state NOW, read it once with `status`. One read answers a question; a loop of reads is the
   hand-poll this replaces.
-- **ONE request per poll for N items.** The watcher observes every item in a single batched
-  GraphQL query. The remaining quota is read from that response's own header; below 200 the
-  watcher backs off (×2, capped at 600 s) and says so on stderr. Any rate-limit signal (HTTP 429,
-  a 403 with no quota left, a GraphQL `RATE_LIMITED` error) is FATAL: exit 7, never retried.
-- **Prefer outcome events for other people's items.** Waking on every comment of an actively
-  working owner is noise; `merged,closed,stall` is the blocker watch.
+- **ONE request per poll for N items.** The watcher observes every item — its merge state, its
+  checks, its comments and reviews, and the comments of the issues it closes — in a single
+  batched GraphQL query. The remaining quota is read from that response's own header; below 200
+  the watcher backs off (×2, capped at 600 s) and says so on stderr. Any rate-limit signal (HTTP
+  429, a 403 with no quota left, a GraphQL `RATE_LIMITED` error) is FATAL: exit 7, never retried.
 
 ### Delta vs STATE events
 
-`comment` and `verdict` are DELTA events: the watch seeds the current state at arm, so a comment
-or verdict that already existed never fires — except that a BLOCK or INCONCLUSIVE already on the
-head wakes at arm, once, because a verdict that landed before you armed must not be missed.
-`merged`, `closed`, `conflict` and `stall` are STATE events: they fire while the item IS in that state,
-including at arm, and an item whose state event fired is done (a re-arm would re-fire it).
-`stall` requires an open, unmerged item with no update for `--stallmin` minutes (default 60, the
-B2b.1 takeover-window floor).
+`verdict`, `merge`, `checks`, `comment`, `landing` and `stall` are DELTA events: the watch seeds
+the current state at arm, so what already existed never fires as a delta — `landing` and `stall`
+fire on the TRANSITION into their state, judged at each observation's own time. What already
+needs you at arm (including an item already not landing or already stalled) is reported ONCE by
+the ARM wake, and `--no-arm-wake` suppresses that report on a re-arm. Only `merged` and `closed`
+are STATE events: they fire while the item IS in that state, so an item whose state event fired is
+done — drop it from the watch. **An alarm the watcher cannot clear must never re-fire on every
+re-arm**: as a state, `stall` on the session's own quiet issue woke every re-arm at once (measured
+on opencharly/marketplace#624), which turns the watch into a loop that watches nothing.
 
 ### The watcher requirements
 
-1. **Silence is an alarm.** A blocked item emits no events, so a blocker watch carries `stall`:
+1. **Any new information wakes.** A watch that can stay silent while its item cannot progress is
+   broken, whatever the reason; every state that needs the author has an event or an ARM wake.
+2. **Silence is an alarm.** A blocked item emits no events, so the default set carries `stall`:
    it fires when nothing has moved for the window while the item is open and unmerged.
-2. **Liveness is not progress.** Progress is an artifact — a pushed commit, a completed
+3. **Liveness is not progress.** Progress is an artifact — a pushed commit, a completed
    validator run, a merge — never a session heartbeat. The stall alarm keys on the item's
    `updatedAt`, so its silence is measured against artifacts.
-3. **Read the full result after the wake.** The wake line names the event; the verdict is in the
-   PR's `## Review` comment, read in full ("Before every update push").
+4. **Read the full result after the wake.** The wake line names the event and the state; the
+   verdict is in the PR's `## Review` comment, read in full ("Before every update push").
 
 ### What each wake drives (the takeover protocol)
 
 - **MERGED** → the unblock. Proceed; comment the merge on the waiting issue.
-- **CONFLICT** → merge the base into your branch, resolve, gate the new head, push one new
-  commit, re-arm.
-- **VERDICT / ARM** → read that PR's full `## Review` comment and every new comment; fix,
-  rebut or escalate (INCONCLUSIVE), then re-arm.
+- **VERDICT / ARM** → read that PR's full `## Review` comment and every new comment; fix, rebut or
+  escalate (INCONCLUSIVE), then re-arm.
+- **MERGE `BEHIND`** → bring the base in as ONE act (`references/branch-and-pr-loop.md`, "A
+  BEHIND branch"): merge the base locally, re-run the gate on the merged tree, re-key the body to
+  the merge head, push once, re-arm.
+- **MERGE `DIRTY`** → the same act, resolving the conflict in the local merge.
+- **MERGE auto-merge disarmed** → read the PR and its checks: something removed the arm.
+- **CHECKS** → read the failing run in full; fix it, or RCA it if it is not your change's.
+- **COMMENT** → a peer or the owner wrote; read it in full and answer on its thread.
+- **LANDING** → push ONE empty re-trigger commit with the body re-keyed to its head
+  (`git-workflow` SKILL, "The ARMED-AND-SILENT stall"); a second stall on the new head is a
+  platform anomaly to escalate.
 - **STALL** → a takeover candidate: run the B2b.1 window-based takeover in full — comment FIRST,
-  wait the 60-minute floor window, then `TAKING OVER — authority: window-expired` BEFORE any
-  push.
-- **COMMENT** → a peer or the owner replied; read it in full and answer on the thread.
+  wait the 60-minute floor window (a wait with a deadline, below), then `TAKING OVER — authority:
+  window-expired` BEFORE any push.
+- **TIMEOUT** → the deadline you armed for has passed: act on it (the takeover, the escalation),
+  then re-arm.
 
 A wake that starts a new turn can interrupt in-flight work, so an alert is an ADDITION to the
 todo ledger, never a reset (`/charly-internals:agents`, "Todo ledger & interruption safety").
+
+### A wait with a deadline
+
+A wait that ends at a known time — a takeover window you opened with a `WAITING`, a reply you
+asked for by a stated time — is armed with `--timeout` set to that deadline, so its `TIMEOUT` line
+is the wake. **`stall` does not measure YOUR window**: it keys on the item's `updatedAt`, which
+every other session's comment moves, so on a busy thread it never fires (measured: a 60-minute
+takeover window on opencharly/opencharly#1390, where other sessions kept posting, had no wake at
+its end until a timeout was armed). One watcher still covers everything: the deadline is the
+watch's `--timeout`, and an event on any item ends it sooner.
 
 ### Watch the RIGHT scopes
 

@@ -94,7 +94,6 @@ my-dev:
 
 ## Related Boxes
 - the now-retired deb-based coder boxes — they consumed it only for the bat→batcat symlink
-- `/charly-coder:arch-coder` — a consumer where the symlink plan step is a harmless no-op
 
 ## Related Commands
 - `/charly-build:build` — Build boxes that ship the dev-tools package set

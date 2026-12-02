@@ -173,7 +173,7 @@ ollama run llama3          # uses the alias
 
 ## Cross-Container Integration
 
-The `env_provide` mechanism makes `OLLAMA_HOST` available to all containers. The `hermes` candy auto-detects this variable and configures itself to use local Ollama as its LLM provider (highest priority in the auto-detection chain: `OLLAMA_HOST` > `OLLAMA_API_KEY` > `OPENROUTER_API_KEY`). See `/charly-hermes:hermes` for details on the auto-provider-configuration.
+The `env_provide` mechanism makes `OLLAMA_HOST` available to all containers. The `hermes` candy auto-detects this variable and configures itself to use local Ollama as its LLM provider (highest priority in the auto-detection chain: `OLLAMA_HOST` > `OLLAMA_API_KEY` > `OPENROUTER_API_KEY`). See `/charly-hermes:hermes-layer` for details on the auto-provider-configuration.
 
 ## Tests
 
@@ -218,7 +218,7 @@ A composed backend candy adds its own build-scope probe — `ollama-cuda` assert
 - `/charly-infrastructure:supervisord` -- process manager dependency
 - `/charly-ollama:ollama-cli` -- the compiled-in `charly ollama` management CLI (candy/plugin-ollama)
 - `/charly-openclaw:openclaw` -- AI gateway that can use Ollama as backend
-- `/charly-hermes:hermes` -- AI agent that auto-detects `OLLAMA_HOST` for local Ollama provider
+- `/charly-hermes:hermes-layer` -- AI agent that auto-detects `OLLAMA_HOST` for local Ollama provider
 
 ## Related Commands
 

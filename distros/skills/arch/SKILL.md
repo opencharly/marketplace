@@ -41,7 +41,6 @@ write `base: arch` and route builders to `arch-builder` (bare-local refs, no
 namespace qualifier):
 
 - `/charly-distros:arch-builder` — adds pixi, nodejs, build-toolchain, yay (in `box/arch`)
-- `/charly-coder:arch-coder` — kitchen-sink dev box (in `box/arch`)
 - `/charly-coder:charly-arch` — full charly toolchain on Arch (in `box/arch`)
 - `/charly-distros:arch-test` — pacman + AUR packaging test (in `box/arch`)
 
