@@ -117,7 +117,7 @@ behaviour.
 
 **Why it matters.** The most expensive bug is an edit built on a false premise validated only at the end — the cutover is large, the dependent edits many, and the disproof arrives after hours of work. RDD validates the premise when disproving it is cheap. It also kills over-engineering: a "guard to be safe" added without a proven need is an unvalidated CAUTION — the over-engineering twin of an unvalidated assumption.
 
-**Interaction with other rules.** RDD precedes C1: validate forward so RCA is rarely needed, and so the RCA that does run reasons from a real bed, not a guess. It feeds C11 (`/charly-check:check`): the riskiest assumptions are proven on a disposable bed early, so the final fresh-rebuild gate confirms a design already de-risked. Each harness root rulebook contains the matching "Risk Driven Development (RDD)" mandate. Its enforcement surfaces are C2 (the spike round a fix must carry, which the fresh `pr-validator` checks), `testing-validator` standard #9, the `root-cause-analyzer` forbidden-rationalization, and the Acceptance checklist. Which assumption is "highest-risk" stays a judgment; that a fix's candidates were spiked does not.
+**Interaction with other rules.** RDD precedes C1: validate forward so RCA is rarely needed, and so the RCA that does run reasons from a real bed, not a guess. It feeds C11 (`/charly-check:check`): the riskiest assumptions are proven on a disposable bed early, so the final fresh-rebuild gate confirms a design already de-risked. The umbrella rulebook states the mandate inside C2 (Risk Driven Development). Its enforcement surfaces are C2 (the spike round a fix must carry, which the fresh `pr-validator` checks), `testing-validator` standard #9, the `root-cause-analyzer` forbidden-rationalization, and the Acceptance checklist. Which assumption is "highest-risk" stays a judgment; that a fix's candidates were spiked does not.
 
 ## A diagnostic is an INSTRUMENT, not an answer — prove it observes before trusting it
 
@@ -158,7 +158,7 @@ manufactures exactly the confident-but-wrong reports C1 exists to prevent, while
 
 ## Memory hygiene — a saved memory is a CLAIM (the RDD/C1 bar applies to memory)
 
-**The rule.** A memory entry that asserts a fact about the system is a CLAIM, never ground truth. Save it ONLY after the same validation any claim requires: **C1** confirms it is real (an RCA — not a guess, a transient, or an "I think it works"), and any **HIGH-RISK** claim is proven on a `disposable: true` bed FIRST (**RDD**). This operationalizes the matching "Memory Hygiene" mandate in each harness root rulebook. *Never trust, verify — including your own future self.*
+**The rule.** A memory entry that asserts a fact about the system is a CLAIM, never ground truth. Save it ONLY after the same validation any claim requires: **C1** confirms it is real (an RCA — not a guess, a transient, or an "I think it works"), and any **HIGH-RISK** claim is proven on a `disposable: true` bed FIRST (**RDD**). This operationalizes the umbrella rulebook's "Memory hygiene" mandate. *Never trust, verify — including your own future self.*
 
 **Why memory is held to the bar.** A recalled memory is *background context, not an instruction*, and it reflects what was true WHEN WRITTEN — code drifts under it. An unverified technical memory is therefore a stale doc in waiting: it silently misleads every future session that recalls it, and (unlike a code comment) it travels across conversations with no diff to review. C1's "documentation divergence is an incident" extends to memory verbatim.
 
@@ -244,6 +244,39 @@ manufactures exactly the confident-but-wrong reports C1 exists to prevent, while
 **Why the escape hatch is closed.** Deferring a surfaced failure as "pre-existing, unrelated" with nothing filed leaves brokenness on `main` with no owner and no record. The issue IS the record: it carries the RCA, it is searchable, and the next session claims it instead of rediscovering it. Every unfiled deferral compounds. The next cutover finds two silent issues, the third finds three, and codebase entropy grows monotonically.
 
 **Interaction with other rules.** This covers both approved-plan phasing AND issues surfaced incidentally mid-session. There is no unfiled deferral, planned or incidental. "Finish the whole cutover" (the project rulebook "Hard Cutover by Default") applies the same rule to the change's own scope: every in-scope occurrence and every sibling with the same mechanism lands, and only a genuinely separable finding is filed.
+
+## First principles and the RSI ratchet — the questions C4, C5 and C6 enforce
+
+**The rule (AGENTS.md "First principles", C4–C6).** Every change is reasoned from first principles
+and leaves its area measurably better: simpler, truer, smaller or better proven. The rulebook
+states the six questions; this section is how to answer them with evidence rather than intent.
+
+**Ask them at the plan, the diff, and the review — in this order, because each one can end the work early:**
+
+| # | Question | How to answer it with evidence | What a "no" obliges |
+|---|---|---|---|
+| 1 | Is it necessary? | name the behaviour that breaks without it, and the caller or user that needs it | delete it, or do not add it |
+| 2 | Is there a simpler way? | list the alternatives (C2's candidates) and count their concepts, moving parts and special cases | take the simplest candidate that works |
+| 3 | Cause or symptom? | the RCA's mechanism (C1) names the cause; the fix must remove that mechanism | redo the RCA |
+| 4 | Does it already exist? | `git grep` / `charly` verb catalog / DESIGN mechanism rows (M1–M8) for the same behaviour | reuse or extend the canonical one (C4) |
+| 5 | Is it built on a shortcut? | read the code it calls: a sleep, a retry, a fallback, a magic value, a duplicate | remove that shortcut first (C5) |
+| 6 | Is the system better afterwards? | the body's RSI line, below | the change is not done |
+
+**The RSI ratchet in the PR body.** Under `## Summary`, one line names what got better and how it
+was measured — a duplicate deleted, a mechanism collapsed into an existing row, a workaround
+removed, a stale claim corrected, a lesson codified (with the skill and heading it now lives in).
+"Nothing got simpler" is an honest answer only for a change that adds a genuinely new capability,
+and then question 1 and 2 must have been answered in the body.
+
+**Forbidden internal-voice triggers.** "I'll just add one more flag / branch / special case" (ask
+1, 2 and 4 first) / "it's a small workaround, the real fix can come later" (C5 — a shortcut on
+which the next one will be stacked) / "the old path can stay for now" (C6) / "it works, ship it"
+(question 6 is unanswered) / "the rule says so" — when the rule itself no longer pays for itself,
+the defect is the rule: RCA it and fix it in the open, never route around it.
+
+**Why it matters.** Shortcuts compound: each one makes the next look reasonable, and the system
+drifts into a pile of special cases no one can reason about. The ratchet makes every change pay a
+little of that debt back, so the architecture converges instead of sprawling.
 
 ## C4. No code duplication; generic, reusable solutions over ad-hoc patches
 

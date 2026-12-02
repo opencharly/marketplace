@@ -210,8 +210,16 @@ new head before the push, and re-read the body once for stale-head wording.
 
 **Do it ONCE.** A second stall on the new head is a platform anomaly, not a reason to keep pushing:
 stop, escalate with both timings, and consider filing it against `opencharly/.github` (the owner of
-the landing chain) with the pair of PR numbers — the org's stalled-automerge detector covers three
-shapes and this one is a fourth.
+the landing chain) with the pair of PR numbers.
+
+**You are told, not only your watcher.** The org's stalled-automerge detector
+(`opencharly/.github` `scripts/check-stalled-automerge.sh`) reads all four stall shapes — ARMED +
+`BEHIND`, ARMED + `DIRTY`, the required check never resolved, and this one: ARMED, GREEN and `CLEAN`
+past 10 minutes — and runs on EVERY merge in the org (the reusable `tag-on-merge`), with its schedule
+as the backstop. It posts ONE comment per (class, head) on the stalled PR, naming the one remedy, and
+your session's watcher wakes on that comment (`COMMENT`), beside its own `LANDING` / `MERGE` wake
+(`references/watch-and-wake.md`). Act on whichever arrives first; a comment the detector already posted
+for your head is never repeated.
 
 ### The INCONCLUSIVE (verdict-less) class — the gate ran but produced no verdict
 

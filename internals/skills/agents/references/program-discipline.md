@@ -229,10 +229,14 @@ the work survived only because the ledger and hand-over were current.
   goal-sourced `user/message` events (`:100`) — the same event the org plugin's
   re-arm seam keys on. So an `active` goal whose continuation was armed but which
   reads `disarmed` is a defect in the re-arm, not a request for consent.
-- **Ask before the cap, do not narrate an ending.** Once a goal passes
-  ~80% of its budget with work remaining, STOP and ask the operator how
-  to proceed, with options — the driver's only signal is the hard block,
-  so the ask is the agent's duty (umbrella `AGENTS.md` Part II rule 10).
+- **A budget is never a stop.** The factory loop ends only when the plan
+  and every claimed issue are fully solved and upstreamed, or on a truly
+  new operator question (umbrella `AGENTS.md` "Continuous operation",
+  Part II rule 10). Running low is a signal to re-plan or simplify — cut
+  wasted rounds (wait with the watchers below, never with rounds) — and,
+  because the driver's only signal is the hard block, a goal whose
+  remaining work will not fit is continued in a new goal sized to that
+  work, with the ledger and hand-over current, never left disarmed.
 
 ## Wait with the watchers, never with rounds (C1 2026-10-08)
 
