@@ -57,8 +57,7 @@ candy proves the image bakes none of it.
    layer reinstalled the package; find which and have it compose `cdi` after its installs.
 3. On the host: `charly doctor` reports the CDI mechanism and the host's own userspace/module pair.
 
-- **A pod with a CDI device must not use `userns=keep-id`.** The injection fails with
-  `mount_setattr … EPERM` because an idmapped mount needs `CAP_SYS_ADMIN` in the user namespace that
-  owns the filesystem's superblock; with `userns=host` no idmap is requested. `/charly-distros:cdi`
-  carries the measurement and the two legal shapes (bind → `userns=host` + container-root workload;
-  named volume → `keep-id` is fine).
+- **A pod with a CDI device runs keep-id as the image user, on the engine's stock CDI spec.** The
+  `mount_setattr … EPERM` once seen under keep-id was a podman 6.2.0 regression (6.1.4 and 6.2.1
+  inject the same spec cleanly), and `plugin-deploy-pod` refuses 6.2.0 at config time.
+  `/charly-distros:cdi` carries the measurement.

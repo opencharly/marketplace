@@ -100,98 +100,94 @@ outright by not installing the toolkit. See **Consumer classes** below.
    [ "$uv" = "$km" ]
    ```
 
-   **Why not `nvidia-smi`:** the derived devices-only spec drops the spec's `mounts`, and
-   `nvidia-smi` is one of the binaries those mounts delivered — so under the keep-id shape it is
-   **absent** (measured). A probe that needs it fails for the wrong reason. Ask the library instead,
-   and give the version buffer its real 80-byte size: a `char**` there segfaults (measured, rc=139).
+   **Why the library and not `nvidia-smi`:** NVML is what the workload itself loads, so its answer is
+   the one that matters. `nvidia-smi` is injected by the stock spec too, and reports the same
+   version. Give the version buffer its real 80-byte size: a `char**` there segfaults (measured,
+   rc=139).
 
    This is the only assertion that catches the shadowing bug, because it is the only one that looks
    at what the container ended up with rather than at what it was supposed to get.
 
-## Keep-id, a bind mount, and a GPU: what actually fails
+## Keep-id, a bind mount, and a GPU: the engine's stock spec works
 
-**CDI and a user volume mount work together.** What fails under `--userns=keep-id` is the CDI
-spec's `mounts` section — not the device. Measured (podman 6.2.0, crun 1.31, rootless,
-`/etc/subuid` `atrawog:100000:65536`, image `ghcr.io/opencharly/immich-cdi`):
+**CDI and a user bind mount work together under rootless keep-id, with the engine's own stock
+spec.** Measured on 2026-12-01 (podman 6.2.1, crun 1.31 and runc, NVIDIA driver 620.73.04,
+`/etc/cdi/nvidia.yaml` from nvidia-container-toolkit 1.20.2), on a probe image and on the real
+`ghcr.io/opencharly/comfyui-cdi` and `ollama-cdi` images:
 
 ```
-# stock spec (/etc/cdi/nvidia.yaml carries `mounts`)
 $ podman run --rm --userns=keep-id:uid=1000,gid=1000 --user 1000 \
-    --device nvidia.com/gpu=all <image> true
-Error: crun: mount_setattr `/usr/bin/nvidia-cuda-mps-control`: Operation not permitted: OCI permission denied
-
-# devices-only spec + the driver libraries as read-only binds
-$ podman run --rm --userns=keep-id:uid=1000,gid=1000 --user 1000 \
-    --cdi-spec-dir /tmp/cdi-devonly --device nvidia.com/gpu=all \
-    -v /usr/lib/libcuda.so.615.78.08:/usr/lib/libcuda.so.1:ro \
-    -v /usr/lib/libnvidia-ml.so.615.78.08:/usr/lib/libnvidia-ml.so.1:ro \
-    -v /usr/lib/libnvidia-ptxjitcompiler.so.615.78.08:/usr/lib/libnvidia-ptxjitcompiler.so.1:ro \
-    --entrypoint /bin/sh <image> -c 'id -un; id -u; python3 -c "import ctypes;l=ctypes.CDLL(\"libcuda.so.1\");print(\"cuInit=\",l.cuInit(0))"'
-user
-1000
-cuInit= 0
+    --device nvidia.com/gpu=all -v <host-dir>:/data <image> <probe>
+uid 1000 · cuInit=0 · cuMemAlloc(16 MiB)=0 · NVML 620.73.04 == kernel module 620.73.04
+nvidia-smi → 620.73.04, NVIDIA GeForce RTX 4080 SUPER
+a file written to /data lands on the host as 1000:1000
+comfyui-cdi's own python: torch.cuda.is_available() True, a 1024x1024 tensor summed on cuda
 ```
 
-Why: crun applies each CDI mount with `mount_setattr(…, MOUNT_ATTR_IDMAP, …)`, and an idmapped mount
-needs `CAP_SYS_ADMIN` in the user namespace that owns the **file's superblock**. The CDI sources are
-host files on the host filesystem, whose superblock belongs to the initial user namespace, which a
-rootless keep-id container never holds — hence EPERM. The device nodes need no such mount and apply
-normally. `--userns=host` avoids the idmap by removing the mapping — and that is the container-root
-shape this org forbids (D-HW-10): **no charly pod runs as container root**, and a bind mount is not a
-`privilege: rootful` need.
+The same stock-spec shape is green on docker 29.10.1 (`--user <uid>:<gid>`) and on rootless nerdctl
+2.4.2 for the device itself.
+
+### The EPERM was a podman 6.2.0 regression
+
+`mount_setattr /usr/bin/nvidia-cuda-mps-control: Operation not permitted` under keep-id came from
+**podman 6.2.0 alone**, which requested an idmapped mount (`MOUNT_ATTR_IDMAP`) for the CDI spec's
+mounts. Measured by swapping only the podman binary on one host and one image:
+
+```
+podman 6.1.4 → crun rc=0, runc rc=0
+podman 6.2.0 → crun: mount_setattr … Operation not permitted (rc=126)
+               runc: failed to set MOUNT_ATTR_IDMAP on /usr/bin/nvidia-cuda-mps-control (rc=126)
+podman 6.2.1 → crun rc=0, runc rc=0
+```
+
+`plugin-deploy-pod` refuses a keep-id GPU unit on podman 6.2.0 at `charly config` time (and skips
+it in a `--update-all` re-emit), naming the upgrade, instead of writing a unit that cannot start. A
+privileged unit is exempt: it carries no CDI device (`--privileged` takes the host's devices).
 
 ### The rule
 
-1. **Run as the image user under keep-id.** A unit with a bind mount carries
-   `UserNS=keep-id:uid=<uid>,gid=<gid>`. Under keep-id the image user **is** the invoking host user,
-   so a host-owned bind or a gocryptfs plaintext directory is writable as-is: no chown, no root.
+1. **Run as the image user under keep-id.** A unit carries `UserNS=keep-id:uid=<uid>,gid=<gid>`.
+   Under keep-id the image user **is** the invoking host user, so a host-owned bind or a gocryptfs
+   plaintext directory is writable as-is: no chown, no root.
 2. **Keep the CDI device.** `AddDevice=nvidia.com/gpu=all` goes on every GPU unit, bind or not.
-3. **Give it a devices-only spec.** Derive it from the host's spec (`/etc/cdi/nvidia.yaml`): keep the
-   `deviceNodes`, drop `mounts` and `hooks`, and point the engine at that directory with
-   `--cdi-spec-dir`. `nvidia-ctk cdi generate` has no mounts-free mode — even restricted to
-   `devices.csv` it emits `mounts` and `hooks` — so the spec is a derived artifact, regenerated when
-   the host driver moves. It is not a second injection mechanism.
-4. **Bind the driver libraries** the stock spec delivered as mounts, read-only, to their SONAME
-   paths (`libcuda.so.1`, `libnvidia-ml.so.1`, `libnvidia-ptxjitcompiler.so.1`), from the same
-   `hostPath` values. They are versioned host files: never bake them into an image (the ICD/SONAME
-   resolution would pick the image's copy and report a driver/library version mismatch).
+3. **Let the engine apply its stock spec.** No derived spec, no driver-library binds, no
+   `LD_LIBRARY_PATH`. The spec's own hooks run (`create-symlinks`, `update-ldcache`), so the loader
+   cache holds the injected driver and `nvidia-smi` is present.
+4. **A unit names no driver version.** The engine reads the host spec at container start, so a unit
+   survives a driver upgrade. A unit that binds `libcuda.so.<version>` by path stops starting at the
+   next upgrade: measured, a unit written at 615.78.08 failed after the host moved to 620.73.04
+   because `/usr/lib/libcuda.so.615.78.08` no longer existed.
 
-   **And name their directory on `LD_LIBRARY_PATH`.** The binds are invisible to the loader's
-   cache: the derived spec drops the toolkit's hooks, and the hooks are what refreshed
-   `/etc/ld.so.cache` at container start. Measured: in the keep-id container the cache keeps its
-   **image-build** timestamp and holds **0** `libcuda` entries, while the stock-spec container's
-   cache mtime is the **container start** and holds **4** — and in both, `/usr/lib/libcuda.so`,
-   `.so.1` and the versioned file are present. (Two different containers, hence two different
-   images; the causal proof is a bed's before/after pair on one image, which is what
-   opencharly/plugin-deploy-pod#104 gates.) So a consumer that resolves the driver *through the
-   cache* fails while a direct `dlopen` user still works: `triton`'s `libcuda_dirs()` reads
-   `ldconfig -p` and falls back to `LD_LIBRARY_PATH`, and with neither it asserts `libcuda.so cannot
-   found!` — the first synthesis is a 500 with the library sitting at `/usr/lib`
-   (opencharly/plugin-deploy-pod#102). Refreshing the cache inside the container is not available to
-   the image user (`/sbin/ldconfig` → *Can't create temporary cache file `/etc/ld.so.cache~`:
-   Permission denied*, measured), so the unit carries the directories itself:
-   `Environment=LD_LIBRARY_PATH=<the binds' directory>[:<any value the image already set>]`, the
-   derived directory first.
+### Retired: the devices-only-spec workaround
 
-Measured in that shape: `cuInit=0`, device `NVIDIA GeForce RTX 4080 SUPER`, `cuCtxCreate=0`, a
-16 MiB `cuMemAlloc` returning a pointer, ONNX Runtime profiling `MatMul` on
-`CUDAExecutionProvider`, and the workload `user`/uid 1000.
+Until opencharly/plugin-deploy-pod#127 the plugin worked around podman 6.2.0 by pointing the engine
+at a derived devices-only spec (`--cdi-spec-dir`), re-binding about 114 driver libraries read-only
+by versioned path, and prepending `LD_LIBRARY_PATH`. On podman 6.2.1 it buys nothing, it removes
+`nvidia-smi` and the ldcache hook, and it breaks every GPU unit at the next driver upgrade (rule 4).
+Do not reintroduce it.
 
-**`GroupAdd=keep-groups` does not change that.** The CDI EPERM above is the stock spec's `mounts`,
-not the group mapping: a unit carrying `GroupAdd=keep-groups` — so the image user keeps the host's
-GPU groups instead of the image's — in the SAME keep-id + devices-only-spec + read-only-lib-bind
-shape starts and runs. Measured on the `charly-comfyui-cdi` unit: `UserNS=keep-id:uid=1000,gid=1000`,
-`GroupAdd=keep-groups`, `PodmanArgs=--cdi-spec-dir …` and 105 `/usr/lib/lib*` read-only binds;
-`/proc/self/uid_map` reads `1000 0 1` then `1001 1001 64536` (container uid 1000 maps to the
-invoking host user; `id -u` inside is 1000); a live `comfyui-system-stats` check passes and a real
-prompt completes.
-A failing `keep-id + keep-groups` row elsewhere was measured against the **stock** spec, which still
-carries the mounts — the spec, not the group flag, is what EPERMs.
+**`GroupAdd=keep-groups` is not needed for the NVIDIA device.** Its nodes are mode 0666 and the
+stock spec works without it. Under keep-id with crun, the host's supplementary groups show inside the
+container as `65534` (unmapped).
 
-What does **not** work, measured: `--userns=host --user <image uid>` with an idmapped volume
-(`-v src:dst:idmap` and `--mount …,idmap` both denied — idmap is a no-op under `userns=host`); any CDI
-spec carrying mounts under keep-id (EPERM); and pre-creating the mount targets in the image (EPERM
-identically).
+### AMD through CDI
+
+`amd.com/gpu=all` (`/etc/cdi/amd.json`: `/dev/dri/card*`, `/dev/dri/renderD*`, `/dev/kfd`) works
+under rootless podman keep-id **without** `keep-groups`. Measured on a Radeon 610M (gfx1036):
+`vulkaninfo` reports RADV, `/dev/kfd` opens, and `rocminfo` lists the `gfx1036` agent. The card node
+is `root:video 0660` with the logind user ACL. Rootless podman bind-mounts the host node, so the ACL
+is kept; rootful docker creates a fresh node without the ACL, so an AMD-only docker container needs
+the node's group to open the card node.
+
+nerdctl in rootless mode searches `~/.config/cdi` and `/run/user/<uid>/cdi`, not `/etc/cdi`
+(`nerdctl --help`), so `amd.com/gpu=all` is "unresolvable" there. Measured: with
+`--cdi-spec-dirs /etc/cdi` the AMD nodes are injected.
+
+### What does not work
+
+`--userns=host --user <image uid>` with an idmapped volume (`-v src:dst:idmap` and
+`--mount …,idmap` are both denied), and `:idmap` under rootless `--userns=auto` (`mount_setattr`
+EPERM on the bind) are measured failures.
 
 A deploy never sets `HOME` to compensate for a root workload — the image user's home is already
 correct (`/charly-internals:xdg`).

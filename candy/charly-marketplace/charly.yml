@@ -193,7 +193,7 @@ charly-marketplace:
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026335.1717'
+            - '@github.com/opencharly/spec:v0.2026335.2321'
             - '@github.com/opencharly/sdk:v0.2026335.1657'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
@@ -244,7 +244,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-quickshell/candy/plugin-quickshell:v2026.314.0715'
             # Serving-plugin command skills (2026-09-17 coverage campaign).
             - '@github.com/opencharly/plugin-cache/candy/plugin-cache:v2026.314.0712'
-            - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.334.1253'
+            - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.336.1007'
             - '@github.com/opencharly/plugin-review/candy/plugin-review:v2026.314.0715'
             - '@github.com/opencharly/plugin-agent/candy/plugin-agent:v2026.314.1057'
             - '@github.com/opencharly/plugin-candy/candy/plugin-candy:v2026.314.0712'
@@ -271,7 +271,7 @@ charly-marketplace:
             # reached only transitively, at tags older than the doctrine the pod/deploy skills cite
             # (the mount_setattr measurement and the two legal userns shapes), so it is pinned
             # directly (opencharly/marketplace#640).
-            - '@github.com/opencharly/layer-cdi:v2026.334.2208'
+            - '@github.com/opencharly/layer-cdi:v2026.336.0127'
             - '@github.com/opencharly/layer-docker-ce:v2026.314.0705'
             - '@github.com/opencharly/layer-docs-site:v2026.314.0705'
             - '@github.com/opencharly/pod-dsh:v2026.314.0717'
@@ -360,10 +360,10 @@ charly-marketplace:
             - '@github.com/opencharly/pod-hermes:v2026.332.1006'
             - '@github.com/opencharly/pod-openwebui:v2026.332.1420'
             - '@github.com/opencharly/layer-vectorchord:v2026.328.2251'
-            - '@github.com/opencharly/layer-container-nesting:v2026.321.0754'
+            - '@github.com/opencharly/layer-container-nesting:v2026.336.0440'
             - '@github.com/opencharly/layer-hermes-playwright:v2026.314.0706'
             - '@github.com/opencharly/pod-github-runner:v2026.330.1220'
-            - '@github.com/opencharly/pod-nested-podman-socket:v2026.314.0717'
+            - '@github.com/opencharly/pod-nested-podman-socket:v2026.336.0447'
             - '@github.com/opencharly/layer-punktfunk:v2026.330.1230'
             - '@github.com/opencharly/plugin-agentteams/candy/plugin-agentteams:v2026.330.1956'
             - '@github.com/opencharly/plugin-ollama/candy/plugin-ollama:v2026.314.0714'
@@ -444,7 +444,7 @@ charly-marketplace:
             # instead of through whichever tag a sibling happened to pin
             # (opencharly/plugin-marketplace#41).
             # ------------------------------------------------------------------
-            - '@github.com/opencharly/plugin-doctor:v2026.331.1633'
+            - '@github.com/opencharly/plugin-doctor:v2026.336.1005'
             - '@github.com/opencharly/plugin-alias:v2026.314.0711'
             - '@github.com/opencharly/plugin-enc:v2026.328.2052'
             - '@github.com/opencharly/plugin-status:v2026.331.0916'
@@ -454,7 +454,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-cmd:v2026.314.0712'
             - '@github.com/opencharly/plugin-fleet:v2026.334.1621'
             - '@github.com/opencharly/plugin-ssh:v2026.314.0715'
-            - '@github.com/opencharly/plugin-deploy-pod:v2026.335.1328'
+            - '@github.com/opencharly/plugin-deploy-pod:v2026.336.0033'
             - '@github.com/opencharly/plugin-vm:v2026.332.2037'
             - '@github.com/opencharly/plugin-helm:v2026.314.0713'
             - '@github.com/opencharly/plugin-deploy-local:v2026.314.0712'
