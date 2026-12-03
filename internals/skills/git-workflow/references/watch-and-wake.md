@@ -71,7 +71,8 @@ state=open  verdict=PASS  merge=behind  auto-merge=armed  failing=ci / test:fail
 
 ```
 MERGED   <item>  (unblocked)
-CLOSED   <item>  closed without merging — find its successor
+CLOSED   <item>  closed without merging — find its successor                    (a PR)
+CLOSED   <item>  issue closed as <reason> — read its closing comment …        (an issue)
 VERDICT  <item>  PASS|BLOCK|INCONCLUSIVE  validate / validate <conclusion> at <head>
 MERGE    <item>  BEHIND its base … | DIRTY … | auto-merge was DISARMED …   (with what to do)
 CHECKS   <item>  failing on <head>: <check>:<conclusion>, …
