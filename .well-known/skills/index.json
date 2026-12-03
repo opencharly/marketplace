@@ -90,6 +90,12 @@
       ]
     },
     {
+      "name": "bed-runs",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "bpf",
       "files": [
         "SKILL.md"
@@ -366,6 +372,16 @@
       ]
     },
     {
+      "name": "coordination",
+      "files": [
+        "SKILL.md",
+        "references/sign-off.md",
+        "references/takeover.md",
+        "references/verbs.md",
+        "references/watch.md"
+      ]
+    },
+    {
       "name": "cp",
       "files": [
         "SKILL.md"
@@ -453,6 +469,14 @@
       "name": "debian-debootstrap-vm",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "delegation",
+      "files": [
+        "SKILL.md",
+        "references/brief.md",
+        "references/programs.md"
       ]
     },
     {
@@ -550,6 +574,21 @@
       "name": "enc",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "engineering-rules",
+      "files": [
+        "SKILL.md",
+        "references/charly-verbs.md"
+      ]
+    },
+    {
+      "name": "evidence",
+      "files": [
+        "SKILL.md",
+        "references/instruments.md",
+        "references/sweeps.md"
       ]
     },
     {
@@ -732,6 +771,26 @@
       ]
     },
     {
+      "name": "guidance",
+      "files": [
+        "SKILL.md",
+        "references/agents-md-standard.md",
+        "references/cold-read.md",
+        "references/present-state.md",
+        "references/readme-standard.md",
+        "references/review.md",
+        "references/rewrite-recipe.md",
+        "references/skill-standard.md"
+      ]
+    },
+    {
+      "name": "harness",
+      "files": [
+        "SKILL.md",
+        "references/roles.md"
+      ]
+    },
+    {
       "name": "helm",
       "files": [
         "SKILL.md"
@@ -792,6 +851,14 @@
         "references/deploy-targets.md",
         "references/emit-opts-and-testing.md",
         "references/step-kinds.md"
+      ]
+    },
+    {
+      "name": "issues",
+      "files": [
+        "SKILL.md",
+        "references/labels.md",
+        "references/work-orders.md"
       ]
     },
     {
@@ -1290,6 +1357,12 @@
       ]
     },
     {
+      "name": "session",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "settings",
       "files": [
         "SKILL.md"
@@ -1327,6 +1400,12 @@
     },
     {
       "name": "spice",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "spike",
       "files": [
         "SKILL.md"
       ]
@@ -1503,6 +1582,14 @@
       "name": "udev",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "umbrella",
+      "files": [
+        "SKILL.md",
+        "references/pins.md",
+        "references/working-set.md"
       ]
     },
     {

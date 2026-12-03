@@ -192,14 +192,12 @@ podman-inspectable label — the label leg fails ("container for %s is not
 running") — so the runner falls back to the `mcp_provide` the check env
 threads from the project's template (plugin-mcp `effectiveMCPProvides`,
 the same declarations a container label would carry). For a VM venue the
-threaded declaration is host-routable: the persisted
-`network.port_forwards` auto-forward allocations rewrite a loopback
-`mcp_provide` URL to `127.0.0.1:<forwarded-host-port>`, so the dial
-reaches the guest's MCP server through the forwarded port (plugin-check
-`mergeVmForwardedHostPortVars` + `hostRoutableMcpProvide`). The
-`check-cachyos-mcp-vm` bed is the standing example — its `mcp:` steps
-dial the cachyos-vm's `mcp_provide` (127.0.0.1:18765/mcp) through the
-fixed 18765:18765 forward.
+threaded declaration is made host-routable: a loopback `mcp_provide` URL
+whose port is the guest port of an endpoint the VM publishes is rewritten
+to `127.0.0.1:<published-host-port>`, the host port the deployment's
+`publication` record holds in state (D-PUB-3), so the dial reaches the
+guest's MCP server (plugin-check `hostRoutableMcpProvide`). A URL whose
+port no publication covers is dialed as-is.
 
 Transport dispatch: `transport: http` (or empty) → Streamable HTTP;
 `transport: sse` → SSE. Anything else is rejected at dial time.
