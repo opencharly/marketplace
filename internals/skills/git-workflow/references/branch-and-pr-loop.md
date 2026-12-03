@@ -391,7 +391,7 @@ checkouts stay DETACHED at their recorded gitlinks.
    declares onto the tip of the branch its `.gitmodules` entry declares, rolls the
    checkouts that exist and stages the gitlinks, and refuses a move that is not a
    fast-forward, so read its scope before running it — prove with
-   `charly task verify` (it FAILS on a pin that is behind), and land the wave as a
+   `charly task verify` (it FAILS on a pin the wave moved that is behind), and land the wave as a
    normal `feat/` PR (`chore(ff): fast-forward submodule pins …`). A submodule pin is a GITLINK: its
    checkout stays DETACHED at the recorded commit — NEVER `git -C <sub>
    checkout main` / `git -C <sub> reset --hard origin/main` to "catch up" (that

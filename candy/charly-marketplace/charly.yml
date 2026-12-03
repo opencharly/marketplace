@@ -49,7 +49,7 @@ charly-marketplace:
             # and `plugin`), which carry this pin's corrected `spec/schema/*.cue` trigger instead
             # of the carrier's stale `sdk/schema/*.cue` (`go-quality`'s trigger is identical at
             # both sources, so its row does not move).
-            - '@github.com/opencharly/charly:v2026.336.2339'
+            - '@github.com/opencharly/charly:v2026.337.0725'
             # --- the post-migration source set at this end of the list (opencharly/opencharly#600).
             #
             # ONE rule, stated here once for the whole set: a skill reachable ONLY through
@@ -192,15 +192,15 @@ charly-marketplace:
             # Codex rulebook budget in its harness-gate list (opencharly/opencharly#1416).
             # The range also carries #1397 (the `box-` and `cloud-` repo classes), which
             # moves `internals/skills/repo-setup/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.337.0629'
+            - '@github.com/opencharly/opencharly:v2026.337.1327'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026337.235'
-            - '@github.com/opencharly/sdk:v0.2026337.545'
+            - '@github.com/opencharly/spec:v0.2026337.1301'
+            - '@github.com/opencharly/sdk:v0.2026337.1341'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
             # The `build` family's fifteen skills used to live in `layer-charly-build`.
@@ -223,7 +223,7 @@ charly-marketplace:
             # arrived through the closure), and the authority is keyed by (repo, tag),
             # so the subpath of a ref does not matter here.
             - '@github.com/opencharly/plugin-box:v2026.336.2148'
-            - '@github.com/opencharly/plugin-migrate:v2026.336.2123'
+            - '@github.com/opencharly/plugin-migrate:v2026.337.1414'
             - '@github.com/opencharly/plugin-docs:v2026.336.1441'
             - '@github.com/opencharly/plugin-secrets:v2026.319.2321'
             - '@github.com/opencharly/plugin-settings:v2026.314.0715'
@@ -234,7 +234,7 @@ charly-marketplace:
             # `--stage-parallelism` (opencharly/plugin-box#66 renamed the flag; the old tag
             # still published the pre-rename prose). The projection of this pin therefore
             # changes in this commit.
-            - '@github.com/opencharly/layer-charly-check:v2026.336.2151'
+            - '@github.com/opencharly/layer-charly-check:v2026.337.0651'
             # The Strata POD's split (opencharly/opencharly#1174): `layer-strata` now carries only
             # the ENGINE LAYER (`candy/strata`) and the `strata-layer` skill beside it, and the POD
             # — the image, the bed and the BOX SKILL — is `pod-strata`. Both are named here, and
@@ -278,7 +278,7 @@ charly-marketplace:
             # directly (opencharly/marketplace#640).
             - '@github.com/opencharly/layer-cdi:v2026.336.0127'
             - '@github.com/opencharly/layer-docker-ce:v2026.314.0705'
-            - '@github.com/opencharly/layer-docs-site:v2026.336.1936'
+            - '@github.com/opencharly/layer-docs-site:v2026.337.1419'
             - '@github.com/opencharly/pod-dsh:v2026.314.0717'
             - '@github.com/opencharly/layer-gh:v2026.336.2248'
             - '@github.com/opencharly/pod-qwen3-tts:v2026.334.2232'
@@ -349,7 +349,7 @@ charly-marketplace:
             # follows THIS list.
             - '@github.com/opencharly/pod-ai-toolkit:v2026.335.1018'
             - '@github.com/opencharly/vm-k3s-agent:v2026.320.0528'
-            - '@github.com/opencharly/vm-k3s-server:v2026.320.0528'
+            - '@github.com/opencharly/vm-k3s-server:v2026.337.0644'
             - '@github.com/opencharly/layer-language-runtimes:v2026.336.2136'
             - '@github.com/opencharly/layer-python-ml:v2026.332.1342'
             - '@github.com/opencharly/layer-tailscale-up:v2026.314.0710'
@@ -384,7 +384,7 @@ charly-marketplace:
             # check-verb entity" without inventing a rule the emitter does not have.
             - '@github.com/opencharly/layer-crabbox:v2026.336.1822'
             - '@github.com/opencharly/pod-crabbox-coordinator:v2026.328.1655'
-            - '@github.com/opencharly/plugin-crabbox/candy/plugin-crabbox:v2026.314.0712'
+            - '@github.com/opencharly/plugin-crabbox/candy/plugin-crabbox:v2026.337.1030'
             # R0 coverage wave (opencharly/opencharly#382): three repos own `skill:`
             # entities that carry `triggers:` but were never pinned, so the emitter
             # never saw them and their skills were absent from the corpus entirely —
@@ -401,7 +401,7 @@ charly-marketplace:
             # whichever old carrier tag a sibling pin happened to name (the stale
             # engine list in that transitive body proved it), instead of from the
             # repo that actually serves them.
-            - '@github.com/opencharly/plugin-kube/candy/plugin-kube:v2026.332.0355'
+            - '@github.com/opencharly/plugin-kube/candy/plugin-kube:v2026.337.1313'
             # the containerd integration (plan/nerdctl-integration.md): the layer that
             # installs the nerdctl CLI + containerd stack, plus the out-of-tree
             # engine:containerd plugin; each owns its harness skill.
@@ -446,9 +446,9 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-tmux:v2026.337.0050'
             - '@github.com/opencharly/plugin-udev:v2026.322.2236'
             - '@github.com/opencharly/plugin-cmd:v2026.314.0712'
-            - '@github.com/opencharly/plugin-fleet:v2026.336.2333'
+            - '@github.com/opencharly/plugin-fleet:v2026.337.1209'
             - '@github.com/opencharly/plugin-ssh:v2026.314.0715'
-            - '@github.com/opencharly/plugin-deploy-pod:v2026.336.2327'
+            - '@github.com/opencharly/plugin-deploy-pod:v2026.337.0843'
             - '@github.com/opencharly/plugin-vm:v2026.337.0525'
             - '@github.com/opencharly/plugin-helm:v2026.314.0713'
             - '@github.com/opencharly/plugin-deploy-local:v2026.314.0712'

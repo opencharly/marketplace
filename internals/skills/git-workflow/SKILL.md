@@ -392,8 +392,10 @@ reading of the org's remotes, not a constant, so the same binary can report a
 different number an hour later than it did before. The rule and its reason are in
 `references/pin-intent-and-currency.md`, which owns the contract; the command,
 the shapes and the states are there too.
-`verify` FAILS on a pin that is behind the tip its branch declares, and on a
-`blocked-by` that names a producer leg; `charly task ff` plus a PR is the remedy. The
+`verify` FAILS on a pin the change MOVED that is behind the tip its branch declares, and on a
+`blocked-by` that names a producer leg; a behind pin the change did not move since its merge base
+with `origin/main` is REPORTED, not failed (opencharly/opencharly#1417: the org moving on during a
+gate is the pin wave's job). `charly task ff` plus a PR is the remedy. The
 intent model, the two structural rules, the states and the producer-first leg order
 are in `references/pin-intent-and-currency.md`. `charly task hooks` installs the
 per-commit gate. Hard rules
@@ -402,7 +404,7 @@ umbrella only records gitlinks), run submodule git through `git -C <absolute-pat
 from the umbrella root, no worktrees inside submodules, pin only MERGED refs, run
 `charly task ff` (it fast-forwards EVERY pin the repo declares onto the tip of the
 branch its `.gitmodules` entry declares) and prove it with `charly task verify`, which
-FAILS on a pin that is behind, and bound every command's output
+FAILS on a moved pin that is behind, and bound every command's output
 (SIGPIPE is ignored — `grep` floods on `Broken
 pipe`). Full detail: `references/umbrella-mechanics.md`.
 

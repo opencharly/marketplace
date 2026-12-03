@@ -8,7 +8,9 @@ every repo but two vendor forks, which declare `av1` and `stable` — **as of th
 fast-forward**. What that recorded value is ALLOWED to be, and whether it is the value the owning
 repo actually serves, is the **tracking contract**. `charly task ff` is the operation that
 satisfies it: it fast-forwards EVERY pin this repo declares onto the tip of the branch its
-`.gitmodules` entry declares, and `charly task verify` FAILS on any pin that is behind. The
+`.gitmodules` entry declares, and `charly task verify` FAILS on a pin the change MOVED that is
+behind (a behind pin it did not move is reported: `changed_since: origin/main`,
+opencharly/opencharly#1417; `charly task pins --param MODE=currency` judges every pin). The
 contract lives in ONE verb —
 `verb: git-submodules`, owned by `opencharly/plugin-task` — whose `mode` is
 `status` | `ff` | `verify` | `currency`.
@@ -65,6 +67,13 @@ git config -f .gitmodules submodule.<path>.branch main
    records no gitlink is refused rather than inherited from nothing.
 
 ### The states, and what each obliges
+
+The **fails?** column is the judgement of a pin a change MOVED, and of every pin when no scope is
+set (`charly task pins --param MODE=currency`). `charly task verify` passes `changed_since:
+origin/main` (opencharly/opencharly#1417), and under it a NOT-CURRENT state — `behind`, a
+`blocked-by` that names a leg, `not-on-the-served-line` — on a pin the change did NOT move is
+REPORTED, never failed. A STRUCTURAL state (`unmerged`, `pin-mismatch`, `unpinned`,
+`no-source-pin`, `ref-not-served`) fails in every scope.
 
 | state | fails? | what it means, and what it obliges |
 |---|---|---|
