@@ -192,7 +192,7 @@ charly-marketplace:
             # Codex rulebook budget in its harness-gate list (opencharly/opencharly#1416).
             # The range also carries #1397 (the `box-` and `cloud-` repo classes), which
             # moves `internals/skills/repo-setup/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.337.0255'
+            - '@github.com/opencharly/opencharly:v2026.337.0629'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
@@ -200,7 +200,7 @@ charly-marketplace:
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
             - '@github.com/opencharly/spec:v0.2026337.235'
-            - '@github.com/opencharly/sdk:v0.2026336.2310'
+            - '@github.com/opencharly/sdk:v0.2026337.545'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
             # The `build` family's fifteen skills used to live in `layer-charly-build`.
@@ -319,8 +319,8 @@ charly-marketplace:
             - '@github.com/opencharly/layer-nano-pdf:v2026.314.0707'
             - '@github.com/opencharly/layer-uv:v2026.336.2250'
             - '@github.com/opencharly/pod-valkey:v2026.314.0718'
-            - '@github.com/opencharly/pod-ollama:v2026.336.2127'
-            - '@github.com/opencharly/pod-virtualization:v2026.328.0755'
+            - '@github.com/opencharly/pod-ollama:v2026.337.0606'
+            - '@github.com/opencharly/pod-virtualization:v2026.337.0523'
             - '@github.com/opencharly/layer-vscode:v2026.314.0710'
             - '@github.com/opencharly/layer-openclaw:v2026.327.0200'
             - '@github.com/opencharly/layer-claude-code:v2026.336.2118'
@@ -449,7 +449,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-fleet:v2026.336.2333'
             - '@github.com/opencharly/plugin-ssh:v2026.314.0715'
             - '@github.com/opencharly/plugin-deploy-pod:v2026.336.2327'
-            - '@github.com/opencharly/plugin-vm:v2026.336.2317'
+            - '@github.com/opencharly/plugin-vm:v2026.337.0525'
             - '@github.com/opencharly/plugin-helm:v2026.314.0713'
             - '@github.com/opencharly/plugin-deploy-local:v2026.314.0712'
             - '@github.com/opencharly/layer-playwright:v2026.314.0709'

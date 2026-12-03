@@ -84,9 +84,8 @@ and Volumes.)
   so consult those for the current list rather than this page — and read any
   such list through the Arch-only rule above, which is the part that does not
   move.
-- A consumer that composes neither pays for neither ON A PACKAGED DISTRO —
-  e.g. `/charly-openclaw:openclaw` (cachyos base, no GPU candy). On a
-  tarball distro it still carries the bundled CUDA backend.
+- A consumer that composes neither pays for neither ON A PACKAGED DISTRO.
+  On a tarball distro it still carries the bundled CUDA backend.
 
 ## Ports
 
@@ -204,7 +203,7 @@ composition.
 
 - `/charly-distros:nvidia` — the GPU base family
 - `/charly-distros:cachyos` — the CachyOS image family, which carries its own ollama boxes
-- `/charly-openclaw:openclaw` — the OpenClaw image that serves a local ollama
+- `/charly-openclaw:openclaw` — the OpenClaw gateway; it composes no ollama, and a configured gateway can use an ollama pod over the network as a model provider
 - `/charly-openwebui:openwebui` — receives `OLLAMA_HOST` via env_provide, auto-configures as `OLLAMA_BASE_URL`
 
 ## Verification
