@@ -85,7 +85,7 @@ count.
 Landing stays concurrent with branch protection `strict: true` kept. The
 mechanism — after each merge, bring the base into every still-open sibling
 PR as its author's ONE act (local merge, re-keyed body, one push — `/charly-internals:git-workflow`,
-`references/branch-and-pr-loop.md` "A BEHIND branch"), with a risk-proportional delta re-gate (empty merged-delta ∩
+"A BEHIND branch"), with a risk-proportional delta re-gate (empty merged-delta ∩
 branch-files → rebuild + `go test ./...` + lint + re-post status; non-empty
 → additionally re-run the affected beds; a full roster re-run only when the
 overlap hits the cutover's risky shared paths) — is owned by

@@ -208,7 +208,7 @@ Every wait is ONE `node scripts/gh/cli.ts watch` over every item the session dep
 purpose is to wake the session on ANY new information GitHub carries about those items, so it is
 armed with NO event selection: the default is the whole CLOSED set (`EVENT_NAMES` in
 `scripts/gh/lib/watch.ts`) — `merged`, `closed`, `verdict`, `merge`, `checks`, `comment`,
-`landing`, `stall` — and `/charly-internals:git-workflow` (`references/watch-and-wake.md`) owns
+`landing`, `stall` — and `/charly-internals:git-workflow` (its watch-and-wake reference) owns
 what each one fires on and what it drives. This skill's half is the lifecycle:
 
 - arm the watcher **before** the wait, as a managed background command (never `&`/`disown`);

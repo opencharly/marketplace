@@ -248,7 +248,7 @@ rounds while the environment clock advanced **8 seconds in one round**.
 
 - Arm the ONE watcher as a **background job** — the umbrella's
   `scripts/gh/cli.ts watch` (`/charly-internals:git-workflow`,
-  `references/watch-and-wake.md`): the harness notifies the session when a
+  its watch-and-wake reference): the harness notifies the session when a
   background command finishes, so the watcher's exit IS the wake. Arm it
   with no `--events` (the default is every event) over **every** item you
   depend on — an un-watched dependency is the one that arrives late — and
