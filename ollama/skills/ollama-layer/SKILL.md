@@ -64,7 +64,7 @@ space-separated list of model ids; the service runs a charly-owned wrapper
 (`/opt/ollama/start-ollama.sh`) that starts `ollama serve` and, when the list is
 non-empty, rides a background pull beside it — bounded wait for the API, then an
 idempotent `ollama pull` per id. It is EMPTY here on purpose: this candy is also
-composed by CPU-only consumers (`openclaw-desktop` and friends), and a default
+composable by CPU-only consumers, and a default
 list at this layer would make every one of them start downloading gigabytes. Set
 it one layer up:
 
