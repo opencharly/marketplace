@@ -254,7 +254,7 @@ Rules that are load-bearing:
 ## Related Boxes
 
 - `/charly-ollama:ollama` — deploy alongside for local LLM inference
-- `/charly-hermes:hermes` — alternative AI frontend (CLI agent vs web UI)
+- `/charly-hermes:hermes-layer` — alternative AI frontend (CLI agent vs web UI)
 
 ## Verification
 

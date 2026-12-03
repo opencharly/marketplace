@@ -240,7 +240,7 @@ openwebui:
 
 - `/charly-languages:python` -- Python runtime dependency
 - `/charly-infrastructure:supervisord` -- process manager dependency
-- `/charly-hermes:hermes` -- alternative AI agent with similar MCP/LLM auto-config pattern
+- `/charly-hermes:hermes-layer` -- alternative AI agent with similar MCP/LLM auto-config pattern
 
 ## Related Commands
 
@@ -253,7 +253,7 @@ openwebui:
 
 - `/charly-openwebui:openwebui` -- the deployed box
 - `/charly-ollama:ollama` -- deploy alongside for local LLM inference
-- `/charly-hermes:hermes` -- alternative AI frontend (CLI-based agent vs web UI)
+- `/charly-hermes:hermes-layer` -- alternative AI frontend (CLI-based agent vs web UI)
 
 ## When to Use This Skill
 

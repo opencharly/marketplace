@@ -99,19 +99,39 @@ more serialization than that without a technical reason:
   context to EVERY active `main`-default repo — ~409 today — so every repo in a
   cross-repo cutover is covered; KEPT deliberately: one shared Go package with
   no CI on `main` means merging a stale-base green PR opens a semantic-conflict
-  blind spot; that is the technical reason, not doctrine). Recover with
-  `gh pr update-branch` (never force-push), then a **risk-proportional DELTA
-  RE-GATE** re-posts the per-commit status: compute the overlap
-  `git diff --name-only <old-main>..main` ∩ the branch's touched files —
-  EMPTY → rebuild + `go test ./...` + `golangci-lint run` + re-post (minutes);
-  NON-EMPTY → additionally re-run the cutover's primary beds; a full roster re-run
-  only when the overlap hits the cutover's risky paths. The ORIGINAL full C11
-  against the branch's final code remains mandatory before the FIRST validation —
-  the delta re-gate covers only the mechanical update-branch merge on top of an
-  already-C11'd `main`.
+  blind spot; that is the technical reason, not doctrine). Recover with the ONE
+  act below ("A BEHIND branch").
+
+### A BEHIND branch — bring the base in as ONE act
+
+A `BEHIND` PR does not merge: the strict required check holds it, an armed auto-merge waits
+forever, and nothing on GitHub turns red. The watcher wakes you on it (`MERGE … BEHIND`, or an
+`ARM` line with `merge=behind`; `references/watch-and-wake.md`). Bring the base in as ONE act, in
+the feat worktree, BEFORE anything is pushed:
+
+1. **Merge the base locally** — `git fetch origin main && git merge --no-edit origin/main`. A
+   MERGE, never a rebase, and no force-push. Give the merge commit the session trailers (it is
+   yours, and the pushed range carries them): amend its message before the push.
+2. **Verify every gitlink moved FORWARD** (the whole-tree check below).
+3. **Run the risk-proportional DELTA RE-GATE on the merged tree**: the overlap
+   `git diff --name-only <old-main>..main` ∩ the branch's touched files — EMPTY → the change
+   class's own gate (in the umbrella `charly task verify`; in Go, rebuild + `go test ./...` +
+   `golangci-lint run`); NON-EMPTY → additionally the cutover's primary beds; a full roster only
+   when the overlap hits the cutover's risky paths. The ORIGINAL full C11 against the branch's
+   final code stays mandatory before the FIRST validation — the delta re-gate covers only the base
+   merge on top of an already-C11'd `main`.
+4. **Re-key the body to the merge head** — every tree-pinned fence, re-taken, not re-labelled
+   (`references/evidence-and-freshness.md`).
+5. **Push once, and re-arm the watch.**
+
+**Never `gh pr update-branch`.** It pushes a merge head the body could not name beforehand, so the
+validator's `synchronize` run judges a body whose evidence names the previous head, BLOCKs on the
+head mismatch, and that BLOCK counts toward the auto-close (measured on opencharly/opencharly#1395:
+`update-branch` → BLOCK "the pasted gate evidence is on a different head" → auto-closed two seconds
+later; opencharly/opencharly#1403). The local act above writes the body for the head it pushes.
 
 **Re-running the bed is HALF the remedy — re-pointing the citations is the other
-half.** `gh pr update-branch` merges `main` into the branch, and that merge can
+half.** Bringing the base in merges `main` into the branch, and that merge can
 pull a new BUILDER-CHAIN input — a submodule gitlink advance, a candy change —
 into the very chain a bed's fixture image builds from. Every bed result pasted
 before that merge then describes a tree that is not the one being merged: true
@@ -169,16 +189,12 @@ Expect **post-squash staleness** too: a pin at a pre-squash feat head stops bein
 moment its PR squash-merges. Check whether `origin/main` is strictly AHEAD (it usually is, carrying the
 CalVer finalization) before concluding anything was orphaned.
 
-**Gitlink ANCESTOR bump → `gh pr update-branch` flags CONFLICTING (recover
-locally).** When the just-merged delta and a still-open PR both bump the SAME
-submodule gitlink and one bump is an ANCESTOR of the other, GitHub's
-`gh pr update-branch` does NOT auto-resolve it — it conservatively reports the PR
-CONFLICTING instead of fast-forwarding the gitlink to the descendant. The
-compliant recovery is the update-branch EQUIVALENT done LOCALLY: in the feat
-worktree, `git merge origin/main` (git resolves the gitlink to the descendant
-commit automatically), then push the result FAST-FORWARD. A MERGE, never a rebase;
-no force-push — the exact constraints `gh pr update-branch` itself honors. **Then
-VERIFY the merge resolved the gitlink FORWARD** — `git ls-tree HEAD -- ':(literal)<sub>'` (or
+**Gitlink ANCESTOR bump → GitHub reports the PR CONFLICTING (the local merge resolves
+it).** When the just-merged delta and a still-open PR both bump the SAME submodule gitlink and
+one bump is an ANCESTOR of the other, GitHub conservatively reports the PR CONFLICTING instead of
+fast-forwarding the gitlink to the descendant. The ONE act above resolves it: `git merge
+origin/main` in the feat worktree resolves the gitlink to the descendant commit automatically.
+**Then VERIFY the merge resolved the gitlink FORWARD** — `git ls-tree HEAD -- ':(literal)<sub>'` (or
 `git diff --submodule=short origin/main..HEAD`) must show the DESCENDANT commit, never
 the ancestor: a recovery that silently re-pins the OLDER submodule bump is the exact
 regression this class produces (a sibling merge advances `main` mid-validation, then a
@@ -219,8 +235,8 @@ source — treat an out-of-tree merge IDENTICALLY to an internal one:
 - **Detect proactively, not only reactively.** Fetch `origin/main` (and each
   submodule's `main`) before opening EACH PR and before each merge — do not rely
   solely on the orchestrator's own-merge broadcast. A `feat/` branch that goes
-  `BEHIND` from an external merge is recovered exactly as above (`gh pr
-  update-branch`, delta re-gate, forward-gitlink verify). `strict: true` is KEPT
+  `BEHIND` from an external merge is recovered exactly as above (the ONE act: local
+  base merge, forward-gitlink verify, delta re-gate, re-keyed body, one push). `strict: true` is KEPT
   precisely for this: a stale-base green PR merged over an external advance opens a
   semantic-conflict blind spot, so the delta re-gate's overlap check
   (`git diff --name-only <old-main>..main` ∩ branch-files) is what makes an
@@ -235,7 +251,7 @@ source — treat an out-of-tree merge IDENTICALLY to an internal one:
   re-resolve the feat to the new `main`'s submodule commit, RE-RDD the affected
   cross-repo composition (the composition-at-latest-versions high-risk unknown —
   prove it on a `disposable: true` bed), and only then re-post status. A naive
-  update-branch that re-pins the OLDER or divergent gitlink is the exact regression.
+  base merge that re-pins the OLDER or divergent gitlink is the exact regression.
 - **The rebase broadcast covers external advances too.** When the orchestrator
   detects ANY `main` advance — internal OR external — it broadcasts the rebase to
   every in-flight teammate and re-runs the per-merge delta re-gate over the

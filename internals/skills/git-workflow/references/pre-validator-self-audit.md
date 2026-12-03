@@ -90,8 +90,10 @@ both body-only, and neither covered by classes 1-5.
 
 ## The preflight (run BEFORE the first push)
 
-1. `git fetch origin`; if BEHIND, `gh pr update-branch` BEFORE writing the body,
-   so the diff is against current `origin/main`.
+1. `git fetch origin`; if the branch is behind `origin/main`, merge it in locally
+   (`git merge --no-edit origin/main`) BEFORE writing the body, so the diff, the gate and the
+   body are all against current `origin/main` (`references/branch-and-pr-loop.md`, "A BEHIND
+   branch").
 2. Class the diff from `git diff --stat $(git merge-base origin/main HEAD)..HEAD`
    — NEVER from intent. `docs-only` iff EVERY path is
    `*.md`/comment-only/all-doc-submodule; else code/config, and
@@ -192,11 +194,12 @@ both body-only, and neither covered by classes 1-5.
    never after (B2b.1 "How and when a sign-off is made"). Never WEAKEN a marker without pasted proof; prefer
    strengthening.
 8. The PR title must match the diff.
-9. Arm the watcher (`node scripts/gh/cli.ts watch <owner>/<repo>#<pr>`). Its
-   ARM line names the PR's `mergeable` state: a `CONFLICT` wake means GitHub will
-   run NO validator on this head, so merge the base in and push before waiting on
-   a verdict (measured on opencharly/opencharly#1145, which sat with no run for
-   hours). Then run the read-in-full gate before EVERY update push (the project
+9. Add the PR to your ONE watch (`node scripts/gh/cli.ts watch <owner>/<repo>#<pr> …`, no
+   `--events`). Its ARM line carries the PR's full state: `merge=dirty` means GitHub will
+   run NO validator on this head (measured on opencharly/opencharly#1145, which sat with no
+   run for hours) and `merge=behind` means it can never merge — either wakes you at once, so
+   bring the base in before waiting on a verdict (`references/branch-and-pr-loop.md`, "A
+   BEHIND branch"). Then run the read-in-full gate before EVERY update push (the project
    rulebook "Before every update push: read everything, fix everything"):
    every new comment and the full verdict read IN FULL; EVERY finding fixed or
    rebutted with evidence; a fresh RCA naming the missed control posted in the

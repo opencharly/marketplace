@@ -66,12 +66,6 @@
       ]
     },
     {
-      "name": "arch-coder",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "arch-pac-test",
       "files": [
         "SKILL.md"
@@ -91,12 +85,6 @@
     },
     {
       "name": "authoring",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "blogwatcher",
       "files": [
         "SKILL.md"
       ]
@@ -408,12 +396,6 @@
       ]
     },
     {
-      "name": "cua",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "cuda",
       "files": [
         "SKILL.md"
@@ -619,18 +601,6 @@
       ]
     },
     {
-      "name": "forgecode",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "gemini",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "generate",
       "files": [
         "SKILL.md"
@@ -732,12 +702,6 @@
       ]
     },
     {
-      "name": "gogcli",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "golang",
       "files": [
         "SKILL.md"
@@ -780,18 +744,6 @@
       ]
     },
     {
-      "name": "hermes",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "hermes-full-layer",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "hermes-layer",
       "files": [
         "SKILL.md"
@@ -805,12 +757,6 @@
     },
     {
       "name": "hermes-playwright-layer",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "himalaya",
       "files": [
         "SKILL.md"
       ]
@@ -1143,18 +1089,6 @@
       ]
     },
     {
-      "name": "oracle",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "ordercli",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "ovmf",
       "files": [
         "SKILL.md"
@@ -1219,18 +1153,6 @@
     },
     {
       "name": "pull",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "punktfunk",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "punktfunk-host",
       "files": [
         "SKILL.md"
       ]
@@ -1356,12 +1278,6 @@
       ]
     },
     {
-      "name": "sag",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "secrets",
       "files": [
         "SKILL.md"
@@ -1405,12 +1321,6 @@
     },
     {
       "name": "socat",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "songsee",
       "files": [
         "SKILL.md"
       ]
@@ -1669,12 +1579,6 @@
     },
     {
       "name": "vscode",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "wacli",
       "files": [
         "SKILL.md"
       ]

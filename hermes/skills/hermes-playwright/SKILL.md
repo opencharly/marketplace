@@ -2,7 +2,7 @@
 name: hermes-playwright
 description: |-
   Hermes AI agent box with Playwright Chromium browser for web automation.
-  Builds on top of the headless hermes box, adding Chromium and system deps.
+  Builds on top of the hermes agent candy (pod-hermes), adding Chromium and system deps.
   MUST be invoked before building, deploying, configuring, or troubleshooting the hermes-playwright box.
 ---
 
@@ -37,7 +37,7 @@ charly config hermes-playwright -e OLLAMA_API_KEY=your-key   # or OPENROUTER_API
 charly start hermes-playwright
 ```
 
-The hermes entrypoint performs single-phase, first-start-only auto-configuration of LLM providers and MCP servers from env vars. See `/charly-hermes:hermes` for full provider configuration and MCP auto-discovery details.
+The hermes entrypoint performs single-phase, first-start-only auto-configuration of LLM providers and MCP servers from env vars. See `/charly-hermes:hermes-layer` for full provider configuration and MCP auto-discovery details.
 
 ## Playwright Usage
 
@@ -62,7 +62,7 @@ charly shell hermes-playwright -c "npx playwright --version"
 
 ## Key Candies
 
-- `/charly-hermes:hermes` -- core agent (inherited)
+- `/charly-hermes:hermes-layer` -- core agent (inherited)
 - `/charly-hermes:hermes-playwright` -- Playwright + Chromium + system deps
 
 ## Fedora Compatibility Note
@@ -72,10 +72,6 @@ Playwright's `--with-deps` flag does not support Fedora (falls back to Ubuntu's 
 2. Installing only the browser binary via `npx playwright install chromium` in `task:`
 
 The `PLAYWRIGHT_BROWSERS_PATH=/tmp/.cache/ms-playwright` env var is set automatically.
-
-## Related Boxes
-
-- `/charly-hermes:hermes` -- full-featured standalone hermes (no browser, uses cross-container CDP)
 
 ## Verification
 

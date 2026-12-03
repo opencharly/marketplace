@@ -27,15 +27,12 @@ my-dev:
 
 ## Used In Boxes
 
-- No enabled boxes use this candy yet — composition into the AI-CLI metalayers
-  (`hermes-full`) and the coder boxes is the named
-  `@github`-pin follow-up once the candy carries a published tag (see
-  `/charly-build:reconcile`)
+- No enabled boxes use this candy yet.
 
 ## Related Skills
 
 - `/charly-coder:nodejs` -- required dependency (provides npm)
-- `/charly-coder:claude-code`, `/charly-coder:codex`, `/charly-coder:gemini` — sibling AI CLIs (codex and gemini share the npm-global install pattern; claude-code uses the official native installer)
+- `/charly-coder:claude-code`, `/charly-coder:codex` — sibling AI CLIs (codex uses the npm-global install pattern; claude-code uses the official native installer)
 - `/charly-image:layer` — candy authoring reference
 - `/charly-check:check` — declarative testing framework (this candy's tests verify `${HOME}/.npm-global/bin/kimi`, the unpacked `@moonshot-ai/kimi-code` package, and `kimi --version`)
 

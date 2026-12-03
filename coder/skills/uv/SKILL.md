@@ -76,7 +76,7 @@ Three build-scope tests ship with the candy:
 
 ## Used In Boxes
 
-- Any box composing `hermes-full` or directly including `uv`.
+- Any box that directly includes `uv`.
 
 ## Related Candies
 

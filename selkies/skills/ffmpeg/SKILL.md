@@ -47,7 +47,7 @@ All candies that need ffmpeg should declare it as a dependency rather than indep
 ## Related Candies
 - `/charly-distros:cuda` — Depends on ffmpeg for GPU video processing
 - `/charly-tools:whisper` — Depends on ffmpeg for audio transcoding
-- `/charly-hermes:hermes` — Depends on ffmpeg for media tooling
+- `/charly-hermes:hermes-layer` — Depends on ffmpeg for media tooling
 - `/charly-immich:immich` — Depends on ffmpeg for photo/video transcoding
 
 ## Related Commands

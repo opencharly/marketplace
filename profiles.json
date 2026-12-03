@@ -35,7 +35,6 @@
     "charly-pipeline",
     "charly-pod",
     "charly-pod-verbs",
-    "charly-punktfunk",
     "charly-qdrant",
     "charly-qwen3-tts",
     "charly-review",
@@ -88,7 +87,6 @@
     "ollama",
     "openclaw",
     "openwebui",
-    "punktfunk",
     "selkies",
     "versa"
   ]

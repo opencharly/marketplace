@@ -229,10 +229,14 @@ the work survived only because the ledger and hand-over were current.
   goal-sourced `user/message` events (`:100`) — the same event the org plugin's
   re-arm seam keys on. So an `active` goal whose continuation was armed but which
   reads `disarmed` is a defect in the re-arm, not a request for consent.
-- **Ask before the cap, do not narrate an ending.** Once a goal passes
-  ~80% of its budget with work remaining, STOP and ask the operator how
-  to proceed, with options — the driver's only signal is the hard block,
-  so the ask is the agent's duty (umbrella `AGENTS.md` Part II rule 10).
+- **A budget is never a stop.** The factory loop ends only when the plan
+  and every claimed issue are fully solved and upstreamed, or on a truly
+  new operator question (umbrella `AGENTS.md` "Continuous operation",
+  Part II rule 10). Running low is a signal to re-plan or simplify — cut
+  wasted rounds (wait with the watchers below, never with rounds) — and,
+  because the driver's only signal is the hard block, a goal whose
+  remaining work will not fit is continued in a new goal sized to that
+  work, with the ledger and hand-over current, never left disarmed.
 
 ## Wait with the watchers, never with rounds (C1 2026-10-08)
 
@@ -242,20 +246,16 @@ session's merge — polling rounds for it burns the budget on nothing.
 *Measured:* a validator window of 2-10 minutes spanned several goal
 rounds while the environment clock advanced **8 seconds in one round**.
 
-- Arm the org's own watcher as a **background job**: the harness
-  notifies the session when a background command finishes, so the
-  watcher's exit IS the wake. Its events are `merged`, `closed`,
-  `stall`, `verdict` and `comment`; a DELTA fire arms its own successor,
-  a STATE fire is terminal. **The watcher is not yet reachable from the
-  `charly` binary alone** — today it lives in the org's marketplace
-  checkout, so naming that path here would prescribe a checkout-relative
-  recipe, which C7 forbids. The portable `charly` command it needs is
-  filed as `opencharly/charly#837`; document whichever form that row
-  lands.
-- **One watcher per scope.** A DELTA fire (`verdict`/`comment`) arms its
-  own successor; a STATE fire (`merged`/`closed`/`stall`) is terminal and
-  must not be re-armed. Re-arm the *harness job* to keep receiving
-  notifications, and include **every** item you are blocked on — an
-  un-watched dependency is the one that arrives late.
+- Arm the ONE watcher as a **background job** — the umbrella's
+  `scripts/gh/cli.ts watch` (`/charly-internals:git-workflow`,
+  `references/watch-and-wake.md`): the harness notifies the session when a
+  background command finishes, so the watcher's exit IS the wake. Arm it
+  with no `--events` (the default is every event) over **every** item you
+  depend on — an un-watched dependency is the one that arrives late — and
+  give a deadline of your own as its `--timeout`.
+- **One watcher per session.** After a wake, act, then re-arm with
+  `--no-arm-wake`; a STATE fire (`merged`/`closed`) is terminal for its
+  item, so drop that item. The portable `charly` form of the watcher is
+  filed as `opencharly/charly#837`.
 - Never hand-roll a poll loop; respect the poll floor and the
   single-instance lock.

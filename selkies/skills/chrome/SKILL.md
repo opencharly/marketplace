@@ -260,7 +260,7 @@ The `cdp:` check verb now shows diagnostics on connection failure: checks Chrome
 ## Related Candies
 
 - `/charly-infrastructure:supervisord` — required dependency for cdp-proxy service
-- `/charly-hermes:hermes` — consumes `BROWSER_CDP_URL` via `env_accept` and `chrome-devtools` via `mcp_accept`
+- `/charly-hermes:hermes-layer` — consumes `BROWSER_CDP_URL` via `env_accept` and `chrome-devtools` via `mcp_accept`
 
 ## Related Commands
 

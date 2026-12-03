@@ -1,6 +1,6 @@
 {
   "name": "charly-tools",
-  "description": "CLI utilities and the charly binary deploy artifacts — ripgrep, himalaya, whisper, nano-pdf, summarize, ordercli, gogcli, sherpa-onnx, plus the `charly` binary deployment skill.",
+  "description": "CLI utilities and the charly binary deploy artifacts — ripgrep, whisper, nano-pdf, summarize, sherpa-onnx, plus the `charly` binary deployment skill.",
   "author": {
     "name": "opencharly"
   },
@@ -8,8 +8,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "OpenCharly Tools",
-    "shortDescription": "CLI utilities and the charly binary deploy artifacts — ripgrep, himalaya, whisper, nano-pdf, summarize, ordercli, gogcli, sherpa-onnx, plus the `charly` binary deployment skill.",
-    "longDescription": "CLI utilities and the charly binary deploy artifacts — ripgrep, himalaya, whisper, nano-pdf, summarize, ordercli, gogcli, sherpa-onnx, plus the `charly` binary deployment skill.",
+    "shortDescription": "CLI utilities and the charly binary deploy artifacts — ripgrep, whisper, nano-pdf, summarize, sherpa-onnx, plus the `charly` binary deployment skill.",
+    "longDescription": "CLI utilities and the charly binary deploy artifacts — ripgrep, whisper, nano-pdf, summarize, sherpa-onnx, plus the `charly` binary deployment skill.",
     "developerName": "opencharly",
     "category": "images",
     "capabilities": [

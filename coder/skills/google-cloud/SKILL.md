@@ -30,7 +30,7 @@ my-image:
 
 ## Related Candies
 
-- `/charly-coder:google-cloud-npm` -- additional GCP npm tools (firebase-tools; the Gemini CLI comes from the `gemini` candy)
+- `/charly-coder:google-cloud-npm` -- additional GCP npm tools (firebase-tools)
 
 ## When to Use This Skill
 

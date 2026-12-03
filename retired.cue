@@ -113,6 +113,29 @@ retired: [
 	"github.com/opencharly/layer-notebook-ollama",
 	"github.com/opencharly/layer-notebook-openrouter",
 	"github.com/opencharly/layer-notebook-llm-on-supercomputers",
+	// The Alpine/OpenWrt, AI-CLI, tool, Cua, punktfunk and hermes-full retirement
+	// (opencharly/opencharly#1419, operator decision 2026-12-02): these eighteen REPOS are
+	// archived, not deleted, and their tags stay cloneable. Thirteen held a pin in this repo's
+	// refs list and are dropped there in the same change; the others are named HERE so a stale
+	// subpath pin in another source's closure can never republish them.
+	"github.com/opencharly/charly-alpine",
+	"github.com/opencharly/charly-openwrt",
+	"github.com/opencharly/layer-blogwatcher",
+	"github.com/opencharly/layer-gogcli",
+	"github.com/opencharly/layer-himalaya",
+	"github.com/opencharly/layer-ordercli",
+	"github.com/opencharly/layer-sag",
+	"github.com/opencharly/layer-songsee",
+	"github.com/opencharly/layer-wacli",
+	"github.com/opencharly/layer-gemini",
+	"github.com/opencharly/layer-forgecode",
+	"github.com/opencharly/layer-oracle",
+	"github.com/opencharly/layer-cua",
+	"github.com/opencharly/plugin-cua",
+	"github.com/opencharly/plugin-punktfunk",
+	"github.com/opencharly/layer-punktfunk",
+	"github.com/opencharly/layer-punktfunk-client",
+	"github.com/opencharly/pod-hermes-full",
 ]
 
 // Individual CARDS whose thing was consolidated or removed while its owner repo lives on
@@ -158,4 +181,11 @@ retired_skills: [
 	"check/android",
 	"check/appium",
 	"check/jetkvm",
+	// The #1419 retirement removed these three CARDS under LIVE owners: `layer-charly-check`
+	// (the `cua` verb card; plugin-cua is retired), `pod-hermes` (the `hermes` card of the
+	// deleted `hermes` box; the candy keeps `hermes-layer`) and `distro-arch` (the deleted
+	// `arch-coder` box). They survive only in those owners' OLD tags.
+	"check/cua",
+	"hermes/hermes",
+	"coder/arch-coder",
 ]

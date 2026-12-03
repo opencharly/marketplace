@@ -507,9 +507,10 @@ have been closed.
    - **stalled** — none of the above. Start the formal takeover (B2b).
 3. **Act, then arm — never hand-poll.** Close the superseded. For each stalled PR
    post the ownership-board comment (`OWNING` or `STATUS` / `HANDING OVER —
-   <reason>`) and arm `node scripts/gh/cli.ts watch --events comment,stall <item>` so the reply OR
-   the window's end wakes you (`references/watch-and-wake.md`); after the window
-   with no reply, `TAKING OVER — authority: window-expired` (B2b). Treat a
+   <reason>`) and add the item to your ONE watch (`node scripts/gh/cli.ts watch … <item>`, no
+   `--events`) with `--timeout` set to the window's end, so the reply OR the deadline wakes you
+   (`references/watch-and-wake.md`, "A wait with a deadline"); after the window with no reply,
+   `TAKING OVER — authority: window-expired` (B2b). Treat a
    cross-leg block as a dependency to verify, not a verdict to accept: name the
    chain and the unblock order on the thread.
 
