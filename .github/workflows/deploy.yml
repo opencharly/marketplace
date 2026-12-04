@@ -40,6 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The body lint calibrates against merged bodies read from history at a pinned
+          # commit (scripts/merged_corpus.py), so the checkout carries the full history.
+          fetch-depth: 0
 
       - name: The repo's own script tests
         # These scripts carry real behaviour — the refresh's publication block, the refresh's

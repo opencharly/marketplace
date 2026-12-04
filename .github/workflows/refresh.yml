@@ -143,9 +143,9 @@ jobs:
       # approve pull requests" is off across this org, deliberately — the same switch also
       # lets a workflow APPROVE pull requests, which would let automation bypass review.
       #
-      # The org already solves this class of problem for tag-on-merge (whose CHANGELOG
-      # commit GITHUB_TOKEN cannot write to a protected main): mint a GitHub App token,
-      # with a PAT fallback. Same pattern, same secrets.
+      # The org already solves this class of problem for its bot writes to a protected main
+      # (bootstrap-repo-main, sync-forks): mint a GitHub App token, with a PAT fallback.
+      # Same pattern, same secrets.
       - name: Create bot token (GitHub App)
         id: bot-token-app
         if: steps.bump.outputs.changed == 'true' && steps.skip.outputs.skip == 'false'

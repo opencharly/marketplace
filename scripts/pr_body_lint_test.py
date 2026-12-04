@@ -7,6 +7,7 @@ the finding the validator named. `clean-*` is a body the validator PASSed and mu
 Run: python3 scripts/pr_body_lint_test.py
 """
 
+import merged_corpus
 import re
 import shutil
 import sys
@@ -153,13 +154,13 @@ class Fixtures(unittest.TestCase):
         # A merged PR body the validator PASSed. It predates the session line's harness, C3
         # (opencharly/opencharly#1119), C2 (opencharly/opencharly#1278) and C3's plan
         # conformance map (opencharly/opencharly#1336), so those four are its ONLY findings.
-        f = run(renumber_rule_answers((HERE.parent / "CHANGELOG/2026.275.0418.md").read_text()))
+        f = run(renumber_rule_answers(merged_corpus.body("2026.275.0418.md")))
         self.assertEqual(len(f), 4, f)
         self.assertTrue(any("is not the session line" in x for x in f), f)
         self.assertTrue(any("does not answer C3" in x for x in f), f)
         self.assertTrue(any("does not answer C2" in x for x in f), f)
         self.assertTrue(any("carries no `### Plan conformance` map" in x for x in f), f)
-        upgraded = answer_predating((HERE.parent / "CHANGELOG/2026.275.0418.md").read_text()).replace(
+        upgraded = answer_predating(merged_corpus.body("2026.275.0418.md")).replace(
             "*Agent: `readme-truth` · session", "*Agent: `readme-truth` · Claude Code session"
         )
         self.assertEqual(run(upgraded), [])
@@ -554,12 +555,12 @@ class Rules(unittest.TestCase):
     def test_merged_bodies_stay_clean(self):
         """The rule must not fire on bodies that were MERGED — a noisy lint teaches authors
         to ignore it. Calibrated against EVERY merged body this repo carries in its own
-        CHANGELOG (each entry is the body of a merged PR, written at merge time), zero
+        history (`merged_corpus`: each entry is the body of a merged PR, pinned at CORPUS_PIN), zero
         findings; the wider 944-body run across the five repos of the coordination cutover
         is the same calibration over the whole cutover, and it is pasted in that PR's body.
         Only THESE rules are asserted here: an older body may miss another check (an
         unanswered rule, an older footer grammar) and still be a valid body."""
-        logs = sorted((HERE.parent / "CHANGELOG").glob("2026.*.md"))
+        logs = merged_corpus.bodies()
         self.assertTrue(logs)
         self.assertGreaterEqual(len(logs), 400, "the corpus this rule is calibrated against shrank")
         for lg in logs:
@@ -570,11 +571,11 @@ class Rules(unittest.TestCase):
         """opencharly/marketplace#537 — the arm must fire on the AUTHOR's elision and on
         nothing else, and the corpus is what says whether it does.
 
-        The corpus is every merged body this repo carries in its own `CHANGELOG/` (each
-        entry IS the body of a merged PR, written at merge time). The thirteen bodies in
+        The corpus is every merged body this repo recorded (`merged_corpus`, read from its
+        own history at a pinned commit; each entry IS the body of a merged PR). The thirteen bodies in
         `LEGACY_ELLIPSIS_BODIES` were merged before this arm existed and carry the
         author's own elision; they are named, so the corpus is a calibration and not a
-        tolerance. The other 435 stay clean, and THAT is the measurement the issue asked
+        tolerance. The other 516 of the 529 pinned bodies stay clean, and THAT is the measurement the issue asked
         for: a program that legitimately prints `…` in its own output can have that
         output pasted into a body, verbatim, and the body is right.
 
@@ -583,7 +584,7 @@ class Rules(unittest.TestCase):
         """
         from pr_body_lint import blocks, ellipsis_scan, sections
 
-        logs = sorted((HERE.parent / "CHANGELOG").glob("2026.*.md"))
+        logs = merged_corpus.bodies()
         self.assertTrue(logs)
         self.assertGreaterEqual(len(logs), 400, "the corpus this rule is calibrated against shrank")
         fired = {}
@@ -629,7 +630,7 @@ class Rules(unittest.TestCase):
         )
         self.assertIsNotNone(summary, f"the script reported no summary:\n{out[-2000:]}")
         bodies, fired, clean = (int(x) for x in summary.groups())
-        logs = sorted((HERE.parent / "CHANGELOG").glob("2026.*.md"))
+        logs = merged_corpus.bodies()
         self.assertEqual(bodies, len(logs), "the script read a different corpus than the test")
         self.assertEqual(fired, len(LEGACY_ELLIPSIS_BODIES))
         self.assertEqual(clean, bodies - fired)
@@ -910,7 +911,7 @@ class BangMarker(unittest.TestCase):
     The Conventional Commits `!` marker says "this change is a hard cutover — it breaks a
     consumer"; the body's `## Change classification` says what breaks for THIS repo's
     consumers and how to roll it back. A marker with a silent answer leaves the merged
-    changelog holding two signals and one of them missing (opencharly/opencharly#802).
+    record holding two signals and one of them missing (opencharly/opencharly#802).
     """
 
     MARKED = "feat(scope)!: the cutover"
@@ -930,7 +931,7 @@ class BangMarker(unittest.TestCase):
 
     def test_a_marked_subject_with_an_empty_answer_fails(self):
         """An answer line whose value is EMPTY is as silent as no line at all: the merged
-        changelog then holds a `!` beside a line that says nothing (opencharly/marketplace#607).
+        record then holds a `!` beside a line that says nothing (opencharly/marketplace#607).
         """
         f = self.bangs(body(classification="**Breaking change + rollback:**"))
         self.assertTrue(f, "an EMPTY answer under a marker must fail")
