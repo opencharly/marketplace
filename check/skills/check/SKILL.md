@@ -219,10 +219,10 @@ Detail lives in sibling `references/*.md` files, loaded on demand:
   final stage.
 - `/charly-internals:capabilities` — the `ai.opencharly.description` label (`LabelDescriptionSet`) carrying the baked plan is
   part of the same capability contract as `LabelService`.
-- `/charly-internals:agents` — the sub-agents (`check-bed-runner`,
-  `deploy-verifier`) and dynamic workflows (`/audit-deploy-configs`) that
-  drive these beds, and the R10/disposable/
-  paste-proof rules that bind any agent or workflow running `charly check run`.
+- `/charly-internals:bed-runs` — the disposable, paste-proof and no-scope-shrinking
+  rules that bind any agent or workflow running `charly check run`;
+  `/charly-internals:delegation` — the sub-agents (`check-bed-runner`,
+  `deploy-verifier`) and workflows that drive these beds.
 - `/charly-internals:plugin` — a `check:` step's `<word>: <input>` verb sugar dispatches
   to a plugin-provided verb (built-in or out-of-tree); the desugared internal input is
   validated at runtime against the plugin's served CUE schema before `runPluginVerb`

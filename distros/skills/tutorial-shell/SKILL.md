@@ -13,7 +13,7 @@ description: |-
 
 The **documented example**. `tutorial-shell` exists so the quickstart and the concepts
 curriculum on [opencharly.ai](https://opencharly.ai) can quote a box that is real, builds, and is
-re-proven on every R10 roster run — instead of illustrating with YAML that nobody executes.
+re-proven on every C11 roster run — instead of illustrating with YAML that nobody executes.
 
 Lives in the **`opencharly/distro-fedora`** repo (git submodule at **`box/fedora`**). Its
 `fedora` base is bare-local in the same self-contained submodule (`import: []`), and all three
@@ -67,7 +67,7 @@ declared there is nothing to wire, so the assembled `/etc/supervisord.conf` hold
 
 **Co-residence is NOT checked here, on purpose.** Every composed candy's plan runs against *this*
 image, so ripgrep's probes and sshd's probes both passing already proves both landed. A box-level
-`command -v rg && command -v sshd` would duplicate them (R2), and it would pass for the wrong
+`command -v rg && command -v sshd` would duplicate them (C4), and it would pass for the wrong
 reason — testing the candies rather than the composition. The same applies to the bed, which
 carries no `plan:` of its own.
 
@@ -85,7 +85,7 @@ consequences:
 2. **A change here is a documentation change.** After editing the box, re-read the pages that
    quote it (the quickstart and the concepts curriculum) and update the surrounding prose in the
    same cutover — a quoted block that no longer matches its source is a doc-vs-reality divergence
-   (R1), not a cosmetic drift.
+   (C1), not a cosmetic drift.
 
 ## Related Boxes
 
