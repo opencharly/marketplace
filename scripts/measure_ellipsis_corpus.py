@@ -6,11 +6,11 @@ other arms read. This script is the CALIBRATION instrument: it runs that arm —
 one, imported, not re-implemented — over a corpus and reports, per body, what fired and
 what did not.
 
-The corpus is any set of body-shaped files. The default is this repo's own `CHANGELOG/`,
-whose entries ARE the bodies of merged PRs, written at merge time: it is the corpus of
-what the org actually lands, and it grows with every merge.
+The corpus is any set of body-shaped files. The default is the merged-body corpus
+(`merged_corpus`): every merged PR body this repo recorded, read from its own history at a
+pinned commit, so the measurement is the same wherever it runs.
 
-usage: measure_ellipsis_corpus.py [--summary] [path ...]      (default: CHANGELOG/*.md)
+usage: measure_ellipsis_corpus.py [--summary] [path ...]      (default: the merged-body corpus)
 
 `--summary` prints the two summary lines and nothing else. The per-body lines quote the
 FINDING, and a finding quotes the corpus's own line — which carries the character the arm
@@ -27,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import merged_corpus  # noqa: E402
 from pr_body_lint import blocks, ellipsis_scan, sections  # noqa: E402
 
 
@@ -61,7 +62,7 @@ def main() -> int:
     if "--summary" in args:
         summary_only = True
         args = [a for a in args if a != "--summary"]
-    paths = bodies([Path(a) for a in args]) if args else bodies([HERE.parent / "CHANGELOG"])
+    paths = bodies([Path(a) for a in args]) if args else merged_corpus.bodies()
     if not paths:
         print("measure_ellipsis_corpus: NOTICE - the corpus is empty", file=sys.stderr)
         return 0

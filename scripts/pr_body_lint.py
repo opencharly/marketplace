@@ -203,7 +203,7 @@ DIFFSTAT_GIT = re.compile(
 # --- the BANG-MARKER rule ----------------------------------------------------
 # The head's SUBJECT carries the Conventional Commits breaking-change marker, and the body's
 # `## Change classification` carries the ANSWER to the question the marker asks. They are two
-# halves of ONE question — "does this change break a consumer?" — and the merged changelog
+# halves of ONE question — "does this change break a consumer?" — and the merged record
 # holds them side by side, so a marker with a silent answer leaves the reader holding two
 # signals and one of them missing (opencharly/opencharly#802).
 #
@@ -222,7 +222,7 @@ DIFFSTAT_GIT = re.compile(
 BREAKING_ANSWER = re.compile(
     r"^\s*(?:[-*+]\s+)?\**\s*breaking change\s*\+\s*rollback\b", re.IGNORECASE
 )
-# A "none" answer with nothing after it is BARE: the merged changelog then holds a `!` beside
+# A "none" answer with nothing after it is BARE: the merged record then holds a `!` beside
 # a `none`, which is exactly the sentence a reader cannot resolve. "none — this change only
 # carries another repo's cutover" is an ANSWER, because it names the reason.
 NONE_ANSWER = re.compile(r"^(none|no|nothing)\b", re.IGNORECASE)
@@ -708,7 +708,7 @@ def breaking_change_answer(section_lines: list[str]) -> dict | None:
 def none_answer(plain: str) -> str | None:
     """Is the answer a "none", and does it say WHY?
 
-    "none" alone is not an answer under a marker: the merged changelog carries the subject and
+    "none" alone is not an answer under a marker: the merged record carries the subject and
     the body side by side, and a bare "none" next to a `!` is exactly the sentence a reader
     cannot resolve. "none — this change only carries another repo's cutover" is an answer,
     because it names the reason. Returns "bare", "reasoned", or None when the answer is not a
