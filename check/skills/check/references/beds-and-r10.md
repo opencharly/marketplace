@@ -140,8 +140,8 @@ canary", "to fit session bounds", "shorten this run", "skip the heavy leg",
 block's `plateau_iteration` and the AI's `progress_no_improvement_timeout` together
 define the AI's recovery budget per phase; narrow neither without explicit
 authorization. Speed levers that do not shrink scope (e.g. `--stage-parallelism`, `--jobs`) need
-no authorization — the lever catalog is `/charly-internals:agents` "Speed
-levers".
+no authorization — the lever catalog is `/charly-internals:bed-runs` "Speed
+that does not shrink the proof".
 
 **Run retention (`defaults.keep_check_runs`).** After `charly check run` (any path —
 bed / `iterate:` entity), `.check/<name>/` is trimmed to the newest N run
@@ -256,8 +256,8 @@ duration. `charly check run <bed>` runs exactly ONE bed, so a roster run is N
 of them — and running them sequentially would make wall-clock ≈ the sum. The
 `kind:check-roster` engine collapses that to ≈ the slowest single bed: it runs the
 selected beds concurrently on its bounded `lanes` pool and serializes only the
-exclusive-token groups (see `/charly-check:check` and `/charly-internals:agents`
-"Speed levers"). The dominant cost is
+exclusive-token groups (see `/charly-check:check` and `/charly-internals:bed-runs`
+"Speed that does not shrink the proof"). The dominant cost is
 the step-1 `charly box build`: a pod bed builds the image once — the "fresh
 `charly update`" R10 step is a `systemctl restart` onto the already-built image, not
 a second build — and same-base beds share cached layers, so pre-warming a shared
@@ -291,7 +291,7 @@ domain); the bare `charly vm destroy charly-vm` targets `charly-charly-vm` — a
 creates — and **fails with `no such VM`**. The check runner's expected-absence pre-clean and teardown
 use `--if-exists`, which is idempotent and still cleans managed metadata. Confirm the intended domain
 identity with `charly vm list`; see `/charly-vm:vm` "`charly vm destroy` — the DEPLOY name keys the
-domain" and `/charly-internals:agents` "The binding rule".
+domain" and `/charly-internals:bed-runs` "Rules that never bend".
 
 Final target and member teardown happen on the SUCCESS tail as recorded acceptance steps (a
 targetless group records `cleanup-members`), **and** on every unwinding failure path through the
@@ -707,3 +707,22 @@ The plateau bound is `iterate.plateau_iteration` (default 3). In
 progressive mode, plateau ends the whole run — it does not advance
 to the next phase, so an AI that stalls on one phase doesn't collect
 easy wins on later phases it never engaged with.
+
+### Warnings in a bed run — counted, or allowlisted with a reason
+
+Every phase log of a `charly check run` is scanned for diagnostics. An error or
+warning line that no entry claims is counted (`[warnings=N]`), and the zero-warning
+gate needs every count at 0. A line claimed by an entry of the bed-diagnostics
+allowlist (`candy/plugin-check/bed_diagnostics.go`) is reported as
+`[allowlisted=N]` instead. `summary.yml` records it with the entry's ID and the
+exact text, so an allowlisted line is still visible, never silenced. An entry
+exists only for a third-party line charly cannot remove at its source. It is
+anchored to the exact sentence and carries its reason, and a conditional entry
+needs the same log to prove the operation recovered. One example:
+`ca-certificates-rehash-bundle` claims
+`rehash: warning: skipping ca-certificates.crt, it does not contain exactly one certificate or CRL`.
+Debian/Ubuntu's `update-ca-certificates` prints it whenever it re-hashes
+`/etc/ssl/certs` with the bundle already present, which happens on every
+cloud-image guest whose deploy upgrades `ca-certificates`. A rehash warning naming
+any other file is still counted. A new third-party line becomes an entry with its
+measured reason and tests, never a bed-side workaround.

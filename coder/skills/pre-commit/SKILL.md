@@ -1,7 +1,7 @@
 ---
 name: pre-commit
 description: |-
-  Pre-commit git hooks framework via pixi, plus markdownlint-cli via npm.
+  Pre-commit git hooks framework and the taplo TOML linter via pixi, plus markdownlint-cli via npm.
   Use when working with git hooks, linting, or code quality tooling.
 ---
 
@@ -18,8 +18,17 @@ description: |-
 
 ## Packages
 
-Pixi (conda-forge): `pre-commit`
+Pixi (conda-forge): `pre-commit`, `taplo`
 npm: `markdownlint-cli`
+
+### A tool's source is the one whose build is clean
+
+taplo comes from conda-forge, not `cargo install taplo-cli --locked`: a `cargo install`
+builds against the crate's packaged `Cargo.lock`, and taplo-cli 0.10.0's lock pins four
+yanked crates, so that build warns four times in every image composing the candy, and
+dropping `--locked` prints the same four. A prebuilt package in the pixi environment the candy
+already installs needs no compile and no lockfile. `charly check run check-pre-commit-pod`
+asserts each tool on the `pre-commit-test` Arch image.
 
 ## Usage
 

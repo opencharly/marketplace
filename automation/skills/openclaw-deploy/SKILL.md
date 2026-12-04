@@ -46,10 +46,10 @@ The `openclaw` candy (`candy/openclaw/`) depends on `nodejs` and `supervisord`. 
 
 ```
 [program:openclaw]
-command=%(ENV_HOME)s/.npm-global/bin/openclaw gateway --port 18789
+command=%(ENV_HOME)s/.npm-global/bin/openclaw gateway --port 18789 --allow-unconfigured --bind loopback
 ```
 
-The gateway binds to loopback only (no `--bind lan`). External access is handled by port_relay (socat), which forwards from the container interface to loopback. This avoids CORS origin checks entirely — the gateway only ever sees loopback connections.
+The gateway binds to loopback only (`--bind loopback`, never `--bind lan`). External access is handled by port_relay (socat), which forwards from the container interface to loopback. This avoids CORS origin checks entirely — the gateway only ever sees loopback connections.
 
 ### Box
 
@@ -98,13 +98,11 @@ charly logs openclaw -f       # Follow container logs
 
 ### Required Settings for Container Use
 
-The gateway binds to loopback only (no `--bind lan`). Only one config value is required before the gateway will start:
+The candy runs the gateway with `--allow-unconfigured --bind loopback`, so it starts with no configuration at all and binds to loopback only (never `--bind lan`). A gateway started WITHOUT `--allow-unconfigured` refuses to start until one value is set:
 
 ```bash
 openclaw config set gateway.mode local
 ```
-
-Without `gateway.mode=local`, the gateway refuses to start.
 
 `dangerouslyAllowHostHeaderOriginFallback` is **NOT needed** because port_relay (socat) handles external access — the gateway only sees loopback connections, so no CORS origin checks are triggered.
 
@@ -396,7 +394,7 @@ Check supervisord: `supervisorctl status openclaw`. If cycling between STARTING 
 ```bash
 # Run manually to see error output
 supervisorctl stop openclaw
-timeout 15 openclaw gateway --port 18789
+timeout 15 openclaw gateway --port 18789 --allow-unconfigured --bind loopback
 ```
 
 Common fixes:

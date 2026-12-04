@@ -213,6 +213,21 @@ The routing table lives in `charly/checkrun.go` (`runOne` switch) and
 reachable` under `charly check box`), the runner reports it as **skipped**
 with a reason rather than failing the run.
 
+### in-venue `command:` runs as its `run_as`
+
+A `command:` step that declares `run_as` runs in the venue as that identity. The
+executor's capture leg runs as the venue's connecting user and never escalates, so
+the verb does it: `run_as: root` (or `0`) runs the script through `sudo -n sh -c`
+unless the session is already uid 0, and a named user runs it through
+`sudo -n -u <user> sh -c` unless the session already is that user. An unset
+`run_as` or `${USER}` runs as the connecting user (the image user). On a VM or SSH
+venue a `run_as: root` step therefore really runs as root. On a venue with no way
+to escalate (a rootless pod without `sudo`), the step fails rather than running
+unprivileged. That matters because a privileged command run unprivileged can
+"pass" having done nothing: `sysctl -p` prints `permission denied … ignoring` and
+exits 0. Host-side (`in_container: false`) and `background:` commands run as the
+charly process.
+
 ### in-container `command:` stdin is guarded
 
 An in-container `command:` script (`in_container: true`, the default) is
