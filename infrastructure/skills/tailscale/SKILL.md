@@ -54,10 +54,25 @@ For `target: local` host deploys (canonical: `local.charly-cachyos`), pair this 
 
 ## Tests
 
-Two declarative checks (build-scope):
+The candy's `plan:` carries distro-neutral checks only, since every venue that composes the
+candy runs it:
 
-- `tailscale-binary` — `/usr/bin/tailscale` and `/usr/sbin/tailscaled` executables exist
-- `tailscaled-unit-enabled` — `systemctl is-enabled tailscaled.service` returns `enabled`
+- `/usr/bin/tailscale` exists and `tailscale version` exits 0 without the daemon
+- `/usr/sbin/tailscaled` exists, and `tailscale-binary` asserts both binaries are executable
+- `/lib/systemd/system/tailscaled.service` exists (enablement is a deploy-time fact; a build
+  stage has no running init)
+- `tailscale-package` — the `tailscale` package is installed
+
+The resolute-suite assertion (`/etc/apt/sources.list.d/tailscale.list` names
+`stable/ubuntu resolute`) lives on the `tailscale-suite-test` box, which is `ubuntu:26.04`
+only; `charly check run check-tailscale-suite-pod` runs it.
+
+### A distro-specific assertion belongs on the stack whose fact it is
+
+`exclude_distro:` is a deny-list: the check runner skips the step only when the venue reports
+a distro tag in the list. A venue that reports none — a `local:` member nested in a VM is one
+— runs the step on whatever distro it is. So an assertion that is true of one distro arm is
+authored on a box of that distro, never in the candy's plan behind a deny-list.
 
 ## Relationship to the other two places tailscale lives in this repo
 
