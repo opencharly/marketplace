@@ -575,7 +575,7 @@ class Rules(unittest.TestCase):
         own history at a pinned commit; each entry IS the body of a merged PR). The thirteen bodies in
         `LEGACY_ELLIPSIS_BODIES` were merged before this arm existed and carry the
         author's own elision; they are named, so the corpus is a calibration and not a
-        tolerance. The other 435 stay clean, and THAT is the measurement the issue asked
+        tolerance. The other 516 of the 529 pinned bodies stay clean, and THAT is the measurement the issue asked
         for: a program that legitimately prints `…` in its own output can have that
         output pasted into a body, verbatim, and the body is right.
 
