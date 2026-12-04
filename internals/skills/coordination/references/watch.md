@@ -53,7 +53,7 @@ status captured; a file, log or stream is the harness's monitor.
 | `COMMENT` | Read the comment in full and answer on its thread — before any other work |
 | `LANDING` | A PASS that does not merge: one empty re-trigger commit, the body re-keyed to it |
 | `STALL` | A takeover candidate: `takeover.md` |
-| `TIMEOUT` | Your own deadline passed: act on it (the takeover, the operator question) |
+| `TIMEOUT` | Your own deadline passed: act on it (the takeover, the question for the keeper) |
 | `ARM` | The item already needed you when you armed: act as for its state |
 
 A wake that starts a new turn is an ADDITION to the ledger, never a reset

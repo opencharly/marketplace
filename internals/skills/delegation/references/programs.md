@@ -22,7 +22,7 @@ on every pull request. Solo, sequential work is for a trivial change.
 
 | Owner | Owns | Never |
 |---|---|---|
-| Orchestrator | the plan and every scope ruling; every push, pull request and thread; all full bed runs; verifying every worker decision; merge sequencing; worker and worktree lifecycle; operator questions | authors code it then validates; grinds mechanical bulk; rubber-stamps |
+| Orchestrator | the plan and every scope ruling; every push, pull request and thread; all full bed runs; verifying every worker decision; merge sequencing; worker and worktree lifecycle; questions for the keeper | authors code it then validates; grinds mechanical bulk; rubber-stamps |
 | Worker | its one task end to end in its worktree: design within the plan, implementation, unit gates, short checks, sweeps | pushes, opens a pull request, coordinates, runs a full bed, changes scope |
 | Transient worker | one bounded, file-disjoint unit and its own verification | anything beyond its brief |
 | Validator | an independent verdict on a pull request | validates what it authored |

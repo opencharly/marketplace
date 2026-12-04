@@ -2,8 +2,8 @@
 
 ## Evidence discipline — what a claim in a PR is worth
 
-A PR is a bundle of claims: the diff, the body's prose, the pasted gate output, the
-CHANGELOG narrative, the commit messages. The diff is checked mechanically. **Everything
+A PR is a bundle of claims: the diff, the body's prose (which becomes the squash
+commit's message), the pasted gate output, the commit messages. The diff is checked mechanically. **Everything
 else is checked only if someone thinks to check it**, and this section catalogs the ways
 those claims go wrong.
 
@@ -171,8 +171,8 @@ Do not ask "is this output believable?"; ask "did it come from where it says?"
 The motivating case: a body pasted a truthful two-artifact drift result labelled as
 having run at `main`. It had run at an unmerged PR's branch. At real `main` the same
 command returned six, and a wholesale regeneration there would have *reverted* two
-already-merged PRs — a recipe that would have shipped inside an immutable CHANGELOG
-entry, in the paragraph written to warn about that failure class.
+already-merged PRs — a recipe that would have shipped inside an immutable merge
+record, in the paragraph written to warn about that failure class.
 
 This outranks mutation-testing the gate, and the two are not substitutes:
 
@@ -238,7 +238,7 @@ left behind.**
 | The fix | What it silently falsified |
 |---|---|
 | scoping the `head -1` note by intent | the note's own claim to be the page's only such use |
-| rewriting the recipe over three commits | the CHANGELOG paragraph describing the first draft |
+| rewriting the recipe over three commits | the PR-body paragraph describing the first draft |
 | replacing `\|\| exit 1` with nesting | the prose under the probe recipe, still crediting `\|\| exit 1` |
 | the numstat reusing `$RESOLVED` | the C6 sweep pasted in the PR body, still counting six `merge-tree` sites |
 
@@ -301,7 +301,7 @@ suite stayed green.
 
 **The sharpest case is sweeping a claim you have just CORRECTED**, because the correction
 quotes the old wording in order to retract it — so the sweep's hits include the fix.
-Measured: four hits for a superseded rule across two CHANGELOGs, **three retractions and one
+Measured: four hits for a superseded rule across two merge records, **three retractions and one
 live assertion.** A mechanical pass would have deleted the three retractions, leaving a page
 that no longer states the wrong thing and no longer records that it was wrong. Only reading
 each hit distinguishes *asserting X* from *saying X was wrong*, and no pattern can, because
@@ -604,7 +604,7 @@ verdict or the previous round's, and only the description separates them.
 
 Four times in one cutover an unmerged change was written as landed fact — "presence **is**
 enforced", the traits "**are now**" generated, the inference "**is** deleted", the defect "**is**
-fixed". Each was caught by a reviewer AFTER it shipped into a PR body or CHANGELOG. The pattern is
+fixed". Each was caught by a reviewer AFTER it shipped into a PR body. The pattern is
 not carelessness: while you hold a whole cutover in your head, the branch state IS your reality,
 and present tense is the honest-feeling voice for it. So the guard has to be **mechanical, not
 attentional** — you cannot pay closer attention to a bias you cannot feel.
@@ -615,7 +615,7 @@ attentional** — you cannot pay closer attention to a bias you cannot feel.
 ( # Run from the superproject OR any submodule — the root is resolved, not assumed.
   root=$(git rev-parse --show-superproject-working-tree)
   root=${root:-$(git rev-parse --show-toplevel)}
-  entry=$root/CHANGELOG/2026.229.2153.md   # substitute the entry under review
+  entry=${BODY:?set BODY to the PR body file under review}
 
   # REFUSE rather than narrow. Each of these is a way to report nothing convincingly.
   [ -f "$entry" ] || { echo "guard: no such entry: $entry" >&2; exit 1; }
@@ -652,7 +652,7 @@ attentional** — you cannot pay closer attention to a bias you cannot feel.
 ```
 
 The **subject** is half the value: it catches citing the wrong commit, which happened here — a
-CHANGELOG named the branch HEAD (a docs commit) as the commit carrying a code fix. A docs subject
+PR body named the branch HEAD (a docs commit) as the commit carrying a code fix. A docs subject
 printed beside a "the fix is" claim is visible at a glance; a bare SHA is not.
 
 **The first version of that guard was VACUOUS, and this is the part to carry.** It ran
@@ -671,7 +671,7 @@ local-only resolve drops silently.
 ( # Same root resolution as guard 1 — the two guards MUST audit the same file.
   root=$(git rev-parse --show-superproject-working-tree)
   root=${root:-$(git rev-parse --show-toplevel)}
-  entry=$root/CHANGELOG/2026.229.2153.md   # substitute the entry under review
+  entry=${BODY:?set BODY to the PR body file under review}
 
   [ -f "$entry" ] || { echo "guard: no such entry: $entry" >&2; exit 1; }
   hits=$(grep -nE '\b(is|are) (now )?(enforced|generated|deleted|removed|fixed)\b' "$entry"); rc=$?

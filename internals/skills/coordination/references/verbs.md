@@ -54,7 +54,7 @@ no tool counts it as one. A scope is one issue together with the PRs that close 
   `HANDING OVER` or `RESOLVED` releases it. The assignee field mirrors it; labels never do.
 - Relaying another session's status is not a claim: a claim needs the verb.
 - You push to a branch or PR another slug owns only after a `HANDING OVER` addressed to you, a
-  `TAKING OVER` you posted with its authority, or the operator's authorization.
+  `TAKING OVER` you posted with its authority, or the project keeper's authorization.
 - A claim obliges you to produce or hand over: an artifact, or `HANDING OVER` with the reason.
   "Still investigating" past the window is a silent block.
 

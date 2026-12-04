@@ -41,7 +41,7 @@ the relative cost ratio, not exact prices and NEVER model names — names rot
 and they misdirect: every agent definition pins `model: inherit`, so the
 whole roster runs whatever model the operating harness and session run, and
 the machinery is usable under any of them. The tier split is expressed by
-which model the operator chooses to run the session on, not by a second
+which model the session is started on, not by a second
 model this document names. A teammate or validator may still be spawned with
 an explicit `model:` override when a unit genuinely needs a different one —
 that override is the only place a model is ever named.
@@ -60,7 +60,7 @@ ordering is the merge instants and a real dependency DAG.
 ### Slot budget
 
 The parallel width is bounded by a finite resource: the persistent teammate
-slots (the operator's live-oversight panes). Spend them by the right unit —
+slots (the project keeper's live-oversight panes). Spend them by the right unit —
 a slot is one concurrent independent cutover, never a headcount of agents:
 
 - **Sequential sub-phases within one cutover do not each claim a slot.** The
@@ -189,8 +189,8 @@ catalog).
   (C1) and its fix collected into a theme-coherent batch with an owner — a teammate brief for a
   small fix names its batch; a solo landing ceremony for a small
   non-blocking fix is a routing error the orchestrator corrects); agent and
-  worktree lifecycle (spawn, stop-stale, prune, the slot budget); operator
-  escalation.
+  worktree lifecycle (spawn, stop-stale, prune, the slot budget); escalation
+  to the keeper.
 - Never: authors cutover code it then validates; grinds mechanical bulk
   itself (delegates); lets a "stays in core" ruling stand without a K-wave
   exit and a tracked task.
@@ -200,7 +200,7 @@ one worktree each):
 - Owns: its ONE task end-to-end — design within the contract,
   implementation, unit gates (build/test/lint/gofmt/cue-gen-repro), short
   foreground checks (`charly box validate` / `charly check box`), C6
-  sweeps, ADE plans, CHANGELOGs, **reading `charly/pr-validator`'s results
+  sweeps, ADE plans, PR bodies, **reading `charly/pr-validator`'s results
   IN FULL and fixing EVERY finding in ONE commit — that IS the worker's
   job**, handoff packages when context runs short. It COMMITS freely in its
   worktree (many commits fine).

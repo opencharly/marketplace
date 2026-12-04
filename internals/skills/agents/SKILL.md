@@ -222,7 +222,7 @@ what each one fires on and what it drives. This skill's half is the lifecycle:
   authority, not the launcher); a re-arm after acting passes `--no-arm-wake`;
 - after a wake, act and re-arm. **A wait without its watcher is not a wait** (rulebook "Continuous
   operation" — the factory loop, whose only exits are *done and upstreamed* or *a truly new
-  operator question*).
+  question for the keeper*).
 
 The command syntax, the wake lines and the exit codes: `/charly-internals:git-workflow`
 ("Waiting — the ONE watcher").
@@ -236,6 +236,19 @@ output with `grep: write error: Broken pipe`. The umbrella rulebook states the m
 - **`grep -m N` for "first N matches"** — never `grep | head`.
 - **Redirect a large output to a file** (`cmd > <scratch>/x.log 2>&1`), then read it
   bounded (`grep -m N`, `sed -n 'a,bp'`, `tail -c`).
+- **Scratch lives in the session's own scratch directory, never loose in `/tmp`.** `/tmp`
+  is one quota shared by every session and every charly run on the host, so a bare
+  `mktemp -d` or a log written to `/tmp` stays until someone else's run fails for lack of
+  space. In Claude Code the session's scratch directory is removed when the session ends
+  (`.claude/hooks/session-end.sh`, `node scripts/gh/cli.ts session end`); anything that
+  must outlive the session belongs in a worktree or an issue, not in scratch.
+- **Delete a large output once it has been read.** Keep the bounded excerpt the evidence
+  needs, not the multi-gigabyte log behind it.
+- **A script or gate that needs temps makes ONE root and removes it on every exit**
+  (the normal end, an early exit and a signal), with `TMPDIR` pointed at it so the
+  processes it spawns land there too. A Node gate calls `useTempRoot` from
+  `scripts/lib/temp-root.mjs`, and `scripts/check-temp-root.mjs` (in `charly task verify`)
+  fails any listed gate that leaves a temp behind.
 - **Delegate output-heavy investigation** to a subagent that returns a verdict plus
   evidence paths.
 - **Never re-issue the same diagnostic command in a loop** — change the approach.

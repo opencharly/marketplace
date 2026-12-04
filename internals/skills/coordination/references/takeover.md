@@ -23,7 +23,7 @@ All three, in this order:
 
 2. **The window elapses**: 60 minutes from that comment — never from an earlier silence —
    with no answer from the owner and no progress. The window is a floor: it may be extended,
-   and any answer from the owner resets it. Shortening it needs the operator. A takeover is
+   and any answer from the owner resets it. Shortening it needs the project's keeper. A takeover is
    never an obligation: a session that only depends on the scope may keep waiting.
 3. **The takeover comment, before any push**:
 
@@ -33,7 +33,7 @@ All three, in this order:
    ```
 
 A takeover is withdrawn if the owner replies. `authority: hand-off` cites the `HANDING OVER`
-addressed to you; `authority: operator` cites the operator's comment.
+addressed to you; `authority: operator` cites the keeper's comment.
 
 ## A closed PR whose work continues
 
