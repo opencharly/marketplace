@@ -17,7 +17,7 @@ and whenever you must decide where a new fact belongs.
 
 1. **Present state only.** Text describes what IS — the behaviour, the rule, and the reasoning
    behind it — in the present tense, true of the tree it ships in. History has one home: the PR
-   body, which becomes the `CHANGELOG/` entry. A reader who never saw an earlier version must
+   body, which becomes the squash commit's message in `git log`. A reader who never saw an earlier version must
    lose nothing.
 2. **Outdated text is a rulebook violation.** A statement the current code, config or schema
    contradicts is a C1 finding. Decide which side is wrong first: a product defect is fixed in
@@ -50,6 +50,7 @@ and whenever you must decide where a new fact belongs.
    | a rule only one repo needs | that repo's `AGENTS.md` | an agent working there |
    | how to do one moment of work | the skill that owns that moment | an agent doing it |
    | what a thing is and where to go next | its `README.md` | a person who has never opened the source |
+   | what to say about charly, and which word names whom or what | the umbrella `GUIDANCE.md` | whoever explains charly |
    | how to use the product | the docs site sources | a user |
    | what must be true of the architecture | `DESIGN.md` / `DESIGN.cue` | a designer |
    | why something changed, what it replaced, the incident | the PR body | a historian |

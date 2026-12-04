@@ -11,7 +11,7 @@ description: |-
 ## When to load
 
 Before any non-trivial work (the issue comes before the branch), whenever a finding must be
-filed, when the operator names a label combination to work through, and after a merge.
+filed, when the project's keeper names a label combination to work through, and after a merge.
 
 ## Rules that never bend
 

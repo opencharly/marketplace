@@ -78,14 +78,13 @@ Each of these has a specific failure mode that has occurred historically: the fi
 - **Hard load-time errors** for any residual legacy field, with a one-line remediation hint pointing at the migration command.
 - **Deletion — in the same PR** — of every Go type, function, CLI flag, OCI label, YAML field, skill doc paragraph, and test fixture that references the removed surface.
 - **Relocation step-sequence PARITY (when the cutover relocates a dispatcher, orchestrator, or runner).** Before relocating, ENUMERATE the original's per-CLASS behavior arms — e.g. bring-up / update / teardown × each substrate or shape class — and PROVE each class's step sequence matches the original in the relocated code. Fixing one arm of a class while missing its siblings is the CHARACTERISTIC relocation defect: a generic fallback that silently mis-handles a special class passes every unit test and fails ONLY on that class's live bed. The acceptance roster MUST therefore carry a bed per SPECIAL class (a gate that cannot fail on the class proves nothing — see `/charly-check:check` "C11 gate by change class").
-- **Stale-reference sweep (C6).** Every reference, comment, docstring, error message, skill paragraph, migration help-text, test fixture, and hook string naming a deleted identifier MUST be updated or deleted in the same commit. After commit, `git grep '<deleted-id>'` returns ONLY historical mentions in `CHANGELOG/` or migration help-text.
+- **Stale-reference sweep (C6).** Every reference, comment, docstring, error message, skill paragraph, migration help-text, test fixture, and hook string naming a deleted identifier MUST be updated or deleted in the same commit. After commit, `git grep '<deleted-id>'` returns ONLY migration help-text.
 - **Relocation is ADD-BEFORE-DELETE across repos — the content-existence invariant.** A relocation that moves content OUT of a shared root (an umbrella root, a repo root, a submodule root) into ANOTHER repo's root is a MULTI-REPO cutover even though each repo's own diff is atomic: the replacement MUST be **MERGED at its new home BEFORE the removal merges**, or the two land in **ONE** PR. At no commit, on any repo's `main`, may the content exist in **no** repository — that is the whole invariant. When the add and the remove are separate PRs: the REMOVING PR is **not landable** while the ADD is open/unlanded — it names the add and posts `WAITING` on it (`/charly-internals:git-workflow` B2b); the ADD's PR body names the single repo+commit where the content will exist after the cutover (the **atomicity anchor**). Never delete first and add later. **Field evidence:** the four root narratives were removed from charly (`charly#791`) before the umbrella add landed (its PR auto-closed at the block limit with no successor), so for a window they existed in NO repository's `main` — opencharly/opencharly#356. The `charly task verify` root-ref gate asserts the invariant's end state.
-- **A `CHANGELOG/` entry at merge** — the PR body IS the changelog: the org-wide
-  tag-on-merge workflow writes the merged PR's title + body to the repo's per-CalVer file
-  (`CHANGELOG/<YYYY.DDD.HHMM>.md`, the version shared by the changelog filename and the
-  release tag) at merge time, in EVERY repo, `plugins` and `docs` included. The author
-  stages no CHANGELOG file and mints no CalVer. Historical content lives ONLY in the
-  repo's `CHANGELOG/`; the project rulebook and the skills state the new standing rules
+- **The record at merge** — the PR body becomes the squash commit's message: every repo's
+  squash merge writes the PR title and body as the commit on the default branch, and the
+  org-wide tag-on-merge workflow tags that commit `v<YYYY.DDD.HHMM>`, in EVERY repo. The
+  author mints no CalVer and writes no history file. Historical content lives ONLY in the
+  repo's `git log`; the project rulebook and the skills state the new standing rules
   forward-looking, with no history. See the project rulebook "Where things are
   documented".
 - **Engineering-discipline gates (C1, C4, C5, C6, C7).** See `/charly-internals:strict-policy`. Every failure during the cutover triggers `/charly-internals:root-cause-analyzer` BEFORE any remediation (C1). Every issue surfaced is fixed in the cutover, filed as non-blocking, or escalated (C1). Duplication is refactored on first surface (C4). Workarounds are forbidden (C5). Stale references are swept (C6).
@@ -130,16 +129,14 @@ One PR, one commit, with these deliverables:
 - **Load-time error** — old projects loading under the new code get a hard error naming the legacy field and pointing at `charly migrate`.
 - **Documentation refresh** — every referring skill revised in the same sweep; no stale references to any deleted identifier in the marketplace corpus, `README.md`, or `AGENTS.md` (C6 grep self-test).
 - **Test deletions** — fixtures and assertions exercising the legacy surface removed; new fixtures exercise the replacement.
-- **CHANGELOG entry at merge** — the merged PR's title + body are written by the
-  tag-on-merge workflow to the repo's per-CalVer file `CHANGELOG/<YYYY.DDD.HHMM>.md`
-  (the version shared by the changelog filename and the release tag); the repo's
-  `CHANGELOG/` is the only home for its history. The author stages no CHANGELOG file.
+- **The record at merge** — the merged PR's title + body are the squash commit's message,
+  tagged with its CalVer; the repo's `git log` is the only home for its history.
 
 The commit uses the Conventional Commits `!` breaking-change marker; the body lists every deleted identifier, every removed YAML field, and every updated test. `charly migrate` is runnable against old projects from that commit forward, with no additional steps.
 
 **The marker is the subject's half of the cutover's question — "does this change break a consumer?" — and the body's `## Change classification` answers the other half: what breaks for THIS repo's consumers, and how to roll it back.** So a marker-carrying subject MUST come with a `**Breaking change + rollback:**` line that CARRIES AN ANSWER: a bare `none` is not an answer, and an EMPTY value is not an answer either — a cutover that breaks nothing here must say WHY it breaks nothing here (for example: *"none — the pointers move to commits the org has already merged"*). *Detail:* `/charly-internals:git-workflow` ("The `!` marker and the body's breaking-change answer").
 
-See `CHANGELOG/` for the catalog of past cutovers that followed this shape — each took the same steps: **delete old surface + publish migration + hard load error**.
+See the repos' `git log` (`git log --grep='!:'`) for the catalog of past cutovers that followed this shape — each took the same steps: **delete old surface + publish migration + hard load error**.
 
 ## When the policy might not apply
 

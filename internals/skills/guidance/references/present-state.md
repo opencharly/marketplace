@@ -21,7 +21,7 @@ tree it ships in. The PR body is the only place that says what changed.
 | "was", "used to", "formerly", "previously", "no longer", "retired", "superseded", "replaced" | it describes a tree that is gone | what is true now; say nothing about what is absent |
 | "now", "new", "currently", "today", "as of" | it implies a before | the plain statement |
 | an issue or PR number as the reason for a rule | the reader must leave the text to understand it | the reason in one sentence |
-| what a PR, session or author did | it is a changelog line | — it belongs in the PR body |
+| what a PR, session or author did | it is history | — it belongs in the PR body |
 | a count, version, pin or size nobody re-derives | it goes stale silently | the command that prints it |
 | "TODO", "temporary", "for now", "until" | it describes a plan, not the tree | finish it, or file the issue and describe what is |
 
@@ -50,8 +50,9 @@ A statement the tree contradicts is a violation of this rule, wherever it stands
 ## Where history goes
 
 The PR body: what changed, why, what it replaced, the incident and its evidence, the numbers
-measured. `tag-on-merge` writes it to `CHANGELOG/`. An issue carries the RCA that led to it.
-Nothing in `CHANGELOG/` is guidance, and nobody is asked to read it to do their work.
+measured. The squash merge makes it the commit's message on the default branch, and
+`tag-on-merge` tags that commit. An issue carries the RCA that led to it. Nothing in `git log`
+is guidance, and nobody is asked to read it to do their work.
 
 ## The gate
 

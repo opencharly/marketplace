@@ -10,7 +10,7 @@ description: |-
 
 ## When to load
 
-Whenever another session, the operator or GitHub must tell you something or hear from you: a
+Whenever another session, the project's keeper or GitHub must tell you something or hear from you: a
 claim, a block, a reply, a takeover, a sign-off — and before every wait and at every wake.
 
 ## Rules that never bend
@@ -36,7 +36,7 @@ claim, a block, a reply, a takeover, a sign-off — and before every wait and at
 9. **Takeover is comment-first, after the window** (`references/takeover.md`). No comment, no
    takeover, ever.
 10. **A sign-off is valid by its ACCOUNT, never by its words** (`references/sign-off.md`). An
-    agent never impersonates the operator and never posts a sign-off on its own initiative.
+    agent never impersonates the keeper and never posts a sign-off on its own initiative.
 
 ## The procedure
 
@@ -97,7 +97,7 @@ claim, a block, a reply, a takeover, a sign-off — and before every wait and at
 | The watcher exits 6 | A second watcher of this session holds the lock | `pgrep -fa '^node .*scripts/gh/cli\.ts watch'`; stop the old one, arm one |
 | The watcher exits 7 | A rate limit — never retried | Wait for the reset it names; do not loop |
 | A PR was auto-closed at the round limit | The validator's block count reached the repo's limit | `references/takeover.md`, "A closed PR whose work continues" |
-| A rule needs a sign-off | A protected surface changed | `references/sign-off.md`: ask the operator at once |
+| A rule needs a sign-off | A protected surface changed | `references/sign-off.md`: ask the keeper at once |
 
 ## References
 

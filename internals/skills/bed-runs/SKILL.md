@@ -21,7 +21,7 @@ gate a change class needs: `/charly-check:check`.
 2. **Runs are free; the push is gated.** Run beds throughout development to prove assumptions
    and diagnose failures. Only the full run on the final committed code authorizes the push.
 3. **No scope-shrinking flag** — `--no-rebuild`, `--keep`, a step or scenario filter — unless
-   the operator named it in this turn. "To go faster" is the confession.
+   the project's keeper named it in this turn. "To go faster" is the confession.
 4. **A full bed run is a managed background job of the persistent session.** Its exit is the
    wake. Never run it in the foreground under a timeout, never keep it alive with a poll loop,
    and never from a worker whose process ends when it returns: each of those orphans the bed.
@@ -74,7 +74,7 @@ up to `stage_parallelism` (ceiling `stage_parallelism_cap`) in the project's `de
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | Lower the number of concurrent beds and re-run the failed ones. The durable fix, `transient_store = true` in the host's `storage.conf`, is host configuration: the operator's (operator question 6) |
+| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | Lower the number of concurrent beds and re-run the failed ones. The durable fix, `transient_store = true` in the host's `storage.conf`, is host configuration: the host keeper's (a question for them) |
 | `held EXCLUSIVELY by "<bed>" — cannot share it` at the first step | Two exclusive claims on one resource | Run that group one at a time; clear a stranded lease with `charly preempt` |
 | A stale-binary refusal deep inside a green run | An edit to the Go source mid-run, or an inner bare `charly` resolving the host's | Rebuild, put the worktree's `bin` first on `PATH`, re-run without editing |
 | `charly version` reports `unknown` and a version step fails | The binary came from a bare `go build` | Build with the bootstrap script |

@@ -216,7 +216,7 @@ are the per-goal parameter and the host profile's default.
 *RCA (measured 2026-10-08):* a 76-issue, multi-cluster campaign was
 created with `max_goal_rounds: 40` — 6.4x BELOW the default — for an
 objective needing roughly 150-250 owner turns. It hit `round-limit` and
-**disarmed mid-flight with the operator never asked.** The cap was
+**disarmed mid-flight with the project's keeper never asked.** The cap was
 mis-sized by the agent, and no rule required asking before it ran out;
 the work survived only because the ledger and hand-over were current.
 
@@ -224,14 +224,14 @@ the work survived only because the ledger and hand-over were current.
   round, plus one bed per runtime change. Never below the harness
   default without a stated reason.
 - **A disarmed-but-active goal means the REARM is broken — say so; do not ask
-  the operator for a word.** Activation is process-local and never persisted
+  the keeper for a word.** Activation is process-local and never persisted
   (`@deepseek-ai/dsh-goal/README.md:99`), and positive rounds advance only on
   goal-sourced `user/message` events (`:100`) — the same event the org plugin's
   re-arm seam keys on. So an `active` goal whose continuation was armed but which
   reads `disarmed` is a defect in the re-arm, not a request for consent.
 - **A budget is never a stop.** The factory loop ends only when the plan
   and every claimed issue are fully solved and upstreamed, or on a truly
-  new operator question (umbrella `AGENTS.md` "Continuous operation",
+  new question for the keeper (umbrella `AGENTS.md` "Continuous operation",
   Part II rule 10). Running low is a signal to re-plan or simplify — cut
   wasted rounds (wait with the watchers below, never with rounds) — and,
   because the driver's only signal is the hard block, a goal whose

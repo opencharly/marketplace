@@ -84,12 +84,12 @@ common way an in-flight cutover leaks onto shared host state.
   install nor `scripts/bootstrap-charly.sh --install` runs while teammates are
   mid-cutover: both write to host state (`$PATH` or `$HOME`) every
   concurrent teammate may resolve, and either would publish an unmerged
-  branch's binary where a sibling teammate or the operator expects
+  branch's binary where a sibling teammate or a person on the host expects
   `main`'s behavior — an C10 violation. (Observed failure mode: a worktree
   smoke bed tripped the stale-binary guard, and the fix attempt ran a
   system-wide install task, publishing an unmerged branch's binary onto
   the host — the reason this rule is absolute.) The host is updated from
-  merged `main` only, post-landing, by the orchestrator/operator, one
+  merged `main` only, post-landing, by the orchestrator or the host's keeper, one
   writer at a time (see "Post-merge resync" below).
 - **Stale-binary guard semantics are per tree.** `CheckBinaryFreshness`
   (now `verb:freshness-guard`, `candy/plugin-doctor/freshness.go` — folding the former
@@ -178,7 +178,7 @@ common way an in-flight cutover leaks onto shared host state.
   does not touch any packaging source — the native packages are built by
   the `charly generate-packages` plugin (sdk/packagekit) from the candy's
   `packaging:` section, never by a bare-host `go build`.
-- **Post-merge resync.** After a wave lands, the orchestrator/operator
+- **Post-merge resync.** After a wave lands, the orchestrator or the host's keeper
   updates the host package from the new `main` via the native-package path
   — install a freshly published release from the per-distro package repos
   (built by the `charly generate-packages` plugin), or build one from the
@@ -613,7 +613,7 @@ in how `charly check run` actually behaves:
 mandate tempts the forbidden shortcut. Legitimate: `--stage-parallelism`,
 `--jobs`, `context_ignore`, pre-warming, agent-layer parallelism,
 longest-pole scheduling. C11-scope-shrinking (need explicit per-turn
-operator authorization, the project rulebook's C11 flag-override clause):
+authorization from the keeper, the project rulebook's C11 flag-override clause):
 `--no-rebuild` (skips the C11 fresh-update gate), `--keep`,
 `--skip-rebuild`. "To go faster / to fit the session" is the confession,
 not the defense. The full flag catalog and rule: `/charly-check:check`

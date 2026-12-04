@@ -11,7 +11,7 @@ Each skill and agent definition carries `cold-read.md` beside its entry file; `A
 the validator rulebook carry their own. A set has three to eight tasks:
 
 ```markdown
-## <a realistic situation, in the words an operator or a tool would use>
+## <a realistic situation, in the words a person or a tool would use>
 **Must:** <each command, decision or statement a correct answer contains>
 **Must not:** <each mistake the guidance exists to prevent>
 ```

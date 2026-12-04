@@ -2,7 +2,7 @@
 
 # Work orders — a label combination as a backlog
 
-When the operator names labels — "fix every `basis:outdated` issue", "clear `basis:design` +
+When the project's keeper names labels — "fix every `basis:outdated` issue", "clear `basis:design` +
 `category:runtime`" — the combination is the scope. The list is read from GitHub each round;
 it is never copied into a plan.
 
@@ -36,7 +36,7 @@ If the tool says the result is incomplete, narrow it with `--repo` and work repo
 
 **Done** when the list shows no `READY` issue and `node scripts/gh/cli.ts owned` is empty.
 Report what remains — each `CLAIMED`, `STALE-CLAIM` and `BLOCKED` issue with its owner — in
-the final `STATUS` on the last issue you resolved, and in your answer to the operator. Remaining issues are never skipped
+the final `STATUS` on the last issue you resolved, and in your answer to the keeper. Remaining issues are never skipped
 silently and never claimed in bulk.
 
 ## A backlog of pull requests

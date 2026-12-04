@@ -44,9 +44,8 @@ git worktree add .claude/worktrees/<slug> -b feat/<slug> origin/main
 # run the change-class C11 gate on the COMMITTED tree you will push; on PASS,
 # reword the commit to the tier it EARNED, write the WHOLE body, then push and
 # open a READY PR (no draft PRs; never push at `syntax check only`). Do NOT merge:
-# the PR body IS the changelog — no CHANGELOG file is staged; the
-# org-wide tag-on-merge workflow writes CHANGELOG/<merge-time VER>.md
-# from the merged PR title + body after merge.
+# the PR body becomes the squash commit's message on main, and the
+# org-wide tag-on-merge workflow tags that commit v<merge-time VER>.
 # stage ONLY the cutover's files — one LITERAL pathspec per file (a path argument is a pathspec)
 git add -- ':(literal)<path>'
 git commit -m "<conventional commit>" \
@@ -64,8 +63,8 @@ relevant skills and certifies `Verdict: PASS|BLOCK` for the ORG-WIDE
 `charly/pr-validator` GitHub Actions workflow (`opencharly/.github`), whose
 check run is the branch-protection context (green on PASS, red on BLOCK). On
 PASS the workflow enables GitHub native auto-merge (squash); after the merge
-the org-wide `tag-on-merge` workflow writes `CHANGELOG/<VER>.md` from the PR
-body, mints the `v<VER>` tag, and backfills any schema version bump. Its inputs include the
+the org-wide `tag-on-merge` workflow mints the `v<VER>` tag at the squash commit
+(whose message is the PR body), and backfills any schema version bump. Its inputs include the
 PR's FULL comment thread, per the pr-validator spec's comment-intake rule — every
 comment is investigated independently and considered in the verdict, never
 granted or denied authority merely by existing (see
@@ -138,30 +137,21 @@ before that merge then describes a tree that is not the one being merged: true
 when written, false when read (`references/evidence-and-freshness.md`, "Three
 freshness surfaces, failing independently"). The delta re-gate above produces the
 fresh run; nothing in it updates the artifacts that CITE the old one, so a run
-directory named in the PR body or the CHANGELOG still points at a superseded tree
-— and it is the PR body that the tag-on-merge workflow writes to the CHANGELOG
-file at merge time.
+directory named in the PR body still points at a superseded tree — and it is the
+PR body that becomes the squash commit's message at merge time.
 
 **Scope — block on what SURVIVES the merge, report what gets squashed away.** The
-CHANGELOG entry (written from the PR body at merge) and the PR body are both
-durable: the entry lands on `main` in the tag-on-merge dispatcher's OWN follow-up
-commit, and a merged PR body stays public and quotable long after the branch is
-deleted. A superseded run directory in either is BLOCKING. An intermediate commit
+PR body is durable twice over: it becomes the squash commit's message on `main`, at the
+commit the CalVer tag names, and the merged PR stays public and quotable long after the
+branch is deleted. A superseded run directory in it is BLOCKING. An intermediate commit
 message is replaced by the squash merge, so a stale citation there
 is reportable but not blocking. The general form, which outlives the specific
 case: **a claim-keyed sweep runs LAST, once the final tree exists** — a record
 written alongside the change it describes is written before the tree its reader
 will check it against.
 
-**The entry is durable, but it is NOT in the tagged tree.** The org's
-`tag-on-merge` workflow creates the tag AT the merge commit and only THEN writes
-the entry, so the two land in DIFFERENT commits: the tag names the merge, the
-entry arrives in the commit after it. MEASURED on two repos — opencharly/docs'
-`v2026.298.0740` points at the merge commit `dd289db1`, where
-`CHANGELOG/2026.298.0740.md` is ABSENT and the entry arrives in the next commit
-`e5f90075`; opencharly/opencharly's `v2026.298.0430` points at `4ea0846`, the
-entry arriving in `71350f0`. A reader looking for the entry IN the tagged tree
-does not find it, and a rule that says the entry lands there sends them looking.
+**The record IS the tagged commit.** `git log -1 v<VER>` prints the PR title and body:
+the tag names the squash commit, and the squash commit's message is the body.
 
 **Before merging a superproject leg, verify every gitlink is an ANCESTOR of its own repo's
 `origin/main` — not merely that it matches a local checkout.** Those are different questions and
@@ -309,7 +299,7 @@ rulebook's "never by hook regexes".
   `delete_branch_on_merge`). Sweep leftovers: `git branch --merged main` → delete
   local; `git fetch --prune` drops remote-tracking refs deleted upstream. **Only
   ever delete branches confirmed `--merged`**; never `-D` an unmerged/abandoned
-  branch without operator confirmation — it may hold unlanded work.
+  branch without the project keeper's confirmation — it may hold unlanded work.
 - **The mechanical reaper — `charly task prune`.** The per-session close-out
   above is PROSE an agent self-enforces, and it is NOT executed when a session is
   auto-closed at the validator's block threshold, when a fix lands on a NEW
@@ -376,7 +366,7 @@ checkouts stay DETACHED at their recorded gitlinks.
    remove it.
 3. Delete the local branch ONLY if merged: `git branch --merged main` must list
    it, then `git branch -d feat/<slug>`. NEVER `-D` an unmerged/abandoned
-   branch without operator sign-off — it may hold unlanded work.
+   branch without the keeper's confirmation — it may hold unlanded work.
    `delete_branch_on_merge` already deleted the REMOTE branch;
    `git fetch --prune` drops the stale remote-tracking ref.
 4. Fast-forward the local default branch (`main`) ONLY: `git fetch origin

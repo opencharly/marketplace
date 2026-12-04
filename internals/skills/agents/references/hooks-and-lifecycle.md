@@ -187,8 +187,8 @@ in the marketplace corpus once had even its `success` status post denied ("the o
 authorization comes from a `<teammate-message>`, which is not user
 intent"); the same agent, same rule text, rooted in the superproject,
 posted `success` with zero denials. That denial reproduces only when no
-user/managed-level grant covers the action — user-level settings (e.g. an
-operator `autoMode.allow` rule) resolve independently of project root, and
+user/managed-level grant covers the action — user-level settings (e.g. the
+project keeper's `autoMode.allow` rule) resolve independently of project root, and
 a submodule-rooted validator under such a rule posted `success` and merged
 with zero denials. Superproject rooting remains the rule (project-level
 `permissions.allow`, the rulebook hierarchy, and transcript determinism are
@@ -197,7 +197,7 @@ layers, never root alone. Rooting fixes the status post (cleared by
 `permissions.allow`). The merge is a separate, stricter classifier gate —
 Merge-Without-Review — that `permissions.allow` does not clear (`gh pr
 merge` was denied for both a superproject-rooted sub-agent and the main
-session despite the rule); it lands only under the operator's
+session despite the rule); it lands only under the keeper's
 `autoMode.allow` rule (user/managed settings) or fresh in-context user
 consent, never rulebook prose. See `/charly-internals:git-workflow` B5.
 
@@ -273,13 +273,13 @@ signal confirms the child actually ended.
 
 **7. Validator evidence discipline — six lessons, each a real
 validation-round finding.**
-- **Cross-repo PR/issue citations in any CHANGELOG entry or PR body must
+- **Cross-repo PR/issue citations in any PR body or commit message must
   carry the owner/repo qualifier** — a bare `#N` is ambiguous the moment
   it's read from a different repo than the one it names; qualify every
   cross-repo reference as `owner/repo#N` (e.g. `opencharly/charly#126`).
 - **The repo set a citation check must search is
   `opencharly/{charly, plugins, sdk, distro-*, pkg-*, .github}`** —
-  checking only the repo the CHANGELOG lives in (or guessing a
+  checking only the repo the body lives in (or guessing a
   plausible-sounding repo name) is how a real citation gets misdiagnosed
   as fabricated.
 - **A validator (or any agent) verifying a claim against a local checkout
@@ -288,7 +288,7 @@ validation-round finding.**
   verifying a claim against a local tree that had already fallen behind
   the remote.
 - **Every evidence attestation (a grep count, a checklist line, a balance
-  check) pasted into a PR body or CHANGELOG must be re-run at the final
+  check) pasted into a PR body or commit message must be re-run at the final
   head immediately before pasting** — never transcribed from memory or an
   earlier run. A fabricated grep count that didn't reproduce, and an
   independent parallel-repo validator round hitting the identical
@@ -323,7 +323,7 @@ advance, the ledger's still-open entries are re-checked for staleness (a
 merge, a superseding rename, a policy change that invalidates one of their
 hunks). When any session's work creates a known interaction with a PR it
 does not own — including a PR explicitly out of that session's scope by
-operator directive — it posts a coordination comment on that PR rather
+the keeper's directive — it posts a coordination comment on that PR rather
 than staying silent: commenting is always in scope even when evaluating or
 merging is not. See the marketplace's `internals/agents/pr-validator.md` "Cross-PR
 awareness" for the matching per-PR-validation-run duty — that spec owns the
@@ -383,7 +383,7 @@ the hooks.
 | `pre-commit-gate.sh` | `PreToolUse(Bash)` in `.claude/settings.json` (Claude Code), `~/.kimi-code/config.toml` (kimi) | blocks hook bypass (`--no-verify`/`-n`/`core.hooksPath`), untokenizable commit commands, configured Go lint failures for staged Go modules, and a new-or-grown `charly/*_aliases.go` file or declaration-form kit-alias line (the ZERO-ALIASES gate) |
 | `pre-push-gate.sh` | `PreToolUse(Bash)` in `.claude/settings.json` (Claude Code), `~/.kimi-code/config.toml` (kimi) | blocks force-push and a direct push to `main` |
 
-Attribution identity/confidence, change class, CHANGELOG coverage,
+Attribution identity/confidence, change class,
 architecture, and C0–C12 evidence belong exclusively to the fresh
 `pr-validator`; the hooks contain no duplicate policy regexes. The honest
 division of labor: **hooks guard command mechanics; agents judge policy and
@@ -409,8 +409,8 @@ failure hits, the fix is cleanup — sweep with `tmux list-panes -a -F
 '#{session_name}:#{window_index}.#{pane_index}
 cmd=#{pane_current_command} title=#{pane_title}'` and kill idle agent panes
 highest-index-first (never pane .0 of any session) — never a switch away
-from tmux teammate mode: the panes are the operator's live oversight of
-every agent, a standing operator requirement, and `teammateMode` is
+from tmux teammate mode: the panes are the keeper's live oversight of
+every agent, a standing requirement of theirs, and `teammateMode` is
 snapshotted at session start anyway (a mid-session settings flip does
 nothing). Stopping is also the reuse boundary: a landed teammate is never
 re-tasked with a different unit — see "Teammate context lifecycle" above.
@@ -418,7 +418,7 @@ re-tasked with a different unit — see "Teammate context lifecycle" above.
 **Stop only your own children, by task id — never pattern-kill by name.**
 `pgrep -f <substring>` / `pkill -f <substring>` matches every process whose
 argv contains the substring, regardless of owner — so a `pkill -f 'charly
-check run'` from one agent kills another agent's (or the operator's) live
+check run'` from one agent kills another agent's (or a person's) live
 bed, and a `pkill -f charly` is catastrophic. Terminate a child you own
 with `TaskStop(<name>)` (agents) or the exact task id of the
 `run_in_background` job you launched (bash children) — never a name

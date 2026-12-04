@@ -54,14 +54,15 @@ agent rules, a copy of the dev setup, history, a figure no committed script re-d
 In this order:
 
 1. **What charly is** — the tagline, then one short paragraph: what you write (candies, boxes),
-   what `charly` does with it (build, run, deploy, evaluate), why being wrong is cheap
-   (disposable candyboxes). The argument is linked, not repeated.
+   what `charly` does with it (build, run, deploy, evaluate), why being wrong is cheap (a check
+   bed is rebuilt, not repaired); then one sentence on what the name covers. The words are
+   `GUIDANCE.md`'s. The argument is linked, not repeated.
 2. **Set up a development environment** — complete, and first: prerequisites, the clone, the
    bootstrap, the check that it worked, a session worktree, a first check bed, staying current,
    the maintenance verbs, enabling an agent harness. Every command runs as written.
 3. **How the org is laid out** — one paragraph and a link to `ORG-MAP.md`.
-4. **Where to go next** — the docs site, `AGENTS.md`, `DESIGN.md`, `VISION.md`, `SOUL.md`,
-   `CHANGELOG/`.
+4. **Where to go next** — the docs site, `AGENTS.md`, `GUIDANCE.md`, `DESIGN.md`, `VISION.md`,
+   `SOUL.md`, and `git log` for history.
 
 **Never in the umbrella README:** a product walkthrough (docs site), the org tables
 (`ORG-MAP.md`), where guidance belongs (`/charly-internals:guidance`), rules for agents.

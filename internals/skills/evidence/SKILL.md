@@ -87,6 +87,7 @@ is it the thing my claim is about?**
 | A fix is in place and a paragraph elsewhere now contradicts it | The sweep searched for the construct, not for what describes it | `references/sweeps.md` |
 | A body states another repo's unmerged change as fact | The branch state felt like reality | Scope the sentence: "lands with the producer leg, unmerged" |
 | A green gate is doubted and nobody closed the doubt | Unfalsified doubt makes a gate vacuous | Close the doubt with a measurement, or discard the gate |
+| A live failure that the test suite cannot see | The test's stub answers what the real service refuses (a size, a rate, a credential) | Make the stub refuse it the same way; the new test must fail without the fix |
 
 ## References
 
