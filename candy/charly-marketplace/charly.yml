@@ -438,7 +438,7 @@ charly-marketplace:
             # instead of through whichever tag a sibling happened to pin
             # (opencharly/plugin-marketplace#41).
             # ------------------------------------------------------------------
-            - '@github.com/opencharly/plugin-doctor:v2026.336.1005'
+            - '@github.com/opencharly/plugin-doctor:v2026.339.1039'
             - '@github.com/opencharly/plugin-alias:v2026.314.0711'
             - '@github.com/opencharly/plugin-enc:v2026.328.2052'
             - '@github.com/opencharly/plugin-status:v2026.331.0916'
