@@ -8,6 +8,8 @@ record at a fixed point, so the calibration cannot drift as the tree changes.
 A checkout without that commit (a shallow clone) cannot calibrate and says so; CI checks out
 the full history for that reason.
 """
+import atexit
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -35,6 +37,9 @@ def corpus_dir() -> Path:
             f"(a shallow clone? fetch the full history): {e.stderr.decode(errors='replace').strip()}"
         ) from e
     out = Path(tempfile.mkdtemp(prefix="merged-corpus-"))
+    # The one creator is the one owner: remove the extraction tree when this process
+    # exits, so a corpus reader leaves nothing in TMPDIR.
+    atexit.register(shutil.rmtree, out, ignore_errors=True)
     with tarfile.open(fileobj=BytesIO(data)) as tar:
         tar.extractall(out, filter="data")
     return out / "CHANGELOG"
