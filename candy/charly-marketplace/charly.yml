@@ -224,7 +224,7 @@ charly-marketplace:
             # so the subpath of a ref does not matter here.
             - '@github.com/opencharly/plugin-box:v2026.339.0356'
             - '@github.com/opencharly/plugin-migrate:v2026.339.1411'
-            - '@github.com/opencharly/plugin-docs:v2026.338.1645'
+            - '@github.com/opencharly/plugin-docs:v2026.339.1557'
             - '@github.com/opencharly/plugin-secrets:v2026.338.0917'
             - '@github.com/opencharly/plugin-settings:v2026.338.1004'
             - '@github.com/opencharly/plugin-mcp:v2026.338.0749'
