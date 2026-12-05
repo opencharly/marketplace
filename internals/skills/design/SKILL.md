@@ -21,7 +21,7 @@ before the push; and whenever a change adds or reshapes anything the design gove
 3. **The design is never edited to fit an implementation.** A plan that cannot conform is an
    question for the keeper; a design change is the keeper's own cutover, never a paragraph in an
    implementation PR.
-4. **Any change to `DESIGN.md`, `DESIGN.cue` or `design/` needs a maintainer sign-off** and the
+4. **Any change to `DESIGN.md`, `DESIGN.cue` or `design/` needs a keeper sign-off** and the
    design-check output on the final tree (`/charly-internals:coordination`).
 5. **Every capability is a row of an existing mechanism** (DESIGN §1.1, M1–M8). A new engine,
    hypervisor, cluster tool or application is a row — never a new kind, verb, command group or
@@ -34,6 +34,13 @@ before the push; and whenever a change adds or reshapes anything the design gove
    the change, and the change does not widen it.
 9. **When prose and schema disagree, neither wins**: the disagreement is a defect to fix in
    the change that finds it — and that change is a design change (rule 4).
+10. **A contract word set is reused only through a construct the design permits.** A plugin
+    schema that needs a closed word set the contract owns cites a public definition of the
+    contract (`schema.#X`). It never selects an optional field (`schema.#Placement.pull_policy`),
+    which leaves the citing field open to any value or closed to the words it should accept, and
+    never uses a public alias of a private table, which D-LAW-1 and D-MOD-2 forbid. A test that
+    accepts the words and refuses a word outside them proves the reuse. Where no public
+    definition exists, that is a question for the keeper, never a reason for a second table.
 
 ## The procedure
 
@@ -77,6 +84,11 @@ before the push; and whenever a change adds or reshapes anything the design gove
    ```sh
    ./charly/bin/charly task design-check      # or: bash scripts/design-check.sh
    ```
+
+8. **A capability's retirement sweeps its schema fields.** When a capability is retired, find the
+   fields only its reader used; a reader-less field is dead schema, deleted with its vocabulary
+   and regenerated types, its authored values dropped by a migrate row, and a test that the
+   retired field is rejected keeps the sweep from regressing.
 
 **Which text decides**
 

@@ -6,7 +6,7 @@ Every repo requires a pull request to contain its base's head before it merges. 
 merge to `main`, every other open pull request is `BEHIND`: it cannot merge, an armed
 auto-merge waits forever, and nothing on GitHub turns red. The watcher wakes you (`MERGE …
 BEHIND`). Whoever caused the base to move — your own sibling PR, another session, a
-maintainer — the act is the same.
+keeper — the act is the same.
 
 ## The act
 

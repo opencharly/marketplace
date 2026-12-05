@@ -42,14 +42,16 @@ tool or a gate is missing; and before you touch any harness configuration or hoo
 8. **A worker's project root is its working directory.** Start it at the umbrella root and
    drive every repo by absolute path, or it loads none of the umbrella's configuration.
 9. **A change to a hook, a gate or a permission rule is a change to security machinery**: it
-   needs a maintainer sign-off (`/charly-internals:coordination`).
-10. **A gate's self-test never inherits the harness identity or live GitHub state.** A harness
+   needs a keeper sign-off (`/charly-internals:coordination`).
+10. **A gate's self-test never inherits the harness identity, the session's ledger or live
+    GitHub state.** A harness
     exports `COORD_AGENT` and `COORD_MODEL`, and the tools and gates read them, so a suite that
     keeps the session's environment judges this session's slug and whatever GitHub holds for it
     right now. Each suite drops every `COORD_*` variable before its first case
     (`isolateIdentity()` in `scripts/check-gh-tools.mjs`, `isolate_identity()` in
-    `.claude/hooks/gate_test.py`), each case names the identity it means, and the suite carries a
-    case proving the isolation holds. Without it, a test that asserts behaviour with no identity
+    `.claude/hooks/gate_test.py`), points the ledger into the run's own temporary root
+    (`GH_LEDGER_DIR`), each case names the identity it means, and the suite carries a case
+    proving the isolation holds. Without it, a test that asserts behaviour with no identity
     fails in every session that exports one, and a push-gate case passes or fails with the
     session's inbox.
 

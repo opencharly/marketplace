@@ -17,18 +17,6 @@
       "category": "commands"
     },
     {
-      "name": "charly-agentteams",
-      "source": {
-        "source": "local",
-        "path": "./agentteams"
-      },
-      "policy": {
-        "installation": "INSTALLED_BY_DEFAULT",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "images"
-    },
-    {
       "name": "charly-ai-toolkit",
       "source": {
         "source": "local",
@@ -207,18 +195,6 @@
         "authentication": "ON_INSTALL"
       },
       "category": "commands"
-    },
-    {
-      "name": "charly-filebrowser",
-      "source": {
-        "source": "local",
-        "path": "./filebrowser"
-      },
-      "policy": {
-        "installation": "INSTALLED_BY_DEFAULT",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "images"
     },
     {
       "name": "charly-fireactions",
@@ -489,18 +465,6 @@
       "source": {
         "source": "local",
         "path": "./tools"
-      },
-      "policy": {
-        "installation": "INSTALLED_BY_DEFAULT",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "images"
-    },
-    {
-      "name": "charly-versa",
-      "source": {
-        "source": "local",
-        "path": "./versa"
       },
       "policy": {
         "installation": "INSTALLED_BY_DEFAULT",

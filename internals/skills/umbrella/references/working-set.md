@@ -73,4 +73,6 @@ in the environment. `node scripts/check-task-command-vars.mjs` holds that rule.
 ## Figures
 
 The clone's measured size and timing live in one place, the README's clone-shape table, as
-bands that `scripts/check-readme-measurements.mjs` re-derives. They are not copied elsewhere.
+bands. `scripts/measure-clone.sh` re-measures them; whoever changes the table runs it, reads
+every reading against its band, and updates the table and the prose that quotes it together.
+They are not copied elsewhere.

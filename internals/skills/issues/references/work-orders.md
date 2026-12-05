@@ -39,6 +39,22 @@ Report what remains — each `CLAIMED`, `STALE-CLAIM` and `BLOCKED` issue with i
 the final `STATUS` on the last issue you resolved, and in your answer to the keeper. Remaining issues are never skipped
 silently and never claimed in bulk.
 
+## A stale, superseded or duplicate sweep
+
+The keeper's "close the stale, superseded and duplicate issues" is triaged from live state by
+ONE read-only verb:
+
+```sh
+node scripts/gh/cli.ts stale [--org opencharly | --repo <owner>/<repo>] [--duplicates] [--json]
+```
+
+It prints CANDIDATES: `FIXED?` (an open issue whose merged cross-referenced PR resolves it),
+`SUPERSEDED?` / `OBSOLETE?` (an explicit marker in the body or a comment), and with
+`--duplicates` `DUPLICATE?` pairs from normalized titles. A candidate is never a verdict: read
+the issue and its full thread, name the evidence — the merged PR and its tag, the successor
+issue, or the command showing the path or behaviour is gone — and only then close it with the
+reason. The verb never closes, never labels and never guesses; an undecidable issue stays open.
+
 ## A backlog of pull requests
 
 "Check all open PRs, close the superseded, take over the stalled" is triaged from live state,

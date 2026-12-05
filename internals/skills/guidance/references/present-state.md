@@ -26,11 +26,10 @@ a data file's comments, so the author checks them. The PR body is the only place
 | a count, version, pin or size nobody re-derives | it goes stale silently | the command that prints it |
 | "TODO", "temporary", "for now", "until" | it describes a plan, not the tree | finish it, or file the issue and describe what is |
 
-**One allowance: a measured figure.** A figure that a committed gate re-derives is data, and
-its reading date is part of the datum. It lives in a section registered for it
-(`MEASURED_SECTIONS` in `scripts/check-guidance.mjs`), where a date and "measured on" are
-allowed; everything else in this table still applies there. A figure no gate re-derives is
-not written down at all.
+**One allowance: a measured figure.** A figure that a committed script re-measures is data,
+and its reading date is part of the datum: beside it, a date and "measured on" are allowed, and
+the text names the script; everything else in this table still applies there. A figure no
+committed script re-measures is not written down at all.
 
 A name the tree does not carry is never explained. It is deleted; the migration help text that
 names a legacy form for a user's benefit is the one exception.
@@ -55,9 +54,9 @@ measured. The squash commit on `main` carries it, at its merge tag (D-CODE-4). A
 the RCA that led to it. Nothing in `git log` is guidance, and nobody is asked to read it to do
 their work.
 
-## The gate
+## How it is checked
 
-`node scripts/check-guidance.mjs present-state [--root <repo>]` scans a repo's tracked guidance
-— its `AGENTS.md`, its README, its skills and agent definitions — for the history classes
-above. A fenced block, a code span and a quoted word are mentions, not uses. A flagged sentence that is true today is rephrased as a present fact; the
-gate's key set is never loosened to let a story through.
+A reader checks it: the author, running the review (`review.md`, check 13), and the validator
+on the pull request. A word from the table above is a reason to read the sentence, not a
+verdict: a fenced block, a code span and a quoted word are mentions, not uses, and a sentence
+that is true today is rephrased as a present fact rather than kept as a story.

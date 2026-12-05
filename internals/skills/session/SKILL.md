@@ -51,7 +51,9 @@ or picking the work back up after an interruption or a compaction.
    ```
 
    A harness with a durable todo primitive keeps the ledger there; the file ledger is the same
-   contract for one without (`/charly-internals:harness`). Either way every plan step, every
+   contract for one without (`/charly-internals:harness`). The file ledger, with its read
+   marks, lives in the git directory of the umbrella clone that holds `scripts/gh`: every
+   worktree and every working directory — another repo's worktree included — reach the same one. Either way every plan step, every
    claimed issue and PR, every thread you wait on and every long-running job is one entry:
    `ledger add "<what>" [--item <owner>/<repo>#<n>]`, `ledger done <id>`. Work that exists
    only locally — an unpushed branch, a running job — is in no thread, so its entry is the
@@ -84,11 +86,14 @@ or picking the work back up after an interruption or a compaction.
 
 - **Bound every output.** `grep -m N`, never `grep | head`: broken pipes flood the output.
   Redirect a large output to a file and read it in bounded pieces.
-- **Scratch lives in the session's own scratch directory, never loose in `/tmp`.** `/tmp` is
-  one quota shared by every session and every charly run on the host, so a stray `mktemp -d`
-  or log stays until someone else's run fails for lack of space. The session-end control
-  removes the session's scratch directory (`node scripts/gh/cli.ts session end`); anything
-  that must outlive the session belongs in a worktree or an issue.
+- **Small scratch lives in the session's scratch directory; anything large lives on disk under
+  `/var/tmp/<slug>/`.** The scratch directory and `/tmp` sit under the system temp root, which
+  is commonly a RAM-backed tmpfs shared by every session: a clone, a binary copy, a rootfs or
+  a build tree there is memory taken from the beds. Point `TMPDIR` and `GOTMPDIR` at one
+  short directory on disk (`/var/tmp/g<2 chars>`), so every tool that honours them — the Go
+  toolchain, podman's image copies, npm — writes to disk, and unix-socket paths stay short.
+  The session-end control removes the scratch directory (`node scripts/gh/cli.ts session
+  end`); you remove your `/var/tmp/<slug>/` when its work has merged.
 - **Delete a large output once it has been read**: keep the bounded excerpt the evidence
   needs, not the log behind it.
 - **A script or gate that needs temps makes ONE root and removes it on every exit** — the

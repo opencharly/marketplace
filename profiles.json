@@ -1,7 +1,6 @@
 {
   "developer": [
     "charly-agent",
-    "charly-agentteams",
     "charly-ai-toolkit",
     "charly-authoring",
     "charly-automation",
@@ -17,7 +16,6 @@
     "charly-crabbox",
     "charly-distros",
     "charly-feature",
-    "charly-filebrowser",
     "charly-fireactions",
     "charly-firecracker",
     "charly-hermes",
@@ -41,7 +39,6 @@
     "charly-selkies",
     "charly-strata",
     "charly-tools",
-    "charly-versa",
     "charly-vm"
   ],
   "user": [
@@ -77,17 +74,14 @@
     "charly-vm"
   ],
   "container_families": [
-    "agentteams",
     "ai-toolkit",
     "coder",
     "comfyui",
-    "filebrowser",
     "hermes",
     "immich",
     "ollama",
     "openclaw",
     "openwebui",
-    "selkies",
-    "versa"
+    "selkies"
   ]
 }

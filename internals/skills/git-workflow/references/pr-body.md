@@ -43,9 +43,10 @@ Closes <owner>/<repo>#<n>
   links any `close`/`fix`/`resolve` form before a reference, so "the closed #N" makes the PR
   close #N, and close-out then owes it a `RESOLVED`.
 - **A successor's body is re-derived**, never copied from the PR it supersedes.
-- `marketplace/scripts/pr_body_lint.py` checks the form — sections, the footer's position, a
-  rule with no answer, a pasted head that is not the head, an asserted check with no command —
-  and the pre-push hook runs it. Whether the evidence is sufficient is the validator's call.
+- The body is judged by a reader: you, before the push, against this list, and the
+  `charly/pr-validator` after it — the sections, the footer's position, a rule with no answer,
+  a pasted head that is not the head, an asserted check with no command, and whether the
+  evidence is sufficient. No script judges it (GUIDANCE.md section 5).
 
 ## The tier the commit earned
 
