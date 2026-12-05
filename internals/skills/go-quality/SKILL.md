@@ -176,7 +176,7 @@ dead code/`unused`, `ineffassign`, `unconvert`, `staticcheck` correctness, `gocr
   numbers/durations; retry-on-flake; environment-specific shims; ad-hoc
   `podman`/`docker`/`virsh`/`systemctl` that BYPASS charly (see allowlist for the legitimate ones).
 - **C6 stale paths**: `deprecated`/`DEPRECATED`/`TODO` markers with un-swept old code paths;
-  references to deleted identifiers (grep the identifier — only `CHANGELOG/` should remain).
+  references to deleted identifiers (grep the identifier — nothing should remain; history is `git log`).
 - **Repo invariants**: YAML-tag ↔ Go-identifier plural/singular symmetry; mode purity
   (`LoadConfig` must NOT read the deploy overlay / `charly.yml`); InstallPlan IR sync points;
   the "charly CLI is the only operational interface" rule.
@@ -224,6 +224,22 @@ but the switch is trivially readable and extracting it just relocates the cases.
 the gocyclo report, so the configured run now surfaces the previously-deduped finding. Resolve
 the unmasked finding in the SAME cutover (e.g. remove an always-constant param, or `//nolint:
 unparam` a uniform-handler signature) — don't nolint-stack blindly.
+
+## Mutation coverage — a kill requires the test's inputs to reach the mutated term
+
+A mutation tool's survivor list names the terms no test distinguishes. A test kills a mutant only
+when its inputs reach the mutated expression and its assertion differs from the original term's
+value; a test that passes before and after the mutation proves nothing, however green it is.
+
+- **`NOT COVERED` can be position attribution, not a missing input.** Read the coverage profile
+  (`file:line.col,line.col count`) before concluding a test is absent: a package-level constant has
+  no coverage block, and an operator in an `if` init clause sits in the gap between the init block
+  and the body block — a position-based `IsCovered` rejects both while the branch executes.
+- **A mutation that does not compile is not a semantic kill.** A string `+` → `-` change fails the
+  build, and the tool reports the failed test as KILLED; say so when citing the score.
+- **A coverage change's spike-equivalent is the survivor list before and after**, with the tests
+  that reach each term; a regression test that fails on the unmodified tree and passes with the fix
+  is the same evidence.
 
 ## C11 gate by change class (the commit gate)
 

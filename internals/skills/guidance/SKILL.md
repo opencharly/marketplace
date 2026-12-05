@@ -62,10 +62,10 @@ and whenever you must decide where a new fact belongs.
 3. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
    each with a pointer in the same change (C4, C6). Search by the claim's shortest distinctive
    fragment, not the sentence as written.
-4. **Run the gate** from the umbrella root: `node scripts/check-guidance.mjs` holds all four
-   standards (`present-state`, `skill-shape`, `agents-md`, `readme`); for another repo add
-   `--root <repo> --umbrella <umbrella>`. `charly task guidance-audit` runs it over every
-   materialized repo.
+4. **Run the review** (`references/review.md`) over every text you changed: its checklist holds
+   all four standards, and you run it as a reader, not a script. No script judges prose — a
+   check that matches words passes a false sentence that avoids them and blocks a true one that
+   uses them (GUIDANCE.md section 5).
 5. **Run the cold-reader tasks** for every text you changed (`references/cold-read.md`).
 6. **Regenerate what projects from it** (`/charly-internals:marketplace` for the skill corpus,
    `/charly-build:docs` for the site), and put the history of the change in the PR body.
@@ -81,9 +81,9 @@ reader-facing page follows `references/review.md`.
 | A skill keeps growing | Evidence, history and tool reference are being stored as guidance | Classify each paragraph with `references/rewrite-recipe.md`; keep rules and procedures only |
 | A text and the code disagree | One of them is wrong | Establish which holds the intent; fix that side; file the rest with `basis:outdated` |
 | A cold reader fails a task | The text omits a step or orders it badly | Fix the text, then re-run with a NEW reader |
-| The present-state gate flags a sentence that is true today | The sentence is phrased as a story | Restate it as a present fact with its reason |
+| A reviewer reads a sentence that is true today as history | The sentence is phrased as a story | Restate it as a present fact with its reason |
 | Two skills both need a topic | The boundary is in the wrong place | One owns it; the other points — or the topic is its own skill |
-| A gate fails on a file you moved, renamed or deleted (the governance register in `opencharly/.github`, a verb-set or pin-verb surface list) | The gate reads guidance by path | Move its rows to the file that states the claim on both main and your tree, in the gate's own repo first; run it with `--root` on both trees before either lands |
+| A gate fails on a file you moved, renamed or deleted (the governance register in `opencharly/.github`) | The gate reads guidance by path | Move its rows to the file that states the claim on both main and your tree, in the gate's own repo first; run it with `--root` on both trees before either lands |
 
 ## References
 
@@ -93,5 +93,5 @@ reader-facing page follows `references/review.md`.
 - `references/readme-standard.md` — step 2, for a README.
 - `references/cold-read.md` — step 5.
 - `references/rewrite-recipe.md` — when rewriting existing guidance.
-- `references/review.md` — when reviewing prose someone else, or you, wrote: the cold reader
-  and the mechanical checks.
+- `references/review.md` — step 4, and whenever you review prose someone else, or you, wrote:
+  the cold reader and the reader's checks.

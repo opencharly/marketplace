@@ -34,7 +34,10 @@ attention — long sections arguing with a confusion the reader never had while 
 have goes unmentioned — all are. If the reader reports nothing substantive, say so explicitly.
 The reader is skipped only when the change touches no reader-facing page at all.
 
-## The mechanical checks
+## The reader's checks
+
+Each check is a question a reader answers by reading. A search may find the candidates; the
+reader decides what each one means.
 
 1. **Contradictions.** A term defined one way in one place and used the other way elsewhere.
    Sweep the page as it will read after the merge; a collision is a finding when either side is
@@ -66,6 +69,23 @@ The reader is skipped only when the change touches no reader-facing page at all.
     committed; and a "companion pull request" exists (`gh pr list` in the named repo).
 12. **Abbreviations are expanded on first use**, or linked to the vocabulary page. Extract
     them after removing fenced and inline code, which hold identifiers rather than prose.
+13. **Present state.** A date, an incident, "formerly", "no longer", an issue number given as
+    the reason: each is read, and restated as a present fact with its reason or moved to the
+    PR body (`present-state.md`). A dated figure the text says was measured is fine.
+14. **Links resolve.** Every relative link, and every root file or path a page names, is
+    followed and exists in the tree the page ships in.
+15. **Figures agree.** A figure stated twice — a table and the prose that quotes it — is the
+    same in both; a measured figure names the command that re-measures it; a version, pin or
+    count that moves names the command that prints it instead of copying it.
+16. **The shape and the budget** of the page's standard hold: `skill-standard.md`,
+    `agents-md-standard.md`, `readme-standard.md`; `wc -l` gives the budget.
+17. **One owner per fact.** A closed set (the coordination verbs, the brand tagline, a rule's
+    id list) is stated by its owner; every other page points to it rather than repeating it.
+18. **Commands are written to be safe as read.** A git path argument whose text is not fixed is
+    in the literal pathspec form (`/charly-internals:git-workflow`); a page that presents
+    `charly task ff` states that it advances EVERY pin (`/charly-internals:umbrella`).
+19. **The words are GUIDANCE.md's.** keeper, agent, person; no operator, maintainer, model or
+    human for who is involved; a keeper is never assumed to be a person.
 
 ## Two questions to answer in the verdict
 

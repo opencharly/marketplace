@@ -246,10 +246,17 @@ charly vm ssh <name> -p 2224 -l arch                    # override user/port
 charly vm ssh <name> -- ls /tmp                         # run command via SSH
 ```
 
-**`charly vm create` regenerates the cloud-init seed ISO** (cloud_image sources
-only). Edits to the VM entity's `cloud_init:` block — runcmd entries, packages,
-charly_install strategy, network-config — take effect on the next `charly vm create`
-without requiring a full `charly vm build`. The qcow2 disk is left alone; only
+**`charly vm create` regenerates the cloud-init seed ISO.** A deploy's domain gets its
+OWN seed (the domain's ssh key and a fresh instance-id) for every source kind that
+boots through cloud-init: `cloud_image` and `bootstrap` when the entity declares
+`cloud_init:`, `container_disk` when it declares `cloud_init:` or `ssh:`, `clone`
+always, and `iso` (its answers volume) unless it is a console install. The choice is
+one function, `perDomainSeedISO` (`candy/plugin-vm/vm_create_orchestrate.go`). A kind
+the function gives no seed boots with no NoCloud datasource, so its `cloud_init:`
+never runs. On Fedora that also means no ssh host keys, because `sshd-keygen@.service`
+steps aside for an active cloud-init. Edits to the VM entity's `cloud_init:` block —
+runcmd entries, packages, charly_install strategy, network-config — take effect on
+the next `charly vm create` without requiring a full `charly vm build`. The qcow2 disk is left alone; only
 the seed ISO is rewritten (via `RegenerateSeedISO` in `candy/plugin-vm/vm_cloud_image.go`).
 Use `charly vm destroy --disk` + `charly vm build` when you need a truly fresh disk
 (e.g. when a previous failed cloud-init left stale state in `/home/<user>/`).
@@ -624,6 +631,12 @@ libvirt ≥ 9.x `<portForward>` on `<interface type='user'>` only activates with
 ### Per-VM NVRAM required for UEFI
 
 When `firmware: uefi-insecure` or `firmware: uefi-secure`, each VM gets its own NVRAM file under `~/.local/share/charly/vm/charly-<name>/nvram.fd`, copied from the OVMF_VARS template. Preserves UEFI variable state across reboots. See `/charly-internals:ovmf`.
+
+### Every virtio balloon reports free pages — and page cache is not free
+
+The libvirt driver renders the domain's balloon explicitly: a domain that declares none gets `<memballoon model="virtio" freePageReporting="on">`, a declared or `xml_passthrough` virtio balloon gets `freePageReporting="on"` unless it sets the attribute itself, and a balloon of another model (`none` included) is rendered as declared. With reporting, pages the guest frees go back to the host within seconds; without it, the host qemu process keeps the most the guest ever touched.
+
+Reporting returns only free pages. A guest that writes a lot (a CI runner, a build VM) keeps its written files as clean page cache until it is under memory pressure, so its RAM still fills up and stays resident on the host. Read the footprint inside the guest (`Cached` / `Inactive(file)` against `AnonPages` in `/proc/meminfo`) before resizing a VM, and release cache at a natural boundary in the guest — for example cgroup v2 `memory.reclaim` on the cgroup that wrote it, after a job finishes.
 
 ### Resource sizing over package pruning (cloud_image)
 

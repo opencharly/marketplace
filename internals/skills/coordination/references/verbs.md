@@ -2,6 +2,10 @@
 
 # The comment form, the verbs and the footer
 
+The closed set of verbs is stated in `AGENTS.md` ("Identity and the verb grammar") and
+implemented by `scripts/gh/lib/coord.ts`; this page explains each one. A change to the set
+changes all three in one cutover.
+
 ## The comment form
 
 ```markdown

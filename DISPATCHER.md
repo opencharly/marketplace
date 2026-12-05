@@ -123,7 +123,7 @@
 | The dsh / DeepSeek Harness CLI or web UI, the `dsh` / `dsh-web` candies, `~/.dsh`, the dsh web UI's launch-token + Host/Origin trust fence, `--trusted-host`, exposing dsh web over Tailscale (`tailscale serve`), or `charly dsh status` web health | `/charly-tools:dsh` |
 | `charly dsh` (status / profile list / plugin list) against a running deepseek-harness deployment, the compiled-in command:dsh plugin, or the `dsh:` check verb | `/charly-tools:dsh-cli` |
 | The dsh-TUI / dsh-tui terminal UI plugin (`@deepseek-harness-tui/dsh-tui`), the `dsh-tui` / `dst` launcher, the `dsh-tui` dsh profile, `DSH_TUI_NO_LAUNCHPAD`, the terminal:tmux channel, or the check-dsh-tui-pod bed | `/charly-tools:dsh-tui` |
-| Drafting a podcast or a two-host audio-overview script / A changelog digest or release-notes narration / Writing an episode for opencharly/news-podcast / Narrating landed change instead of making it / Gathering and proving the sources behind an episode (resolvers, receipts, gaps) | `/charly-tools:generate-podcast` |
+| Drafting a podcast or a two-host audio-overview script / A release digest or release-notes narration / Writing an episode for opencharly/news-podcast / Narrating landed change instead of making it / Gathering and proving the sources behind an episode (resolvers, receipts, gaps) | `/charly-tools:generate-podcast` |
 | CachyOS images / `cachyos*` / `charly-cachyos` workstation profile / `box/cachyos` submodule | `/charly-vm:cachyos-bootstrap-vm` |
 | Debian images / `debian*` / `box/debian` submodule | `/charly-vm:debian-debootstrap-vm` |
 | Ubuntu images / `ubuntu*` / `box/ubuntu` submodule | `/charly-vm:ubuntu-debootstrap-vm` |

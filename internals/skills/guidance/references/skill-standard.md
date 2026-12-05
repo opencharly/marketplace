@@ -88,8 +88,8 @@ subject and never restates that skill or the rulebook. Budget: 150 lines.
 - **`triggers:` is configuration.** Its proof is the emitted dispatcher row
   (`/charly-internals:marketplace`), not a parse check.
 
-## The gate
+## How it is checked
 
-`node scripts/check-guidance.mjs skill-shape [--root <repo>]`: frontmatter and directory name agree, the
+A reader checks it with the review (`review.md`): frontmatter and directory name agree, the
 five sections exist in order, the budgets hold, every listed reference exists and every
 reference file is listed, the cold-reader tasks are present.

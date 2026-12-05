@@ -45,7 +45,7 @@ change (C6), and replace every copy elsewhere with a pointer.
 - Every Rule and Procedure row maps to exactly one new location.
 - The cold-reader run on the new text passes everything the baseline passed.
 - A claim-keyed grep for each old name and each moved topic finds only the owner and pointers.
-- The gates pass (`charly task guidance-audit`).
+- The review (`review.md`) finds nothing on the new text.
 
 ## 6. Land
 

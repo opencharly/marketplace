@@ -24,28 +24,6 @@
       "category": "commands"
     },
     {
-      "name": "charly-agentteams",
-      "source": "./agentteams",
-      "description": "Self-contained skills for the AgentTeams multi-agent stack (CachyOS base): the decomposed agentteams box — minio, matrix/tuwunel, element, higress, controller — on pod and vm substrates, plus the compiled-in `charly agentteams` management CLI.",
-      "author": {
-        "name": "opencharly"
-      },
-      "homepage": "https://github.com/opencharly/charly",
-      "repository": "https://github.com/opencharly/marketplace",
-      "license": "MIT",
-      "keywords": [
-        "charly",
-        "agentteams",
-        "multi-agent",
-        "matrix",
-        "higress",
-        "minio",
-        "controller",
-        "openclaw"
-      ],
-      "category": "images"
-    },
-    {
       "name": "charly-ai-toolkit",
       "source": "./ai-toolkit",
       "description": "Self-contained skills for the Ostris AI Toolkit diffusion-training pod: the GUI/CLI trainer and the Z-Image LoRA path.",
@@ -321,23 +299,6 @@
         "acceptance"
       ],
       "category": "commands"
-    },
-    {
-      "name": "charly-filebrowser",
-      "source": "./filebrowser",
-      "description": "Self-contained skills for the filebrowser image (web-based file management on top of an charly volume).",
-      "author": {
-        "name": "opencharly"
-      },
-      "homepage": "https://github.com/opencharly/charly",
-      "repository": "https://github.com/opencharly/marketplace",
-      "license": "MIT",
-      "keywords": [
-        "charly",
-        "filebrowser",
-        "files"
-      ],
-      "category": "images"
     },
     {
       "name": "charly-fireactions",
@@ -767,34 +728,6 @@
         "cli",
         "tools",
         "utilities"
-      ],
-      "category": "images"
-    },
-    {
-      "name": "charly-versa",
-      "source": "./versa",
-      "description": "Self-contained skills + MCP wiring for the versa image — a marimo notebook environment (marimo + Airflow + OSM/GTFS analytics + martin vector tiles + five PMTiles generation pipelines: tippecanoe / gpq-tiles / DuckDB ST_AsMVT / DuckDB → freestiler / Shortbread-via-Tilemaker, plus PMTiles Viewer SPA on port 28001 + VersaTiles Frontend on port 28002 + versatiles serve as second tile server on port 28090). Ships marimo (port 22718) and airflow (port 29999) MCP servers.",
-      "author": {
-        "name": "opencharly"
-      },
-      "homepage": "https://github.com/opencharly/charly",
-      "repository": "https://github.com/opencharly/marketplace",
-      "license": "MIT",
-      "keywords": [
-        "charly",
-        "marimo",
-        "airflow",
-        "notebook",
-        "geo",
-        "pmtiles",
-        "gpq-tiles",
-        "freestiler",
-        "shortbread",
-        "versatiles",
-        "versatiles-fonts",
-        "maplibre-versatiles-styler",
-        "tilemaker",
-        "mcp"
       ],
       "category": "images"
     },

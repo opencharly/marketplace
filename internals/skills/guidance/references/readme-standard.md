@@ -17,9 +17,10 @@ It is not the manual (the docs site), not the rulebook (`AGENTS.md`), and not a 
 
 ## One description of OpenCharly
 
-The product is described in one voice. The umbrella's `brand/` holds it once: the tagline's
-surfaces in `brand/surfaces.tsv` (held by `scripts/check-brand.py`) and the README footer in
-`brand/readme-footer.md`. A README never paraphrases either.
+The product is described in one voice. The tagline's one source is the product README
+(`charly/README.md`), and the README footer's is the umbrella's `brand/readme-footer.md`. A
+README never paraphrases either; a change to the tagline changes every page that carries it in
+the same cutover.
 
 ## A subrepo README — about 60 lines
 
@@ -67,8 +68,7 @@ In this order:
 **Never in the umbrella README:** a product walkthrough (docs site), the org tables
 (`ORG-MAP.md`), where guidance belongs (`/charly-internals:guidance`), rules for agents.
 
-## The gate
+## How it is checked
 
-`node scripts/check-guidance.mjs readme --root <repo> --umbrella <umbrella>`: the title, the
-sections in order with no other, the `## OpenCharly` block equal to the registered footer
-(`brand/readme-footer.md` in the umbrella), the budget.
+A reader checks it with the review (`review.md`): the title, the sections in order with no
+other, the `## OpenCharly` block equal to `brand/readme-footer.md` in the umbrella, the budget.

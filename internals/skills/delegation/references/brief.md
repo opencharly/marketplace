@@ -13,7 +13,10 @@ plan the task for yourself.
    has left its brief.
 3. **The exact scope**: the files, the edits, the commands, and what is out of bounds — other
    sessions' artifacts, pushes, threads.
-4. **The worktree**: its absolute path and branch.
+4. **The worktree and the worker's temp**: the worktree's absolute path and branch, the
+   worker's own short on-disk `TMPDIR`/`GOTMPDIR` and its `/var/tmp/<slug>/` for large
+   artifacts — never a directory under `/tmp` (`/charly-internals:session`, Command hygiene) —
+   and that the worker deletes both when its work has merged.
 5. **The deliverable and its acceptance**: the artifact, the gate that proves it, and the form
    of the report — commands, outputs and exit codes verbatim.
 6. **The pre-push self-audit** (`/charly-internals:git-workflow`), when the worker prepares a

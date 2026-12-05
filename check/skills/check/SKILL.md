@@ -159,6 +159,63 @@ reads as a satisfied one in the summary.
   0 skipped` is the line to look for; a bed that reports skips has not proven what you are claiming it proved.
 - **when a variable genuinely is needed, use the bed's declared `var:` mechanism** so the value is resolvable at the
   point the step runs.
+## The core check box — one per distro, composed from `distro-core`
+
+*Every distro repository has exactly one core check box, `check-<distro>-core`, and all five run the same checks: the
+`distro-core` candy in this repo (`candy/distro-core`).*
+
+- **The box writes no plan of its own.** It is a `disposable: true` VM built from the distro's VM recipe.
+  Its `add_candy:` is `distro-core` at its release tag, plus `plugin-deploy-vm`. The VM deploy substrate must be in the
+  box's own candy closure, and the `plugin-deploy-vm` release the box pins must run the walk and the rebuild under the
+  deploy's options. A distro-specific check goes in another box, never in the core box.
+- **A core box pins a released `distro-core` tag, never a branch or a sha.** A candy that is only on a local branch
+  protects nothing: no box can compose it. Land `distro-core` first, then the boxes pin its tag (producer first).
+- **It proves the build under test, not a published charly** (D-CHK-4). `core-charly-is-the-build` compares the guest's
+  `charly version` with `${CHARLY_VERSION}`, which kit's runtime resolver stamps from the dispatching binary.
+  `core-charly-repo-configured` proves the repository the build replaced is still configured. A core box passes only on a
+  charly whose package vocabulary configures a build-only section's repository without installing from it, and whose
+  sdk keeps that repository configured in a check instance while it installs the build under test. Without the sdk
+  half the build section's repository is not configured, and `core-charly-repo-configured` fails. Without the
+  vocabulary half pac's charly repository is also a system-upgrade source, and the deploy warns
+  `charly: local (…) is newer than charly (…)`.
+- **A change to `distro-core` is proven where it is composed:** `charly check run check-<distro>-core` on each distro
+  whose VM recipe builds today. This repo has no bed of its own for it.
+- **Every distro repo's `AGENTS.md` carries this section verbatim, with `<distro>` replaced by the distro's name**
+  (`check-arch-core` in a name, `Arch` in prose), so all five state the same gate and each names its own box:
+
+```markdown
+## The core check box
+
+`check-<distro>-core` is this repository's one core check box. Every distro repository has
+exactly one, under the same name pattern (`check-arch-core`, `check-cachyos-core`,
+`check-debian-core`, `check-fedora-core`, `check-ubuntu-core`), and all five run the same
+checks: none of them writes a check of its own — each composes the shared `distro-core` candy
+(opencharly/layer-charly-check, `candy/distro-core`), and the checks are that candy's.
+
+Run it with:
+
+    charly check run check-<distro>-core
+
+It is the required C11 gate for every runtime change to this repository — a box, a candy, a VM,
+a builder, a package or a `default:` value. A change that touches only prose runs the
+documentation-only change class instead (`/charly-check:check`, "the R10 gate by change class").
+
+The box's VM is built from <distro>'s VM recipe, so a run first proves that the recipe builds
+and boots. On that fresh disposable VM it then proves:
+
+1. charly is installed as <distro>'s own package and `/usr/bin/charly` runs;
+2. the installed charly is the build under test (`charly version` equals the build's own);
+3. the charly package repository stays configured (the build replaced only the package);
+4. the welded command plugins work with no project (`charly doctor` prints its summary);
+5. a package from <distro>'s own repository installs and runs;
+6. the deployment answers on its derived publication, never on a fixed port;
+7. after the fresh `charly update` rebuild, checks 1–6 pass again.
+
+Every other check box in this repository proves something specific to <distro>. Those boxes are
+extras: run the one whose surface a change touches, in addition to `check-<distro>-core`, never
+instead of it.
+```
+
 ## Quick Reference
 
 | Action | Command | Description |

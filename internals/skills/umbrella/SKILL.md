@@ -61,7 +61,7 @@ the gates read. `CHARLY_INIT_PATHS=<a,b>` adds named paths; `CHARLY_INIT_MODE=al
 | Does each checkout match its recorded gitlink, and do the edges hold? | `charly task pin-check` | the tree is internally coherent |
 | Is each pin at the tip its branch declares? | `charly task pins --param MODE=currency` | every pin is current, or the order in which it can become so |
 | All of it, plus the remote branch audit | `charly task verify` | the tree may be pushed; this is the umbrella's gate |
-| Does `ORG-MAP.md` match `.gitmodules`? | `charly task org-map` | those two agree — not that the org is covered |
+| Is every org repo pinned? | `gh repo list opencharly --limit 2000 --json name,isFork,isArchived`, read against `.gitmodules` | the org is covered |
 
 **Move the pins** (after a producer merged, or to catch up)
 
@@ -93,7 +93,6 @@ removes only what is proven merged and skips a worktree with modified tracked fi
 | The pre-push gate: a module store "does not hold that commit" | The gate judges every declared path; the worktree holds the working set | `git submodule update --init -- ':(literal)<path>'` for each path it names |
 | `ff` reports a path it could not stage | Another git command took the index lock mid-wave | Ask currency (`charly task pins --param MODE=currency`); re-run the wave alone |
 | A bed builds old source after a merge | A merged gitlink does not move the checkout | `git -C <worktree> submodule update --checkout -- ':(literal)<path>'` |
-| `org-map` is green and a repo is still missing | It never reads the org | Compare `gh repo list opencharly --limit 2000 --json name,isFork,isArchived` with `.gitmodules` |
 | Local `main` cannot fast-forward | It diverged | Stop and RCA; never reset it |
 
 ## References

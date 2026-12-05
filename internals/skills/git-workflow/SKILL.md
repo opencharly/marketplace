@@ -68,13 +68,10 @@ sessions and the watcher are `/charly-internals:coordination`.
    git -C <worktree> commit --amend -F <message-file>
    ```
 
-5. **Write the body** (`references/pr-body.md`) for the head as it now stands, then lint it
-   (both commands from the root of an umbrella checkout):
-
-   ```sh
-   git -C <worktree> rev-parse HEAD
-   python3 marketplace/scripts/pr_body_lint.py <body.md> --repo <worktree>
-   ```
+5. **Write the body** (`references/pr-body.md`) for the head as it now stands — the head is
+   `git -C <worktree> rev-parse HEAD` — then read it once against that reference's list, as the
+   validator will: every section present, every pasted id the full output of its command, every
+   claim backed by the output beside it.
 
 6. **Push, and open the pull request:**
 

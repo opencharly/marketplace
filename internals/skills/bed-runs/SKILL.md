@@ -45,7 +45,8 @@ gate a change class needs: `/charly-check:check`.
    host has installed: it never tests a worktree.
 2. **Build the binary** when the Go source changed: `./charly/scripts/bootstrap-charly.sh`.
 3. **Check the name is free**, on the host and in every worktree's in-flight runs.
-4. **Launch it as a managed background command**, from the worktree root:
+4. **Launch it as a managed background command**, from the worktree root, with `TMPDIR` on
+   disk (`/charly-internals:session`, Command hygiene) — the engine's image copies follow it:
 
    ```sh
    PATH="$PWD/charly/bin:$PATH" ./charly/bin/charly check run <bed> > <log> 2>&1; echo "rc=$?" >> <log>

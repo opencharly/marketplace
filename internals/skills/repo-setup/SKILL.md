@@ -37,7 +37,7 @@ merges without a tag or without the required check.
 1. **Choose the class, then the name.** What is the entity — a candy, an image, a VM, a plugin,
    a service, a packaging repo, a distro family, a product family? Which family is it in (the
    family word is also its skill namespace)? Which repo owns it? `ORG-MAP.md` shows each class
-   and what it holds; `charly task org-map` checks it.
+   and what it holds.
 2. **Create the repo empty and non-fork**: `gh repo create opencharly/<name> --public`, with no
    README, licence or initial commit.
 3. **Push one throwaway seed branch** that carries nothing you will ship:
@@ -65,7 +65,8 @@ merges without a tag or without the required check.
    git config -f .gitmodules submodule.<path>.branch main
    ```
 
-   plus its `import:` key if it defines entities, and its row in `ORG-MAP.md`.
+   plus its `import:` key if it defines entities, and its row in `ORG-MAP.md` — in the section
+   of its class, sorted, with that section's `N repos` line moved with it.
 8. **Verify**: `gh label list -R opencharly/<name> --limit 100` shows every `category:`, `type:`
    and `basis:` label; the first merged pull request is tagged; `./charly/bin/charly task
    verify` passes in the umbrella.

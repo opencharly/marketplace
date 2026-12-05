@@ -50,7 +50,9 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    first list the original's behaviour per class — each lifecycle step for each kind of target —
    and show the relocated code does the same for each: a generic fallback that mishandles one
    special class passes every unit test.
-5. **Sweep the references**, by identifier and by claim, in every repo the name reached.
+5. **Sweep the references**, by identifier and by claim, in every repo the name reached. The
+   sweep is yours and the validator judges it; no script keeps a retired claim retired, because
+   a claim is recognised by what it says, not by its words.
 6. **Run the acceptance gate once, on the final tree**, with a bed for each special class the
    change touches. If anything fails: fix it in the same tree and run the whole gate again.
 7. **Land it** with a `!` in the subject and the breaking-change answer in the body

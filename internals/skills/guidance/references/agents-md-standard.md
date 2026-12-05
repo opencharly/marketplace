@@ -43,7 +43,7 @@ A restated Part I rule or C-rule text; the coordination verbs; PR-body, landing 
 rules; harness configuration; skill content; a description of what the repo is (that is the
 README); history. A rule every repo needs is a PR to the umbrella, not a local copy.
 
-## The gate
+## How it is checked
 
-`node scripts/check-guidance.mjs agents-md --root <repo>`: the title, the header block, the sections in order,
-no C-rule definition line, no verb table, the budget.
+A reader checks it with the review (`review.md`): the title, the header block, the sections in
+order, no C-rule definition line, no verb table, the budget.
