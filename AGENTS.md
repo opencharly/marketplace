@@ -32,7 +32,7 @@ Canonical files:
 
 - `/charly-internals:marketplace` — how the corpus is generated, refreshed and
   consumed; the ownership split; the deploy drift gate; per-harness caching.
-- `/charly-internals:skills` — skill authoring/maintenance: edit the OWNING
+- `/charly-internals:guidance` — skill authoring and maintenance: edit the OWNING
   repo's `skill:` entity, then regenerate; where content belongs.
 
 ## Build / validate / test

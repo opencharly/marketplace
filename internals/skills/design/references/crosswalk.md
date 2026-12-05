@@ -17,5 +17,5 @@ document, and this file copies neither.
 | SDD — CUE before code | D-LAW-4 (schema first), D-SCH-1, DESIGN §10 and §13 | every shape is one CUE definition, and Go is generated from it |
 | Clean Architecture — core is a plugin host | D-LAW-3, D-LAW-8, DESIGN §3.1 | concrete kinds, verbs and capabilities live in plugins, as rows of a mechanism |
 | Repo classes and naming | DESIGN §24 (D-REPO-1..3) | a repository is a unit of ownership and release, and one concept's plugin lives in one repository |
-| History in `git log` | D-CODE-4 | comments and docs describe present code; history is the squash commit of each merged PR, at its tag |
+| Present state only | D-CODE-4 | comments and docs describe the present code; history lives in the PR body, which the squash commit on `main` carries |
 | C8 — prove behaviour | D-PAT-4 | every rule is enforced by the schema with a negative case, or indexed in DESIGN §12.4 with its proof |

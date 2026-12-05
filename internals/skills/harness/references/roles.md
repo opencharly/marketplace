@@ -37,7 +37,7 @@ common fallback, and the way a worker loads a skill.
 **The substitutes, where a cell is "—"**
 
 - **Question for the keeper** → post the question as a `STATUS` on the claimed issue, addressed
-  `to: keeper`, with the choices and the recommendation; the watcher wakes the session on
+  `--to keeper`, the choices and the recommendation; the watcher wakes the session on
   the answer. This is also the durable copy on every harness.
 - **Ledger** → `node scripts/gh/cli.ts ledger read | add | done | reconcile --agent <slug>`:
   a file in the clone's git directory, keyed by the work slug.

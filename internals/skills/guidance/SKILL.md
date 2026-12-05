@@ -17,7 +17,7 @@ and whenever you must decide where a new fact belongs.
 
 1. **Present state only.** Text describes what IS — the behaviour, the rule, and the reasoning
    behind it — in the present tense, true of the tree it ships in. History has one home: the PR
-   body, which becomes the squash commit's message in `git log`. A reader who never saw an earlier version must
+   body, which the squash commit on `main` carries. A reader who never saw an earlier version must
    lose nothing.
 2. **Outdated text is a rulebook violation.** A statement the current code, config or schema
    contradicts is a C1 finding. Decide which side is wrong first: a product defect is fixed in
@@ -83,6 +83,7 @@ reader-facing page follows `references/review.md`.
 | A cold reader fails a task | The text omits a step or orders it badly | Fix the text, then re-run with a NEW reader |
 | The present-state gate flags a sentence that is true today | The sentence is phrased as a story | Restate it as a present fact with its reason |
 | Two skills both need a topic | The boundary is in the wrong place | One owns it; the other points — or the topic is its own skill |
+| A gate fails on a file you moved, renamed or deleted (the governance register in `opencharly/.github`, a verb-set or pin-verb surface list) | The gate reads guidance by path | Move its rows to the file that states the claim on both main and your tree, in the gate's own repo first; run it with `--root` on both trees before either lands |
 
 ## References
 

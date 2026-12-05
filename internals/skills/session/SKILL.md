@@ -18,7 +18,7 @@ or picking the work back up after an interruption or a compaction.
 1. **You are WORKING while the ledger holds anything you can act on.** A report, a summary, a
    spent budget, "out of scope" and silence are never the end of a task.
 2. **WAITING needs all three**: every open item depends on an external event; the ONE watcher
-   is armed over everything you own; nothing else is actionable — no unanswered comment, no
+   is armed over everything you own; nothing else is actionable — no comment addressed to you left unhandled, no
    ready issue of the work order, no close-out step.
 3. **STOPPED has two forms only**: done — fully solved, fully upstreamed, closed out — or a
    question for the keeper from the rulebook's closed list, once nothing else is actionable.
@@ -40,14 +40,14 @@ or picking the work back up after an interruption or a compaction.
 
 1. **Start.** Load the skills (C0). Choose the work slug: it names the branch (`feat/<slug>`)
    and the worktree (`.worktrees/<slug>/`), so after a compaction the path you stand in gives
-   it back. Every `cli.ts` command takes it as `--agent <slug>` and runs from the umbrella
-   worktree's root; a harness that sets a session environment exports it once as
+   it back. Every `cli.ts` command takes it as `--agent <slug>` and runs from the root of an umbrella
+   checkout — the clone itself before your worktree exists and after you removed it; a harness that sets a session environment exports it once as
    `COORD_AGENT` (a shell variable set in one tool call is gone in the next).
 2. **Rebuild the ledger from live state** — on a fresh start and after every interruption:
 
    ```sh
    node scripts/gh/cli.ts ledger reconcile --agent <slug>   # adds everything you own on GitHub; keeps the rest
-   node scripts/gh/cli.ts inbox --agent <slug>              # unanswered comments come before your own work
+   node scripts/gh/cli.ts inbox --agent <slug>              # comments addressed To: you come before your own work
    ```
 
    A harness with a durable todo primitive keeps the ledger there; the file ledger is the same
@@ -67,8 +67,8 @@ or picking the work back up after an interruption or a compaction.
    ```
 
 5. **Before a wait or a stop**, ask the same question the harness's stop control asks. It
-   exits 0 when the turn may end, and otherwise names what is unwatched, unanswered or not
-   closed out, with the command to run:
+   exits 0 when the turn may end, and otherwise names what is unwatched, addressed to you and
+   unhandled, or not closed out, with the command to run:
 
    ```sh
    node scripts/gh/cli.ts session stop --agent <slug>
@@ -84,6 +84,16 @@ or picking the work back up after an interruption or a compaction.
 
 - **Bound every output.** `grep -m N`, never `grep | head`: broken pipes flood the output.
   Redirect a large output to a file and read it in bounded pieces.
+- **Scratch lives in the session's own scratch directory, never loose in `/tmp`.** `/tmp` is
+  one quota shared by every session and every charly run on the host, so a stray `mktemp -d`
+  or log stays until someone else's run fails for lack of space. The session-end control
+  removes the session's scratch directory (`node scripts/gh/cli.ts session end`); anything
+  that must outlive the session belongs in a worktree or an issue.
+- **Delete a large output once it has been read**: keep the bounded excerpt the evidence
+  needs, not the log behind it.
+- **A script or gate that needs temps makes ONE root and removes it on every exit** — the
+  normal end, an early exit and a signal — with `TMPDIR` pointed at it, so the processes it
+  spawns land there too.
 - **A piped exit code is not the command's.** Capture the command's own status
   (`cmd > log 2>&1; echo rc=$?`).
 - **Never re-issue the same diagnostic in a loop** — change the approach.
@@ -115,7 +125,7 @@ continues in a new goal sized to it, with the ledger current.
 | Symptom | Cause | The ONE action |
 |---|---|---|
 | You are about to write a summary and end the turn | The ledger still has an actionable entry | Do the entry |
-| A stop is refused by the harness's stop control | Something you own is unwatched, unanswered or not closed out | Run the command it prints |
+| A stop is refused by the harness's stop control | Something you own is unwatched, addressed to you and unhandled, or not closed out | Run the command it prints; a comment that asks nothing is marked read, never answered |
 | The stop control says an item is unwatched right after you armed the watcher | The watcher records its items once it has read GitHub and printed its `ARM` lines | Wait for the `ARM` lines, then ask again |
 | After a compaction you do not know what is in flight | The ledger was kept in your head | Step 2: reconcile from GitHub, then read the ledger |
 | A wake arrives mid-task | — | Add it to the ledger, finish the step in hand if it is atomic, then act on the wake |

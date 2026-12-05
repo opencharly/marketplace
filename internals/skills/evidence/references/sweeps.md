@@ -26,9 +26,16 @@ prose about it stale. A sweep finds both.
   when a figure is a candidate count rather than an answer.
 - **Calibrate the pattern**: show it matching a known positive before trusting its empty result.
 - **Cross every repo the claim reached**, not the files the finding named. `git grep` does not
-  cross a gitlink: run it per repo, `git -C <repo> grep …`.
+  cross a gitlink: run it per repo, `git -C <repo> grep …`. For an org-wide claim, list the
+  org (`gh repo list opencharly --limit 1000 --no-archived`), clone each repo's tip into the
+  scratchpad, and grep the clones: the umbrella materializes only a working set, and GitHub
+  code search does not index every file, so neither one can back "no other repo".
 - **Count the surfaces before declaring it done**: a skill, a README, a comment in code, a
   schema comment, the PR body.
+- **Audit what a regeneration or a merge removed**, against the base the squash will land on:
+  `git diff --numstat origin/main...HEAD | awk '$2>$1'` lists every file that loses net lines,
+  and each loss must be one you made on purpose. Re-run it after every base merge: a revert
+  brought in by catching up is invisible against the old base.
 
 ## Hits are candidates
 

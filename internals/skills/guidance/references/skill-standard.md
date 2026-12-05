@@ -18,6 +18,10 @@ the skill says how to make it hold.
 | Is every topic in it owned here and nowhere else? | move the topic to its owner and point to it |
 | Would an agent act differently without it? | delete it |
 
+A top-level `charly` command has its own **command skill**, named for the command, in the repo
+that provides it; a concept that several commands or candies surface (an encrypted volume, a
+sidecar) is a **topic skill**, named for the concept, whose `description:` says it is one.
+
 ## What it contains
 
 - **Rules** — When / Do / Done when, plus one sentence of reasoning.
