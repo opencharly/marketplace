@@ -19,7 +19,7 @@ Plugins are sorted into **four use-case buckets**:
 | **commands** | "I want to run charly verbs" | `charly-agent`, `charly-authoring`, `charly-automation`, `charly-bpf`, `charly-build`, `charly-cache`, `charly-candy-cli`, `charly-cardwire`, `charly-check`, `charly-core`, `charly-feature`, `charly-pipeline`, `charly-pod-verbs`, `charly-review` |
 | **kind** | "I want to author the YAML schema for an entity" | `charly-image`, `charly-vm`, `charly-kubernetes`, `charly-local`, `charly-pod` |
 | **development** | "I'm a contributor working on the charly source code itself" | `charly-internals` |
-| **images** | "I want to deploy a specific image" | `charly-agentteams`, `charly-coder`, `charly-comfyui`, `charly-crabbox`, `charly-distros`, `charly-filebrowser`, `charly-hermes`, `charly-immich`, `charly-infrastructure`, `charly-languages`, `charly-ollama`, `charly-openclaw`, `charly-openwebui`, `charly-selkies`, `charly-tools`, `charly-versa` |
+| **images** | "I want to deploy a specific image" | `charly-coder`, `charly-comfyui`, `charly-crabbox`, `charly-distros`, `charly-hermes`, `charly-immich`, `charly-infrastructure`, `charly-languages`, `charly-ollama`, `charly-openclaw`, `charly-openwebui`, `charly-selkies`, `charly-tools` |
 
 The layout is **flat** — every plugin sits at `<family>/` (no `charly-` prefix in directory
 names). The `charly-` prefix lives exclusively in each `plugin.json`'s `name:` field, which
@@ -111,7 +111,6 @@ a corpus landing and the consumer's own PR.
 | Plugin | MCP server | Purpose |
 |---|---|---|
 | **charly-distros** | — | The distro image families (arch/cachyos/debian/fedora/ubuntu + their builders and bootstrap variants). |
-| **charly-agentteams** | — | The AgentTeams multi-agent stack box (CachyOS base): decomposed minio / matrix / element / higress / controller candies + the `charly agentteams` management CLI. |
 | **charly-crabbox** | — | The local Crabbox coordinator — remote software-testing/execution runtime (Node.js/PostgreSQL, supervised service on :8080 with `/v1/health` + `/v1/ready`). |
 | **charly-languages** | — | Language images. |
 | **charly-infrastructure** | — | Infrastructure services. |
@@ -119,13 +118,11 @@ a corpus landing and the consumer's own PR.
 | **charly-coder** | — | Coder dev images. |
 | **charly-selkies** | — | Selkies virtual-desktop streaming. |
 | **charly-openclaw** | — | OpenClaw. |
-| **charly-versa** | — | versa. |
 | **charly-ollama** | — | Ollama. |
 | **charly-openwebui** | — | Open WebUI. |
 | **charly-comfyui** | — | ComfyUI. |
 | **charly-immich** | — | Immich. |
 | **charly-hermes** | — | Hermes. |
-| **charly-filebrowser** | — | Filebrowser. |
 
 ## Contributing
 
