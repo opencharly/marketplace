@@ -24,11 +24,12 @@ All three, in this order:
 2. **The window elapses**: 60 minutes from that comment — never from an earlier silence —
    with no answer from the owner and no progress. The window is a floor: it may be extended,
    and any answer from the owner resets it. Shortening it needs the project's keeper. A takeover is
-   never an obligation: a session that only depends on the scope may keep waiting.
+   never an obligation for a session that only depends on the scope — it may keep waiting; a
+   work order that names the scope is the reason to start one.
 3. **The takeover comment, before any push**:
 
    ```sh
-   node scripts/gh/cli.ts comment TAKING_OVER <item> --assign \
+   node scripts/gh/cli.ts comment TAKING_OVER <item> --to <owner-slug> --assign \
      --body "authority: window-expired — no answer and no validator run since <comment-url>."
    ```
 
@@ -40,7 +41,8 @@ addressed to you; `authority: operator` cites the keeper's comment.
 A PR may close without landing: the validator closes it at the blocking verdict that reaches
 the repo's limit (`gh variable list --repo <owner>/<repo>` shows
 `AI_REVIEW_AUTO_CLOSE_AFTER`), or its premise is withdrawn. When the work continues in a new
-PR, four surfaces say so:
+PR, the successor is opened first — a `feat/` branch off fresh `origin/main` carrying the work
+— so every comment below can name it, and four surfaces say so:
 
 1. **The closed PR**: `RESOLVED`, naming the successor and why it closed; nobody acts on the closed
    thread.

@@ -62,7 +62,7 @@ In this order:
    the maintenance verbs, enabling an agent harness. Every command runs as written.
 3. **How the org is laid out** — one paragraph and a link to `ORG-MAP.md`.
 4. **Where to go next** — the docs site, `AGENTS.md`, `GUIDANCE.md`, `DESIGN.md`, `VISION.md`,
-   `SOUL.md`, and `git log` for history.
+   `SOUL.md`, and `git log` on `main` for the history.
 
 **Never in the umbrella README:** a product walkthrough (docs site), the org tables
 (`ORG-MAP.md`), where guidance belongs (`/charly-internals:guidance`), rules for agents.

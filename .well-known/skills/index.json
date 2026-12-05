@@ -13,17 +13,6 @@
       ]
     },
     {
-      "name": "agents",
-      "files": [
-        "SKILL.md",
-        "references/agent-roster.md",
-        "references/hooks-and-lifecycle.md",
-        "references/orchestration-model.md",
-        "references/parallel-bed-testing.md",
-        "references/program-discipline.md"
-      ]
-    },
-    {
       "name": "ai-toolkit",
       "files": [
         "SKILL.md"
@@ -678,14 +667,11 @@
       "name": "git-workflow",
       "files": [
         "SKILL.md",
-        "references/branch-and-pr-loop.md",
-        "references/evidence-and-freshness.md",
-        "references/multi-repo-coordination.md",
-        "references/pin-intent-and-currency.md",
-        "references/pre-validator-self-audit.md",
-        "references/umbrella-mechanics.md",
-        "references/validator-and-calver.md",
-        "references/watch-and-wake.md"
+        "references/behind.md",
+        "references/close-out.md",
+        "references/cross-repo.md",
+        "references/pr-body.md",
+        "references/verdicts.md"
       ]
     },
     {
@@ -1298,7 +1284,8 @@
     {
       "name": "repo-setup",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/org-gate.md"
       ]
     },
     {
@@ -1386,12 +1373,6 @@
       ]
     },
     {
-      "name": "skills",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "socat",
       "files": [
         "SKILL.md"
@@ -1459,12 +1440,6 @@
     },
     {
       "name": "strata-layer",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "strict-policy",
       "files": [
         "SKILL.md"
       ]

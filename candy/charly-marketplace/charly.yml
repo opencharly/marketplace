@@ -192,7 +192,7 @@ charly-marketplace:
             # Codex rulebook budget in its harness-gate list (opencharly/opencharly#1416).
             # The range also carries #1397 (the `box-` and `cloud-` repo classes), which
             # moves `internals/skills/repo-setup/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.338.2050'
+            - '@github.com/opencharly/opencharly:v2026.339.0036'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
@@ -200,7 +200,7 @@ charly-marketplace:
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
             - '@github.com/opencharly/spec:v0.2026338.116'
-            - '@github.com/opencharly/sdk:v0.2026338.532'
+            - '@github.com/opencharly/sdk:v0.2026339.4'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
             # The `build` family's fifteen skills used to live in `layer-charly-build`.

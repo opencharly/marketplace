@@ -78,9 +78,11 @@ filed, when the project's keeper names a label combination to work through, and 
    ```
 
    `--dry-run` prints the body first. The org issue form is the same contract for a person.
-4. **Post the plan and watch.** The first `STATUS` names the slice, the candidates, the chosen
-   approach and the DESIGN requirements it conforms to. The claimed issue is in the watch set
-   from this moment: `node scripts/gh/cli.ts watch --owned`.
+4. **Watch, then post the plan.** The claimed issue is in the watch set from the claim:
+   `node scripts/gh/cli.ts watch --owned`. The first `STATUS` after the claim is the plan,
+   posted once RCA, spike and the design pass have produced it and before the first
+   implementation edit: the slice, the candidates, the chosen approach and the DESIGN
+   requirements it conforms to.
 5. **Reference it from the PR**: `Closes <owner>/<repo>#<n>` as plain text. A reference inside
    backticks is code to GitHub and closes nothing.
 6. **Close it after the merge** — step 2 of close-out, whose other steps are in

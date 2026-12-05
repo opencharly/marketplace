@@ -27,11 +27,18 @@ item it leaves out. To read a thread in full: `gh issue view <n> --repo <owner>/
 1. **Arm** before the wait, as the harness's managed background command — never `&`, `nohup`
    or `disown`: a detached process wakes no one. No `--events`: every event is the default,
    because the one question a narrowed watch gets wrong is which event matters.
-2. **Wake**: the one output line names what changed and carries the item's full state.
+2. **Wake**: the one output line names ONE change and carries that item's full state. Other
+   items may need you at the same moment — the watch ends on the first event — so the wake is
+   never the whole picture.
 3. **Act** — the table below — and answer on the thread.
 4. **Re-arm in the same turn** with `--no-arm-wake`, so a state already reported does not wake
-   you again. Arming the same watch replaces the running one. The owned set is re-derived at
-   every arm, so the list follows the work.
+   you again — and **read the whole arm report it prints, every time**. Under `--no-arm-wake` an
+   item that already needs you (on what you own: a `BLOCK` or `INCONCLUSIVE` verdict, `BEHIND`,
+   `DIRTY`, a failing check, a `PASS` that is not landing; on what you only wait on: a stall) is
+   reported ONLY there, never as a wake; the `NEEDS-YOU` line names every such item. Each one is
+   open work: act on it before you wait.
+   Arming the same watch replaces the running one. The owned set is re-derived at every arm, so
+   the list follows the work.
 
 One watcher per session: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'` shows exactly one.
 A bed or a long command is not a watch item — it is its own managed background job, its exit
@@ -41,7 +48,7 @@ status captured; a file, log or stream is the harness's monitor.
 
 | Wake | The ONE action |
 |---|---|
-| `MERGED` | Proceed to close-out; tell the thread that waited on it. A wait on a TAG ends when the tag exists (`git ls-remote --tags origin`), which follows the merge |
+| `MERGED` | Proceed to close-out; post `CLEARED` on both threads of every wait or hold the merge ends. A wait on a TAG ends when the tag exists (`git ls-remote --tags origin`), which follows the merge |
 | `CLOSED` (a PR) | It did not land: find its successor |
 | `CLOSED` (an issue) | Read its closing comment for the resolution or where the work went |
 | `VERDICT … PASS` | Nothing to fix; keep watching until `MERGED` |
@@ -50,11 +57,12 @@ status captured; a file, log or stream is the harness's monitor.
 | `MERGE … BEHIND` / `DIRTY` | Take the base in as ONE local act: merge, re-gate, re-key the body, push once |
 | `MERGE … auto-merge DISARMED` | Read the PR and its checks: something removed the arm |
 | `CHECKS` | Read the failing run in full; fix it, or RCA it if it is not your change's |
-| `COMMENT` | Read the comment in full and answer on its thread — before any other work |
+| `COMMENT` | Read the comment in full before any other work. Answer on its thread only when it is addressed `To:` you and asks something; otherwise mark it read (`inbox --read <id>`) and post nothing |
 | `LANDING` | A PASS that does not merge: one empty re-trigger commit, the body re-keyed to it |
-| `STALL` | A takeover candidate: `takeover.md` |
+| `STALL` | Nothing moved on it for the window. On a scope you need and its owner has not answered you: a takeover candidate (`takeover.md`). On a thread you only wait on: nothing to post — the wake tells you the wait continues. A thread you claimed, opened or HOLD never raises it: its quiet is yours |
 | `TIMEOUT` | Your own deadline passed: act on it (the takeover, the question for the keeper) |
 | `ARM` | The item already needed you when you armed: act as for its state |
+| `NEEDS-YOU` (stderr, at a `--no-arm-wake` re-arm) | Every item it names already needs you and will not wake you: act on each as for its state, before you wait |
 
 A wake that starts a new turn is an ADDITION to the ledger, never a reset
 (`/charly-internals:session`).

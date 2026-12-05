@@ -2,8 +2,9 @@
 
 # Present state only
 
-Every doc, skill, rulebook, README, schema comment, code comment and script header describes the
-tree it ships in. The PR body is the only place that says what changed.
+Every doc, skill, rulebook, README, schema comment, code comment, script header and comment in
+a data file (a `.tsv`, a `.yml`, a register) describes the tree it ships in; no prose gate scans
+a data file's comments, so the author checks them. The PR body is the only place that says what changed.
 
 ## What the text says
 
@@ -50,9 +51,9 @@ A statement the tree contradicts is a violation of this rule, wherever it stands
 ## Where history goes
 
 The PR body: what changed, why, what it replaced, the incident and its evidence, the numbers
-measured. The squash merge makes it the commit's message on the default branch, and
-`tag-on-merge` tags that commit. An issue carries the RCA that led to it. Nothing in `git log`
-is guidance, and nobody is asked to read it to do their work.
+measured. The squash commit on `main` carries it, at its merge tag (D-CODE-4). An issue carries
+the RCA that led to it. Nothing in `git log` is guidance, and nobody is asked to read it to do
+their work.
 
 ## The gate
 
