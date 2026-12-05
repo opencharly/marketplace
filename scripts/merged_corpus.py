@@ -38,7 +38,7 @@ def corpus_dir() -> Path:
         ) from e
     out = Path(tempfile.mkdtemp(prefix="merged-corpus-"))
     # The one creator is the one owner: remove the extraction tree when this process
-    # exits, so a corpus reader leaves nothing in TMPDIR (opencharly/marketplace#701).
+    # exits, so a corpus reader leaves nothing in TMPDIR.
     atexit.register(shutil.rmtree, out, ignore_errors=True)
     with tarfile.open(fileobj=BytesIO(data)) as tar:
         tar.extractall(out, filter="data")
