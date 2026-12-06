@@ -234,7 +234,7 @@ charly-marketplace:
             # `--stage-parallelism` (opencharly/plugin-box#66 renamed the flag; the old tag
             # still published the pre-rename prose). The projection of this pin therefore
             # changes in this commit.
-            - '@github.com/opencharly/layer-charly-check:v2026.339.1253'
+            - '@github.com/opencharly/layer-charly-check:v2026.339.2310'
             # The Strata POD's split (opencharly/opencharly#1174): `layer-strata` now carries only
             # the ENGINE LAYER (`candy/strata`) and the `strata-layer` skill beside it, and the POD
             # — the image, the bed and the BOX SKILL — is `pod-strata`. Both are named here, and
@@ -332,7 +332,7 @@ charly-marketplace:
             - '@github.com/opencharly/layer-cue:v2026.338.1030'
             - '@github.com/opencharly/layer-direnv:v2026.338.1038'
             - '@github.com/opencharly/layer-desktop-fonts:v2026.338.0832'
-            - '@github.com/opencharly/layer-dev-tools:v2026.338.1133'
+            - '@github.com/opencharly/layer-dev-tools:v2026.339.2309'
             - '@github.com/opencharly/layer-devops-tools:v2026.338.0910'
             - '@github.com/opencharly/layer-workspace-mount:v2026.338.1009'
             - '@github.com/opencharly/layer-xterm:v2026.338.1308'
@@ -394,7 +394,7 @@ charly-marketplace:
             # umbrella gate `scripts/check-harness-config.mjs` check 12.
             - '@github.com/opencharly/layer-qdrant:v2026.338.0932'
             - '@github.com/opencharly/plugin-qdrant/candy/plugin-qdrant:v2026.338.0930'
-            - '@github.com/opencharly/plugin-kubevirt/candy/plugin-kubevirt:v2026.338.0849'
+            - '@github.com/opencharly/plugin-kubevirt/candy/plugin-kubevirt:v2026.339.2256'
             # plugin-kube owns the `kubernetes` and `check-k8s` family skills. A
             # DIRECT ref, for the reason recorded above for plugin-mise/openclaw/
             # media: without one the corpus published those two bodies from
@@ -464,7 +464,7 @@ charly-marketplace:
             # a direct pin at the tag each repo's own merge minted.
             - '@github.com/opencharly/plugin-record:v2026.338.0951'
             - '@github.com/opencharly/plugin-spice:v2026.338.0842'
-            - '@github.com/opencharly/plugin-generate-podcast/candy/plugin-generate-podcast:v2026.338.1302'
+            - '@github.com/opencharly/plugin-generate-podcast/candy/plugin-generate-podcast:v2026.339.2256'
             # The KDE desktop line, restored after umbrella#1295 retired it and the operator's
             # 2026-11-26 decision kept building on it — plus the new pod that carries the full CDP
             # surface. `kde-nested`'s skill rides pod-kde-vnc's closure (its session candy requires

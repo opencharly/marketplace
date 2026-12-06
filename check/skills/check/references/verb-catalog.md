@@ -234,7 +234,7 @@ An in-container `command:` script (`in_container: true`, the default) is
 delivered to the pod shell over a stdin heredoc (`NestedExecutor.wrapWithJump`,
 "stdin-attached exec"). The runner wraps every such script in
 `{ <script>; } </dev/null` (`wrapContainerCommand`, `charly/checkrun.go`) so a
-subcommand that reads stdin — `adb shell`, `ssh`, `read`, `cat` — cannot consume
+subcommand that reads stdin — `ssh`, `read`, `cat` — cannot consume
 the rest of the heredoc (the not-yet-run script lines, which would otherwise
 truncate the check to its first command). Authors write plain multi-line
 scripts; no per-call-site `</dev/null` is needed. Host-side `command:`
