@@ -28,13 +28,13 @@ charly-marketplace:
             # The distro-* image families own their OS/base skills (relocated from the
             # layer-charly-distros concept aggregator — this pin is the corpus source for
             # them). distro-arch is the first pinned; the rest follow in the same wave.
-            - '@github.com/opencharly/distro-arch:v2026.338.0953'
+            - '@github.com/opencharly/distro-arch:v2026.340.1142'
             # The remaining distro-* image families own their OS/base skills too
             # (same wave as distro-arch).
-            - '@github.com/opencharly/distro-fedora:v2026.338.0826'
-            - '@github.com/opencharly/distro-cachyos:v2026.338.1054'
-            - '@github.com/opencharly/distro-debian:v2026.338.0348'
-            - '@github.com/opencharly/distro-ubuntu:v2026.338.0749'
+            - '@github.com/opencharly/distro-fedora:v2026.340.0715'
+            - '@github.com/opencharly/distro-cachyos:v2026.340.0953'
+            - '@github.com/opencharly/distro-debian:v2026.339.1424'
+            - '@github.com/opencharly/distro-ubuntu:v2026.340.1324'
             # charly ITSELF is a DIRECT corpus source (issue opencharly/sdk#468, landed by
             # opencharly/sdk#470). It publishes the four skills that describe its own code:
             # `go`, `go-quality`, `plugin` (family internals) and `charly-version` (family core).
@@ -49,7 +49,7 @@ charly-marketplace:
             # and `plugin`), which carry this pin's corrected `spec/schema/*.cue` trigger instead
             # of the carrier's stale `sdk/schema/*.cue` (`go-quality`'s trigger is identical at
             # both sources, so its row does not move).
-            - '@github.com/opencharly/charly:v2026.339.1120'
+            - '@github.com/opencharly/charly:v2026.340.1151'
             # --- the post-migration source set at this end of the list (opencharly/opencharly#600).
             #
             # ONE rule, stated here once for the whole set: a skill reachable ONLY through
@@ -96,7 +96,7 @@ charly-marketplace:
             # root), and the authored body's EOF byte is normalized so the source and its
             # projection agree byte for byte. The projection of this pin therefore changes
             # in this commit.
-            - '@github.com/opencharly/plugin-marketplace:v2026.339.0853'
+            - '@github.com/opencharly/plugin-marketplace:v2026.340.1307'
             - '@github.com/opencharly/plugin-deploy-vm:v2026.339.0308'
             # The UMBRELLA's OWN general-guidance skills (opencharly/opencharly#600,
             # AGENTS.md Part II #5): `agents`, `cutover-policy`, `root-cause-analyzer` have
@@ -199,8 +199,8 @@ charly-marketplace:
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026340.342'
-            - '@github.com/opencharly/sdk:v0.2026339.917'
+            - '@github.com/opencharly/spec:v0.2026340.1309'
+            - '@github.com/opencharly/sdk:v0.2026340.700'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
             # The `build` family's fifteen skills used to live in `layer-charly-build`.
@@ -222,12 +222,12 @@ charly-marketplace:
             # step 2 — a ref the project's own manifests name beats a twin that merely
             # arrived through the closure), and the authority is keyed by (repo, tag),
             # so the subpath of a ref does not matter here.
-            - '@github.com/opencharly/plugin-box:v2026.339.0356'
+            - '@github.com/opencharly/plugin-box:v2026.340.0736'
             - '@github.com/opencharly/plugin-migrate:v2026.339.1411'
-            - '@github.com/opencharly/plugin-docs:v2026.339.1557'
+            - '@github.com/opencharly/plugin-docs:v2026.339.1745'
             - '@github.com/opencharly/plugin-secrets:v2026.338.0917'
             - '@github.com/opencharly/plugin-settings:v2026.338.1004'
-            - '@github.com/opencharly/plugin-mcp:v2026.338.0749'
+            - '@github.com/opencharly/plugin-mcp:v2026.340.1141'
             # `layer-charly-check` ADVANCED to v2026.301.1748 (opencharly/layer-charly-check#55,
             # merged as ac220ea): that tag carries the `check` family's `beds-and-r10`
             # reference with the retired podman-era flag spelling replaced by the contract's
@@ -244,19 +244,19 @@ charly-marketplace:
             # ONE path per name, so a refs bump that named both at pre-split tags would publish
             # one skill from two homes.
             - '@github.com/opencharly/layer-strata:v2026.338.0930'
-            - '@github.com/opencharly/pod-strata:v2026.338.1309'
+            - '@github.com/opencharly/pod-strata:v2026.340.1246'
             - '@github.com/opencharly/plugin-strata/candy/plugin-strata:v2026.338.0951'
             - '@github.com/opencharly/plugin-wl/candy/plugin-wl:v2026.338.0920'
-            - '@github.com/opencharly/plugin-quickshell/candy/plugin-quickshell:v2026.338.1000'
+            - '@github.com/opencharly/plugin-quickshell/candy/plugin-quickshell:v2026.340.0810'
             # Serving-plugin command skills (2026-09-17 coverage campaign).
-            - '@github.com/opencharly/plugin-cache/candy/plugin-cache:v2026.338.0949'
-            - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.338.2316'
+            - '@github.com/opencharly/plugin-cache/candy/plugin-cache:v2026.339.1722'
+            - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.340.0438'
             - '@github.com/opencharly/plugin-review/candy/plugin-review:v2026.338.1013'
             - '@github.com/opencharly/plugin-agent/candy/plugin-agent:v2026.338.0838'
             - '@github.com/opencharly/plugin-candy/candy/plugin-candy:v2026.338.0932'
             - '@github.com/opencharly/plugin-cardwire/candy/plugin-cardwire:v2026.338.0919'
-            - '@github.com/opencharly/plugin-bpf/candy/plugin-bpf:v2026.338.1134'
-            - '@github.com/opencharly/plugin-feature/candy/plugin-feature:v2026.338.0746'
+            - '@github.com/opencharly/plugin-bpf/candy/plugin-bpf:v2026.340.0808'
+            - '@github.com/opencharly/plugin-feature/candy/plugin-feature:v2026.340.0729'
             - '@github.com/opencharly/plugin-pipeline/candy/plugin-pipeline:v2026.338.1132'
             - '@github.com/opencharly/plugin-authoring/candy/plugin-authoring:v2026.338.0933'
             - '@github.com/opencharly/layer-kind:v2026.338.1127'
@@ -266,7 +266,7 @@ charly-marketplace:
             - '@github.com/opencharly/layer-nodejs:v2026.338.0831'
             - '@github.com/opencharly/layer-golang:v2026.338.0827'
             - '@github.com/opencharly/pod-pipewire:v2026.338.0902'
-            - '@github.com/opencharly/layer-ffmpeg:v2026.338.0752'
+            - '@github.com/opencharly/layer-ffmpeg:v2026.339.1752'
             - '@github.com/opencharly/layer-cuda:v2026.338.0836'
             - '@github.com/opencharly/layer-socat:v2026.338.1006'
             - '@github.com/opencharly/layer-chrome:v2026.338.0816'
@@ -279,13 +279,13 @@ charly-marketplace:
             - '@github.com/opencharly/layer-cdi:v2026.338.0834'
             - '@github.com/opencharly/layer-docker-ce:v2026.338.1034'
             - '@github.com/opencharly/layer-docs-site:v2026.338.0835'
-            - '@github.com/opencharly/pod-dsh:v2026.338.1037'
+            - '@github.com/opencharly/pod-dsh:v2026.340.0956'
             - '@github.com/opencharly/layer-gh:v2026.338.0821'
             - '@github.com/opencharly/pod-qwen3-tts:v2026.338.0851'
             - '@github.com/opencharly/layer-gifgrep:v2026.338.1044'
             - '@github.com/opencharly/pod-postgresql:v2026.338.0955'
             - '@github.com/opencharly/layer-github-actions:v2026.338.1020'
-            - '@github.com/opencharly/layer-pre-commit:v2026.338.0350'
+            - '@github.com/opencharly/layer-pre-commit:v2026.340.1157'
             - '@github.com/opencharly/layer-gnupg:v2026.338.1054'
             - '@github.com/opencharly/pod-qemu-guest-agent:v2026.338.0949'
             - '@github.com/opencharly/layer-gocryptfs:v2026.338.1038'
@@ -322,7 +322,7 @@ charly-marketplace:
             - '@github.com/opencharly/pod-ollama:v2026.338.0806'
             - '@github.com/opencharly/pod-virtualization:v2026.338.0749'
             - '@github.com/opencharly/layer-vscode:v2026.338.1045'
-            - '@github.com/opencharly/layer-openclaw:v2026.338.0746'
+            - '@github.com/opencharly/layer-openclaw:v2026.340.1154'
             - '@github.com/opencharly/layer-claude-code:v2026.338.0842'
             - '@github.com/opencharly/layer-whisper:v2026.338.0918'
             - '@github.com/opencharly/layer-clawhub:v2026.338.1043'
@@ -330,7 +330,7 @@ charly-marketplace:
             - '@github.com/opencharly/layer-codex:v2026.338.0835'
             - '@github.com/opencharly/pod-comfyui:v2026.338.0850'
             - '@github.com/opencharly/layer-cue:v2026.338.1030'
-            - '@github.com/opencharly/layer-direnv:v2026.338.1038'
+            - '@github.com/opencharly/layer-direnv:v2026.339.1643'
             - '@github.com/opencharly/layer-desktop-fonts:v2026.338.0832'
             - '@github.com/opencharly/layer-dev-tools:v2026.339.2309'
             - '@github.com/opencharly/layer-devops-tools:v2026.338.0910'
@@ -353,8 +353,8 @@ charly-marketplace:
             - '@github.com/opencharly/layer-language-runtimes:v2026.338.1129'
             - '@github.com/opencharly/layer-python-ml:v2026.338.0841'
             - '@github.com/opencharly/layer-tailscale-up:v2026.338.1007'
-            - '@github.com/opencharly/pod-hermes:v2026.338.0833'
-            - '@github.com/opencharly/pod-openwebui:v2026.338.1133'
+            - '@github.com/opencharly/pod-hermes:v2026.339.2358'
+            - '@github.com/opencharly/pod-openwebui:v2026.340.0959'
             - '@github.com/opencharly/layer-vectorchord:v2026.338.0930'
             - '@github.com/opencharly/layer-container-nesting:v2026.338.0835'
             - '@github.com/opencharly/layer-hermes-playwright:v2026.338.0845'
@@ -363,7 +363,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-agentteams/candy/plugin-agentteams:v2026.338.0925'
             - '@github.com/opencharly/plugin-ollama/candy/plugin-ollama:v2026.338.0951'
             - '@github.com/opencharly/plugin-dsh/candy/plugin-dsh:v2026.338.1125'
-            - '@github.com/opencharly/plugin-herdr/candy/plugin-herdr:v2026.338.0857'
+            - '@github.com/opencharly/plugin-herdr/candy/plugin-herdr:v2026.340.0756'
             - '@github.com/opencharly/pod-herdr:v2026.338.0907'
             # Crabbox wave (Phase 4): the CLI (layer-crabbox) + coordinator (pod-crabbox-coordinator)
             # skill entities. TWO refs declare a `skill:` entity named `crabbox` —
@@ -393,8 +393,8 @@ charly-marketplace:
             # `triggers:`-bearing `type: skill` entity of a PINNED repo. See the
             # umbrella gate `scripts/check-harness-config.mjs` check 12.
             - '@github.com/opencharly/layer-qdrant:v2026.338.0932'
-            - '@github.com/opencharly/plugin-qdrant/candy/plugin-qdrant:v2026.338.0930'
-            - '@github.com/opencharly/plugin-kubevirt/candy/plugin-kubevirt:v2026.339.2256'
+            - '@github.com/opencharly/plugin-qdrant/candy/plugin-qdrant:v2026.340.0749'
+            - '@github.com/opencharly/plugin-kubevirt/candy/plugin-kubevirt:v2026.340.1241'
             # plugin-kube owns the `kubernetes` and `check-k8s` family skills. A
             # DIRECT ref, for the reason recorded above for plugin-mise/openclaw/
             # media: without one the corpus published those two bodies from
@@ -427,7 +427,7 @@ charly-marketplace:
             # repo actually serves at the tag its own merge minted.
             - '@github.com/opencharly/plugin-mise/candy/plugin-mise:v2026.338.0925'
             - '@github.com/opencharly/plugin-openclaw/candy/plugin-openclaw:v2026.338.0751'
-            - '@github.com/opencharly/plugin-media/candy/plugin-media:v2026.338.0932'
+            - '@github.com/opencharly/plugin-media/candy/plugin-media:v2026.340.0807'
             # ------------------------------------------------------------------
             # The retired-carrier cutover (opencharly/opencharly#600).
             #
@@ -462,7 +462,7 @@ charly-marketplace:
             # released as sdk#467), so the
             # accidental path is gone and these become what they should always have been:
             # a direct pin at the tag each repo's own merge minted.
-            - '@github.com/opencharly/plugin-record:v2026.338.0951'
+            - '@github.com/opencharly/plugin-record:v2026.340.0809'
             - '@github.com/opencharly/plugin-spice:v2026.338.0842'
             - '@github.com/opencharly/plugin-generate-podcast/candy/plugin-generate-podcast:v2026.339.2256'
             # The KDE desktop line, restored after umbrella#1295 retired it and the operator's

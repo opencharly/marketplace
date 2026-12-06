@@ -104,7 +104,7 @@
 | Editing `local.yml` / authoring `kind: local` templates | `/charly-local:local-spec` |
 | the ClawHub CLI / searching and installing OpenClaw skills from the ClawHub registry / the `clawhub` candy or its `clawdhub` alias | `/charly-openclaw:clawhub` |
 | the headless OpenClaw gateway image / the `openclaw` box on the CachyOS base / deploying OpenClaw with no desktop or browser / the `check-openclaw-pod` bed / probing a running gateway from a plan | `/charly-openclaw:openclaw` |
-| the OpenClaw gateway candy / the npm `openclaw@2026.11.3` pin and its node engine floor / the supervised `openclaw` service on :18789 and its `data` volume at `~/.openclaw` / the loopback-bound gateway and its socat port relay | `/charly-openclaw:openclaw-layer` |
+| the OpenClaw gateway candy / the npm `openclaw@2026.12.1` pin and its node engine floor / the supervised `openclaw` service on :18789 and its `data` volume at `~/.openclaw` / the loopback-bound gateway and its socat port relay | `/charly-openclaw:openclaw-layer` |
 | the `charly openwebui` management CLI / the `command:openwebui` + `kind:openwebui` plugin / `candy/plugin-openwebui` / saving or deploying a deployed Open WebUI configuration (models, connections, tool servers, code execution, RAG) through its HTTP API / an `openwebui:` config entity in a project charly.yml | `/charly-openwebui:openwebui-cli` |
 | `charly pipeline` / agent workflow engine / kind:pipeline / pipeline run | `/charly-pipeline:pipeline` |
 | `charly cp` / copy a file into a container / copy out of a container / podman cp | `/charly-pod-verbs:cp` |
@@ -113,6 +113,7 @@
 | qdrant server / vector search / the qdrant candy (`candy/qdrant`) / the qdrant pod / the `qdrant:` check verb / `charly qdrant` CLI / REST 6333 / gRPC 6334 / QDRANT__SERVICE__API_KEY | `/charly-qdrant:qdrant` |
 | `charly qdrant` CLI (collections / points / snapshots / health / version) / the `qdrant:` check verb / the check-qdrant-pod bed / the qdrant box | `/charly-qdrant:qdrant-cli` |
 | `charly review` / review a PR / PR verdict | `/charly-review:review` |
+| the `ffmpeg` candy / FFmpeg with libx264 or libx265 in an image / an `ffmpeg-free` conflict on Fedora | `/charly-selkies:ffmpeg` |
 | pod-kde-nested / kde-nested / kde-nested-session / nested KDE Plasma session / KWin nested in a Wayland compositor / KDE_NESTED_HOST_DISPLAY / KDE_NESTED_BUS | `/charly-selkies:kde-nested` |
 | pod-kde-vnc-cdp / the kde-vnc-cdp image / a KDE Plasma desktop over VNC that also serves Chrome DevTools Protocol (9222) and chrome-devtools-mcp (9224) / driving a VNC-visible KDE browser by CDP (cdp: verb, browser-open, chrome-restart, BROWSER_CDP_URL) or watching it over VNC (vnc: screenshot + OCR) | `/charly-selkies:kde-vnc-cdp` |
 | the Strata box / the Qwen3.8-Flash-Next inference engine / an OpenAI- or Anthropic-compatible API on port 8080 / deploying a local 125B-class model server on one consumer GPU / a service that needs an OpenAI- or Anthropic-speaking endpoint on the host | `/charly-strata:strata` |

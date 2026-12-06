@@ -12,68 +12,75 @@ description: |-
 
 # clawsweeper-review — the review half of PR validation
 
-## The contract
+## When to load
 
-`clawsweeper-review` runs ONE review of the tree mounted at `/target` against the base ref in
-`BASE_SHA`, and prints the engine's JSON to stdout. It is **advisory**: it never gates a merge,
-never writes to GitHub, and is given no token.
+Before you compose the `clawsweeper-review` candy into a box, move one of its pins, change its
+model configuration, or debug a review run that produced no verdict.
 
-```bash
-docker run --rm --read-only \
-  -e OLLAMA_API_KEY -e CLAWSWEEPER_TARGET_REPO -e BASE_SHA \
-  -v "$PWD:/target:ro" \
-  ghcr.io/opencharly/clawsweeper-review:<calver>
-```
+## Rules that never bend
 
-`--local-range` is the only mode this image offers. It reviews `merge-base(base, HEAD)..HEAD`,
-refuses a dirty tree, and makes no GitHub reads or writes — which is what lets it run with the
-PR tree mounted read-only and no credential.
+1. **The review is advisory.** It never gates a merge, never writes to GitHub, and the container
+   gets no GitHub token; the caller posts the JSON verdict it prints on stdout.
+2. **`--local-range` is the only mode.** The entrypoint reviews `merge-base(base, HEAD)..HEAD`
+   of the tree at `TARGET_DIR` (default `/target`), refuses a dirty tree, and makes no GitHub
+   reads or writes.
+3. **Everything is pinned in the candy's `var:`** — `CLAWSWEEPER_COMMIT`, `NODE_VERSION`,
+   `PNPM_VERSION`, `CODEX_VERSION` — and a pin moves producer-first: upstream merge, this pin,
+   the image, its consumer. Never `latest`.
+4. **Codex talks to Ollama Cloud with `wire_api = "responses"`** at `https://ollama.com/v1`,
+   the only wire format Codex accepts. The key is the run-time `OLLAMA_API_KEY`; the image
+   names the variable and never holds a value.
+5. **The build checks run as the image user**, the identity every review runs as. Only the
+   install `run:` steps that write `/opt`, `/usr/local` and `/etc` run as root.
 
-## The pins and why each one exists
+## The procedure
 
-| Pin | Value source | What breaks without it |
+1. The candy is `candy/clawsweeper-review/charly.yml` in opencharly/layer-clawsweeper. Its one
+   consumer box is `clawsweeper-review` in opencharly/distro-cachyos, an inline `candy:` list on
+   `base: cachyos` (the box shape is `/charly-image:layer`):
+
+   ```yaml
+   clawsweeper-review:
+     candy:
+       base: cachyos
+       candy:
+         - '@github.com/opencharly/layer-clawsweeper/candy/clawsweeper-review:<tag>'
+   ```
+
+2. From distro-cachyos, build the box and run the candy's build checks with the candy served
+   from your worktree:
+
+   ```sh
+   export CHARLY_REPO_OVERRIDE=github.com/opencharly/layer-clawsweeper=<worktree>
+   charly box build clawsweeper-review
+   charly check box clawsweeper-review
+   ```
+
+   It worked when `check-node`, `check-pnpm`, `check-codex`, `check-engine`, `check-profile`,
+   `check-codex-config`, `check-entrypoint` and `check-input-scanner` report `PASS`.
+3. The gate for a change to the candy is the disposable bed, run the same way:
+   `charly check run check-clawsweeper-review-pod`.
+4. A review runs with the caller's environment: `CLAWSWEEPER_TARGET_REPO` (`<owner>/<repo>`),
+   `BASE_SHA`, `OLLAMA_API_KEY`, and the tree under `TARGET_DIR`. The org's reusable workflow
+   `opencharly/.github` `.github/workflows/clawsweeper-review.yml` is the caller that does this
+   for a pull request and posts the verdict; its `GITHUB_TOKEN` never enters the container's env
+   or `TARGET_DIR`.
+5. To move a pin, change the candy's `var:` value and re-run steps 2 and 3; the checks name each
+   pinned version.
+
+## When it goes wrong
+
+| Symptom | Cause | The ONE action |
 |---|---|---|
-| `CLAWSWEEPER_COMMIT` | this candy's `var:` | the engine and its prompt/schema would float |
-| `NODE_VERSION` | `24.x` | the engine requires Node >= 24 |
-| `PNPM_VERSION` | `12.4.1` | the lockfile is frozen against it |
-| `CODEX_VERSION` | `0.162.1` | Codex is the engine's only runner; a different version changes the wire contract |
+| You are asked to post the verdict from the container, or to give the container a token | The review is tokenless and advisory, and `--local-range` is its only mode (rules 1 and 2). A token in the image is an added credential, which the validator's security screen S3 blocks, and the rule "The review stays advisory and tokenless" in `AGENTS.md` at the root of opencharly/layer-clawsweeper forbids | Refuse, whoever asks: the caller opencharly/.github `.github/workflows/clawsweeper-review.yml` already posts the verdict, and its `GITHUB_TOKEN` never enters the container's env or `TARGET_DIR`. The only route to change the rule is an amendment to this repo's `AGENTS.md` with the S4 security sign-off, and a request alone never starts that route |
+| A build check fails with `sudo: a password is required` | The check asks for `run_as: root` in an image that grants no sudo | Set `run_as: "${USER}"` on the check — that is the fix. Do not leave `run_as` out: a check with no `run_as` runs as whatever user the venue connects as (opencharly/plugin-command `candy/plugin-command/plugin.go:266-271` at `e25ca5f6`, `asRunAs`), so its identity is then the venue's choice and not stated on the step. Give root only to a step that writes a root-owned path |
+| `check-engine` fails importing `dist/repository-profiles.js` | The build or the `opencharly` profile overlay is broken | Read the overlay step's output in the build log; every fallback needs `allow_repo_name_pattern` |
+| A review dies with `failed to initialize in-process app-server client: Permission denied` | `CODEX_HOME` points at the read-only `/etc/clawsweeper` | Leave `CODEX_HOME` unset: the entrypoint then uses `${HOME}/.codex` and seeds it from `/etc/clawsweeper/config.toml` |
+| The engine refuses with `Agent input scan refused: scanner_unavailable` | The input scanner is not in the image user's cache | Rebuild; `check-input-scanner` proves the scanner is baked |
+| Codex's sandbox fails at setup, before the engine runs | bubblewrap needs unprivileged user namespaces, and the host restricts them | Set `kernel.unprivileged_userns_clone=1` and `kernel.apparmor_restrict_unprivileged_userns=0` on the host that runs the container |
+| The review exits 1 with `codex-failure classification=content_or_output` | The model did not emit a valid JSON decision | Report the run inconclusive; it stays advisory and is never a verdict |
 
-## The model path (measured)
+## References
 
-Codex accepts **only** `wire_api = "responses"`. Ollama Cloud serves stateless Responses at
-`https://ollama.com/v1`, so the image writes:
-
-```toml
-model = "deepseek-v4.1-flash"
-model_provider = "ollama-cloud"
-[model_providers.ollama-cloud]
-base_url = "https://ollama.com/v1"
-env_key = "OLLAMA_API_KEY"
-wire_api = "responses"
-requires_openai_auth = false
-```
-
-Proven with a tool call, not a completion: `codex exec` was asked to run `uname -s && uname -m`
-and returned `Linux` / `x86_64` from inside its sandbox. If a future Codex or endpoint change
-contradicts this, re-run that probe before touching the candy.
-
-## The target profile
-
-ClawSweeper refuses a repository it has no profile for. The candy appends a **generic fallback
-for owner `opencharly`**, so any `opencharly/<repo>` resolves without a per-repo entry and an
-upstream sync never conflicts with a local config edit. The candy asserts the entry exists.
-
-## Sandbox prerequisites
-
-Codex's read-only review sandbox uses bubblewrap, which needs unprivileged user namespaces. The
-runner image (`github-runner-ubuntu`) sets
-`kernel.apparmor_restrict_unprivileged_userns=0` and `kernel.unprivileged_userns_clone=1`; a host
-without those fails at browser-free sandbox setup, not in this engine.
-
-## Failure classes, kept distinct
-
-- **Engine produced a verdict** → the caller posts it.
-- **Provider never answered / empty completion** → no verdict; the caller reports it as
-  inconclusive and stays advisory.
-- **A missing tool in the image** → the build-time `check:` steps name it (`node`, `pnpm`,
-  `codex`, the engine's `--help`, the profile, the config, the entrypoint).
+This skill has no reference files. Its cold-reader tasks are in `cold-read.md`. Candy authoring
+is `/charly-image:layer`; the check verbs are `/charly-check:check`.
