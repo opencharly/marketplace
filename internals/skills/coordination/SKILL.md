@@ -22,7 +22,11 @@ claim, a block, a reply, a takeover, a sign-off — and before every wait and at
    threads of BOTH sides. A local file, a chat or a memory note reaches nobody.
 3. **Every agent-authored PR body, issue and comment ends with the session footer**, written by
    the one writer — `Agent:` first, `Assisted-by:` last. The slug names the WORK and is the
-   authority key; the session id is how the session is found again.
+   authority key, and it belongs to the SESSION, never to the checkout: it is recorded against
+   the harness session id on the first `--agent`, so two sessions in one checkout keep two
+   records, two ledgers and two owned sets. A project-scoped settings file is shared by every
+   session rooted there, so a `COORD_AGENT` in one is a checkout default, not an identity — the
+   tools refuse it and say so. The session id is how the session is found again.
 4. **Every coordination comment has one form**, written by `cli.ts comment`: the verb alone on
    the first line (`references/verbs.md`); `From:` your slug; one `To:` line per session it is
    for (`--to`, repeatable; `keeper` for the keeper); the body; the footer. Never address a
@@ -49,8 +53,13 @@ claim, a block, a reply, a takeover, a sign-off — and before every wait and at
 ## The procedure
 
 1. **Identify yourself.** Choose a kebab-case slug for the work (`c7-plugin-adoption`) and keep
-   it for the life of the work. Every command below takes it as `--agent <slug>` or reads
-   `COORD_AGENT`; the footer comes from `node scripts/gh/cli.ts footer`
+   it for the life of the work. Pass it once as `--agent <slug>`: the tools record it against the
+   harness session id, and every later command and hook resolves it from there — no flag needed,
+   and the Stop and push controls answer for the right session without being told. The slug is
+   the SESSION's, never the checkout's: a `COORD_AGENT` in `.claude/settings.local.json` or
+   `.claude/settings.json` applies to every session rooted in that directory, so the tools refuse
+   it as an identity and name the fix. A harness whose launcher exports `COORD_AGENT` for one
+   session only is free to do so. The footer comes from `node scripts/gh/cli.ts footer`
    (`/charly-internals:harness` names the writer on each harness).
 2. **Look before you start, and again before every push.**
 

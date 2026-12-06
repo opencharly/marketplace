@@ -27,8 +27,8 @@ common fallback, and the way a worker loads a skill.
 | Ledger | the todo tool | — | — | — | — |
 | Plan | plan mode, as a draft | — | — | — | — |
 | Managed background command | a background shell command; its completion wakes the session | the same | the same | the `coord_watch` tool, in process | `.pi/extensions/watch.ts` runs it and delivers its line as a user turn |
-| Session id for the footer | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | the session manager |
-| Footer writer | `node scripts/gh/cli.ts footer` | the same | the same | the `coord_footer` tool | the `coord_footer` tool |
+| Session id for the footer | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | `PI_SESSION_ID` (exported to the bash tool; also the session manager) |
+| Footer writer | `node scripts/gh/cli.ts footer` | the same | the same | the `coord_footer` tool | `node scripts/gh/cli.ts footer` (the pi branch reads `PI_SESSION_ID`/`PI_MODEL`) |
 | Session-start control | the `SessionStart` hook → `session start` | — | — | — | — |
 | Stop control | the `Stop` hook → `session stop` | — | — | — | — |
 | Session-end control | the `SessionEnd` hook → `session end` | — | — | — | — |
@@ -69,8 +69,22 @@ run for every commit and push, whoever issues it.
 | A scripted fan-out | a workflow (`.claude/workflows/*.js`) | — | — |
 | Seeing and stopping a worker | the task list; stop by task id | — | the `agent_progress` and `agent_control` tools |
 
-On a harness with no worker mechanism, a fresh session started with the agent definition's
-file as its brief is the worker: context isolation is what makes it independent.
+A watcher is a MANAGED background command, never a detached one: started with the harness's own
+background mechanism, so its exit is delivered as a wake. A watcher detached from that mechanism
+keeps running and never tells anyone — it records the verdict it saw and the session goes on
+believing it is unwatched.
+
+**A work slug belongs to ONE session.** Two sessions sharing a slug is a defect in how the slug
+resolves, never a state to work in: it merges two sessions' owned sets, their inboxes and their
+claims into one. A watcher's lock is therefore keyed on the session as well as on the watch, so
+two sessions never take over each other's watcher by SIGTERM.
+
+For **pi**, the worker is `node scripts/pi-worker.mjs --slug <slug> --parent <parent>
+[--agent <role>] [--standalone] ...`. It starts a fresh `pi -p` at the umbrella root with
+`--approve`, `.pi/SUBAGENT.md`, the worker tool profile and JSON evidence; `--standalone` keeps the
+full toolset. The wrapper sanitises the inherited harness session id and gives the child its own
+`COORD_*` identity. A direct `pi -p` without the wrapper is still a worker by contract, but the
+wrapper is the only one that guarantees the trust, profile and identity.
 
 Claude Code specifics that decide whether a delegation works:
 

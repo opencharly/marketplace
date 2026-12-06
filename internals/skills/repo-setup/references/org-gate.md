@@ -37,6 +37,28 @@
 4. The org's stalled-merge detector comments on a pull request that is armed and not merging;
    the comment names the remedy, and the author's watcher wakes on it.
 
+## A caller may not grant less than a job of the reusable declares
+
+GitHub compares the reusable's **declared** permissions with the caller's grant when the run
+starts, never the API calls its jobs make. A called job declaring one scope above what the calling
+job grants fails the WHOLE run at startup: zero jobs, no `validate / validate`, and nothing in the
+org can merge. The caller's grant is therefore a floor, and the reusable's job declarations set it.
+
+The failure is invisible before it is total, for one structural reason: the ruleset reads the
+required workflow from `main`, so a pull request that changes the caller is still judged by the
+caller already on `main`. A grant lowered below a declaration reaches `main` unexercised, and only
+the next pull request anywhere finds out.
+
+`opencharly/.github` `scripts/check-caller-permissions.py` holds it pre-merge: it resolves every
+same-repo `uses:` and fails when a called job, or the top-level block it inherits, declares a scope
+above the calling job's grant. `workflow-checks` runs it and its `--self-test`. Lower a grant and
+the reusable's matching declaration in the SAME change, so the check is never the only thing
+standing between `main` and a dead gate.
+
+When the gate is already down, the way back is not a permission grant: restore the caller's grant
+first (it is the state that ran green before), and reduce both surfaces afterwards with their own
+live proof.
+
 ## Changing what the validator enforces
 
 The validator reads its rulebook from the `AI_REVIEW_PROMPT` org variable; the committed copy is
