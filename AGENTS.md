@@ -48,7 +48,7 @@ Canonical files:
   `validate / validate`, defined in `opencharly/.github`). The repo's generation
   workflow drift gate is what enforces that a refs bump ships its regenerated
   corpus in the same PR. The same workflow runs the repo's own script tests
-  (`scripts/*_test.sh`, `scripts/pr_body_lint_test.py`) — a script that carries
+  (`scripts/*_test.sh`, `scripts/merged_corpus_test.py`) — a script that carries
   behaviour carries a test that runs in CI.
 - The **consumer set** is the README's `## Consumers` table — ONE record. A
   consumer is added by adding a row; `scripts/consumer-currency.sh` reads that
