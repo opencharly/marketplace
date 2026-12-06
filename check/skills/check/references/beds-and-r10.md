@@ -24,7 +24,7 @@ authorization for the unattended destroy + rebuild on any of them.
 
 A bed is a **candybox** (the project rulebook "Candyboxing"): a disposable, secured
 container / VM stocked with the full toolset — the entire `charly check` probe surface
-(cdp/wl/dbus/vnc/mcp/adb/appium/kube), nested podman, real package managers, the
+(cdp/wl/dbus/vnc/mcp/kube), nested podman, real package managers, the
 whole layer/image library — so the AI can build, deploy, and prove the *real*
 composition inside it (the substance of RDD), and `disposable: true` makes
 tearing it down and rebuilding fearless. The box is restricted at the boundary,

@@ -2,7 +2,7 @@
 
 # Live-container probe verbs — cdp, wl, dbus, vnc, mcp
 
-Full detail for `/charly-check:check`. Covers the deploy-context-only probe verbs that dispatch out-of-process to their serving plugin candy. The `kube`/`adb`/`appium`/`spice`/`libvirt` verbs are each served by their own plugin and documented in their own skill — see this skill's "Related skills".
+Full detail for `/charly-check:check`. Covers the deploy-context-only probe verbs that dispatch out-of-process to their serving plugin candy. The `kube`/`spice`/`libvirt` verbs are each served by their own plugin and documented in their own skill — see this skill's "Related skills".
 
 ## Live-container verbs — ALL served out-of-process
 
@@ -15,11 +15,11 @@ in-core. The `charly check` command tree is now the three primary modes +
 `list`/`report`/`note`/…) — nothing else.
 
 Each live-container verb (`cdp:`/`wl:`/`vnc:`/`dbus:`/`mcp:`/`record:`/`kube:`/
-`adb:`/`appium:`/`spice:`/`libvirt:`) is authored as a declarative step and
+`spice:`/`libvirt:`) is authored as a declarative step and
 dispatched through the provider registry exactly like a built-in verb
 (`ResolveVerb` → the out-of-process gRPC provider → `Provider.Invoke`); run a
 candy's baked steps with `charly check live <image> --filter <verb>`. `libvirt`
-(served by `candy/plugin-vm`) and `kube`/`adb`/`appium` (each served by its own
+(served by `candy/plugin-vm`) and `kube` (served by its own
 plugin candy) are all dispatched through that same provider registry — there is no
 separate in-`charly check` attach path. Authoring never
 says `plugin: <verb>` — you write `wl: screenshot`, `libvirt: info`, etc. The
@@ -34,7 +34,7 @@ unambiguously.
 None of these verbs has a host `charly check` subcommand — each dispatches
 out-of-process via its plugin (`candy/plugin-cdp`, `candy/plugin-wl`,
 `candy/plugin-dbus`, `candy/plugin-vnc`, `candy/plugin-mcp`; parallel to the
-`kube:`/`spice:`/`adb:`/`appium:` plugin verbs).
+`kube:`/`spice:` plugin verbs).
 The `vnc` plugin covers pod AND vm targets — the host pre-resolves the RFB endpoint
 (pod port-5900 or a VM's libvirt VNC via bridge/tunnel) and the plugin dials it.
 Every live-container
@@ -246,7 +246,7 @@ plan:
 
 There is no host `charly check` subcommand for `mcp`: it is a
 declarative-only check verb served out-of-process by `candy/plugin-mcp` (parallel
-to `kube:`/`spice:`/`adb:`/`appium:`). Exercise it by running the candy's baked
+to `kube:`/`spice:`). Exercise it by running the candy's baked
 `mcp:` steps against a live deployment — `charly check live <image> --filter mcp` —
 or author the steps above. For multi-server images the `--name` flag is the
 declarative `mcp_name:` modifier; the full verb reference (methods, URL rewriting,
