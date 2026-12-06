@@ -62,7 +62,6 @@ jobs:
         # (opencharly/marketplace#451); drift_gate_test.sh is the control for the gate that
         # decides whether the corpus may be published.
         run: |
-          python3 scripts/pr_body_lint_test.py
           python3 scripts/merged_corpus_test.py
           bash scripts/refresh_publish_test.sh
           bash scripts/refresh_refs_test.sh

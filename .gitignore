@@ -12,7 +12,7 @@ Thumbs.db
 *.sync-conflict-*
 bin/
 
-# Python bytecode from this repo's own scripts/ (`pr_body_lint.py`, `squash_body.py`, …).
+# Python bytecode from this repo's own scripts/ (`merged_corpus.py`, `resolve_pin_tag.py`, …).
 # Running any of them locally otherwise leaves the tree dirty, which `verify` treats as a
 # failure — a self-inflicted one, with no tracked file to explain it (marketplace#412).
 __pycache__/
