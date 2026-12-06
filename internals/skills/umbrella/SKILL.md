@@ -65,15 +65,21 @@ the gates read. `CHARLY_INIT_PATHS=<a,b>` adds named paths; `CHARLY_INIT_MODE=al
 
 **Move the pins** (after a producer merged, or to catch up)
 
-1. `git fetch origin` and confirm the worktree is at `origin/main` plus your branch:
+1. **Look for a wave in flight first.** A wave moves every pin, so a second one only
+   duplicates it: `gh api -X GET search/issues -f q='org:opencharly is:pr is:open pins in:title'`
+   lists the open ones (REST, so it works when the GraphQL budget is spent). When one is live,
+   post the producer that landed on its thread
+   (`comment STATUS <its PR> --to <its slug> --body '<what landed and what it carries>'`)
+   and let that wave carry it; never open a second.
+2. `git fetch origin` and confirm the worktree is at `origin/main` plus your branch:
    `git log --oneline HEAD..origin/main` prints nothing.
-2. `./charly/bin/charly task ff` — it fast-forwards EVERY pin this repo declares: it fetches,
+3. `./charly/bin/charly task ff` — it fast-forwards EVERY pin this repo declares: it fetches,
    rolls every checkout that exists, stages every gitlink, and advances a path with no
    checkout in the index. It commits nothing and
    refuses, by name, any move that is not a fast-forward.
-3. `./charly/bin/charly task init` — brings the checkouts to the pins the index carries.
-4. `./charly/bin/charly task verify` — paste its output; it is the gate.
-5. Land the staged gitlinks as a normal PR (`/charly-internals:git-workflow`).
+4. `./charly/bin/charly task init` — brings the checkouts to the pins the index carries.
+5. `./charly/bin/charly task verify` — paste its output; it is the gate.
+6. Land the staged gitlinks as a normal PR (`/charly-internals:git-workflow`).
 
 Pin states and what each obliges: `references/pins.md`.
 

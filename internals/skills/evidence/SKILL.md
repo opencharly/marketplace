@@ -14,64 +14,118 @@ Before you paste a command's output or state a result anywhere another reader wi
 before you conclude anything from a check that found nothing; after you corrected a claim; and
 after the branch moved under evidence already written.
 
-Every rule below is one question asked of a different noun: **what exactly did I measure, and
-is it the thing my claim is about?**
+Every rule below asks one question: **what exactly did I measure, and is it the thing my claim is about?**
 
 ## Rules that never bend
 
 1. **A claim is one you ran.** State it with the command and its real output, including the
    hits that exist. "I checked and found none" without the command is not evidence.
+
+   ```
+   $ rg -n '<pattern>' <scope>
+   <matching lines, or nothing>       # exit 0 = hit; 1 = no match — paste the code
+   ```
+
 2. **Every measurement names its tree**: the full commit id, the submodule state, a clean
    status. "On main" is a claim about the pinned gitlinks, and it is false of a checkout whose
    submodules sit elsewhere.
+
+   ```
+   $ git rev-parse HEAD && git status --short && git submodule status --recursive | head
+   <40-character id>; <dirty or moved entries, or nothing>
+   ```
+
 3. **Parse, never transcribe.** A value in a body is extracted from the tool's output by key.
    A commit id is the full 40 characters the command printed; a prefix is quoted as a prefix
-   and never completed by hand — `git rev-parse <prefix>` prints the full id.
+   and never completed by hand.
+
+   ```
+   $ git rev-parse <short-prefix>      # the 40-character id, to quote as printed
+   <40-character id>
+   ```
+
 4. **Name the object.** The exact string, file or command the claim is about — and for a
-   count, what was counted, in which scope, with which pattern. Two counts can differ and both
-   be right when they count different things.
+   count, what was counted, in which scope, with which pattern; `rg -c` gives the count and
+   the scope, and two counts can differ and both be right when they count different things.
+
 5. **An instrument must be able to fail.** Before trusting a zero, prove the instrument finds
    the thing where it exists: a check that examined nothing has not passed, and a probe that
    could not run proves no absence. Nor may it fire on a state it did not observe: a per-run
    file is emptied before the run, so a file left by an earlier run cannot fail a clean one.
+
+   ```
+   $ <probe> <known-present-object>     # must report it
+   <the hit>
+   $ <probe> <claimed-absent-object>    # the zero is now a measurement
+   <nothing>
+   ```
+
+   An instrument with no producible positive instance — a live service that is not running, a
+   credential that is absent — reports what it examined and what it could not reach; it is not
+   a measurement of absence, and it names what would make one possible.
+
 6. **Moving the tree invalidates the evidence taken on it.** After a base merge or a content
    commit, every tree-pinned figure and paste is re-taken on the new tree — never re-labelled,
    never argued equivalent.
+
 7. **A correction is two claims**: the deletion and whatever replaces it. Check that the new
    text is present AND that the retracted text is gone, everywhere it stood.
+
+   ```
+   $ rg -n '<retracted text>' <files>      # nothing
+   $ rg -n '<replacement text>' <files>    # the new line
+   ```
+
 8. **Sweep the claim, not the string** — every wording, every repo the claim reached, on text
    with line breaks removed. A sweep yields candidates to read, never edits to apply.
+
 9. **Gate the behaviour the title claims.** An assertion that stays green when the behaviour
    breaks is a gate for something else. Revert each load-bearing line alone and require red.
+
+   ```
+   $ git revert --no-commit <fix-commit> && <gate>   # red
+   $ git reset --hard <head> && <gate>               # green
+   ```
+
 10. **A negative claim carries its read time**, and the fetch is the last action before the
     assertion. "Still unfixed" is falsified by any edit; "this is broken, here is how" is not.
+
+    ```
+    $ gh api repos/<owner>/<repo>/commits/<branch> --jq '.sha,.commit.committer.date'
+    <40-character id>; <read time>
+    ```
 
 ## The procedure
 
 1. **Name the object and the tree** the claim is about, before measuring.
 2. **Measure on that tree**, with a command whose output would differ for a different object
-   or a different tree. When two COMMITS hold one tree — a reworded message, an empty
+   or a different tree. When two commits hold one tree — a reworded message, an empty
    re-trigger commit — one command shows it, and the evidence taken on the first stands for
-   the second: `git rev-parse <A>^{tree} <B>^{tree}` prints two equal hashes. When the
-   hashes differ, the evidence is re-taken.
+   the second. When the hashes differ, the evidence is re-taken.
+
+   ```
+   $ git rev-parse <A>^{tree} <B>^{tree}
+   <tree hash>; <tree hash>      # equal: one tree, one piece of evidence
+   ```
+
 3. **Prove the instrument** (`references/instruments.md`): a positive control, a non-zero
    "before", or a mutation that turns it red.
 4. **Paste it with its provenance inside the fence**: the head and the command as the first
-   lines, then the output, unedited.
+   lines, then the output and the exit code, unedited — every line produced by the command.
+   One complete paste:
 
    ```
-   # head <the 40-character id> (git rev-parse HEAD); git status --short: empty
-   $ ./charly/bin/charly task verify
-   …
+   # head <40-character id> (git rev-parse HEAD); git status --short: empty
+   $ rg -n '<pattern>' <files>
+   <file>:<line>:<the matching line>
    $ echo $?
    0
    ```
-
 5. **State a shape, not arithmetic, where the next commit would falsify a number**: "the fix
    commit and its content-free re-triggers", not "four commits".
 6. **After the body is written or changed by a script**: assert every replacement matched
    exactly once, write once, then read the LIVE body back and grep it for a marker unique to
-   each edit (`gh api repos/<o>/<r>/pulls/<n> --jq .body`).
+   each edit (`gh api repos/<owner>/<repo>/pulls/<n> --jq .body | rg -n '<marker>'`).
 7. **After any correction**, sweep (`references/sweeps.md`): presence of the new, absence of
    the old, and everything that DESCRIBES what you changed.
 8. **After the branch moved**, return to step 2 for every paste the move invalidated.

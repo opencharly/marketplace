@@ -34,7 +34,7 @@ All three, in this order:
    ```
 
 A takeover is withdrawn if the owner replies. `authority: hand-off` cites the `HANDING OVER`
-addressed to you; `authority: operator` cites the keeper's comment.
+addressed to you; `authority: keeper` cites the keeper's comment.
 
 ## A closed PR whose work continues
 

@@ -135,3 +135,5 @@ claim, a block, a reply, a takeover, a sign-off — and before every wait and at
 - `references/watch.md` — steps 4 and 7: the watch set, the wake → action table, deadlines.
 - `references/takeover.md` — the window, the takeover comment, a closed PR whose work continues.
 - `references/sign-off.md` — who may sign off, how, and when it must be in place.
+- `HIVE.md` at the umbrella root — the hive: several independent sessions sharing a backlog or
+  one work item; this skill is the procedure for the GitHub binding.

@@ -86,3 +86,5 @@ Running a program of several cutovers: `references/programs.md`.
 - `references/brief.md` — step 2: what a brief contains, and the hand-off package.
 - `references/programs.md` — a multi-cutover program: topology, the instruments that keep it
   aligned, who owns what.
+- `HIVE.md` at the umbrella root — the hive: independent sessions on one backlog or one work
+  item, with named slices and independent judges.
