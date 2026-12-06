@@ -1141,8 +1141,8 @@ class BangMarker(unittest.TestCase):
 class PlanConformance(unittest.TestCase):
     """C3's plan conformance map — presence and shape (opencharly/opencharly#1336).
 
-    The linter owns what a body can say about itself; the map's AGREEMENT with the diff is
-    `scripts/check-pr-body-diff.mjs`'s half, because only the umbrella reads a diff.
+    The linter owns what a body can say about itself; the map's AGREEMENT with the diff is no
+    script's — the reader and the validator compare it with the diff.
     """
 
     def test_the_map_is_required(self):
