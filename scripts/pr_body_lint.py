@@ -141,13 +141,13 @@ NA = re.compile(r"\bN/A\b(?P<rest>.*)$")
 # umbrella reconciler and the validator all read ONE thing.
 #
 # THIS FILE OWNS THE MAP'S PRESENCE AND SHAPE, never its agreement with the diff: every repo
-# that adopts this linter runs it, and none of them but the umbrella has the reconciler that
-# reads a diff. `scripts/check-pr-body-diff.mjs` owns that half.
+# that adopts this linter runs it, and the linter reads a body, not a tree. The map's agreement
+# with the diff is judged by a reader and the validator, never by a word-matching script.
 PLAN_HEADING = re.compile(r"^###\s+Plan conformance\s*$")
 PLAN_NO_SURFACE = re.compile(r"^\s*No DESIGN-governed surface\s*[—–-]\s*(?P<rest>\S.*)$")
 # `Design change — <reason>` is NOT a disposition: it declares the cutover class, and it belongs
-# to the operator's own DESIGN cutover (DESIGN A.6) and to nothing else. The reconciler refuses it
-# on a diff that changes no design surface, so it cannot be used to get an implementation past a
+# to the operator's own DESIGN cutover (DESIGN A.6) and to nothing else. A diff that changes no
+# design surface cannot carry it, so it cannot be used to get an implementation past a
 # mismatch (opencharly/opencharly#1336).
 PLAN_DESIGN_CHANGE = re.compile(r"^\s*Design change\s*[—–-]\s*(?P<rest>\S.*)$")
 PLAN_WINNING = re.compile(r"^\s*\*\*Winning candidate:\*\*\s*(?P<rest>\S.*)$")
@@ -889,8 +889,8 @@ def plan_findings(rc: list[str], filed: list[str], body: str) -> list[str]:
     design-check output in the body, and its maintainer sign-off is checked by the validator's T4
     account rule, because a sign-off is a COMMENT and this linter reads the body.
 
-    The map's agreement with the DIFF is NOT judged here — that is
-    `scripts/check-pr-body-diff.mjs` in the umbrella, because only the umbrella reads a diff.
+    The map's agreement with the DIFF is NOT judged here — no script judges it: the reader and
+    the validator compare the map with the diff, while this linter owns presence and shape.
     """
     findings: list[str] = []
     if not any(PLAN_HEADING.match(ln) for ln in rc):
