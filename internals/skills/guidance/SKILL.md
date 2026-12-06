@@ -59,15 +59,19 @@ and whenever you must decide where a new fact belongs.
 2. **Write it to its standard** — a skill: `references/skill-standard.md`; a subrepo
    `AGENTS.md`: `references/agents-md-standard.md`; a README: `references/readme-standard.md`;
    any prose or comment: `references/present-state.md`.
-3. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
+3. **Check every example against its artefact.** Read each code or configuration example beside
+   the artefact that accepts it — the schema, the loader, a committed sibling configuration — and
+   show the shape it accepts (`references/present-state.md`, "An example is checked against its
+   artefact").
+4. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
    each with a pointer in the same change (C4, C6). Search by the claim's shortest distinctive
    fragment, not the sentence as written.
-4. **Run the review** (`references/review.md`) over every text you changed: its checklist holds
+5. **Run the review** (`references/review.md`) over every text you changed: its checklist holds
    all four standards, and you run it as a reader, not a script. No script judges prose — a
    check that matches words passes a false sentence that avoids them and blocks a true one that
    uses them (GUIDANCE.md section 5).
-5. **Run the cold-reader tasks** for every text you changed (`references/cold-read.md`).
-6. **Regenerate what projects from it** (`/charly-internals:marketplace` for the skill corpus,
+6. **Run the cold-reader tasks** for every text you changed (`references/cold-read.md`).
+7. **Regenerate what projects from it** (`/charly-internals:marketplace` for the skill corpus,
    `/charly-build:docs` for the site), and put the history of the change in the PR body.
 
 Rewriting an existing body of guidance follows `references/rewrite-recipe.md`; reviewing a
@@ -77,6 +81,8 @@ reader-facing page follows `references/review.md`.
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
+| An example in a skill is rejected by the loader | The example came from prose, not from the artefact that accepts it | Read it beside the schema, the loader or a committed sibling config (`references/present-state.md`) |
+| A finding is left because `origin/main` carries it too | The finding list was compared with the base instead of disposed | Resolve a finding on a file this change edits; file the rest (`references/present-state.md`, "How it is checked") |
 | The same rule appears in two files | Each incident was written where the author stood | Keep it in the owner the table in step 1 names; make the other a pointer |
 | A skill keeps growing | Evidence, history and tool reference are being stored as guidance | Classify each paragraph with `references/rewrite-recipe.md`; keep rules and procedures only |
 | A text and the code disagree | One of them is wrong | Establish which holds the intent; fix that side; file the rest with `basis:outdated` |
@@ -91,7 +97,7 @@ reader-facing page follows `references/review.md`.
 - `references/skill-standard.md` — step 2, for a skill or an agent definition.
 - `references/agents-md-standard.md` — step 2, for a subrepo `AGENTS.md`.
 - `references/readme-standard.md` — step 2, for a README.
-- `references/cold-read.md` — step 5.
+- `references/cold-read.md` — step 6.
 - `references/rewrite-recipe.md` — when rewriting existing guidance.
-- `references/review.md` — step 4, and whenever you review prose someone else, or you, wrote:
+- `references/review.md` — step 5, and whenever you review prose someone else, or you, wrote:
   the cold reader and the reader's checks.

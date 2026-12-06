@@ -44,16 +44,19 @@ tool or a gate is missing; and before you touch any harness configuration or hoo
 9. **A change to a hook, a gate or a permission rule is a change to security machinery**: it
    needs a keeper sign-off (`/charly-internals:coordination`).
 10. **A gate's self-test never inherits the harness identity, the session's ledger or live
-    GitHub state.** A harness
-    exports `COORD_AGENT` and `COORD_MODEL`, and the tools and gates read them, so a suite that
-    keeps the session's environment judges this session's slug and whatever GitHub holds for it
-    right now. Each suite drops every `COORD_*` variable before its first case
-    (`isolateIdentity()` in `scripts/check-gh-tools.mjs`, `isolate_identity()` in
-    `.claude/hooks/gate_test.py`), points the ledger into the run's own temporary root
-    (`GH_LEDGER_DIR`), each case names the identity it means, and the suite carries a case
-    proving the isolation holds. Without it, a test that asserts behaviour with no identity
-    fails in every session that exports one, and a push-gate case passes or fails with the
-    session's inbox.
+    GitHub state.** A harness exports its own session id (`CLAUDE_CODE_SESSION_ID`,
+    `COORD_HARNESS` + `COORD_SESSION`, `DSH_SESSION_ID`) and usually `COORD_AGENT`/`COORD_MODEL`,
+    and the tools and gates read them, so a suite that keeps the session's environment judges
+    this session's slug and whatever GitHub holds for it right now. Each suite drops every
+    identity variable before its identity-sensitive cases (`isolateIdentity()` in
+    `scripts/check-gh-tools.mjs`, `isolate_identity()` in `.claude/hooks/gate_test.py`, the
+    `IDENTITY_ENV` loop in `scripts/check-issue-tracker.mjs`), points the ledger into the run's
+    own temporary root (`GH_LEDGER_DIR`), and each case names the identity it means — none, or a
+    KNOWN one the case sets itself, so the assertion is judged the same way where a harness
+    exports a session and where none does. Without it, a test that asserts behaviour with no
+    identity fails in every session that exports one, a push-gate case passes or fails with the
+    session's inbox, and a binding that reads the ambient session for a call carrying none passes
+    the suite in CI while it fails under every agent whose harness exports an id.
 
 ## The procedure
 

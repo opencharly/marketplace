@@ -31,6 +31,16 @@ merges without a tag or without the required check.
 7. **In the umbrella, the gitlink and its branch land in one commit.**
 8. **A repo ships a README to the standard, and an `AGENTS.md` only for rules of its own**
    (`/charly-internals:guidance`).
+9. **A repo's own CI selects the org runner variable, never a hardcoded label.** Every
+   `runs-on` in a repo's own workflow is `${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}`, so the
+   job runs on the org's fleet when that variable is set and falls back to a hosted runner when
+   it is not; a hardcoded fleet label loses the fallback. A native-ARM job keeps its own GitHub
+   ARM runner, because the fleet is x86.
+10. **Extracting per-repo CI into a shared callee starts by enumerating every caller's
+    dispatch inputs.** A capability one caller exposes through `workflow_dispatch` — a repair
+    flag, a release override — is not boilerplate: the callee declares it as a `workflow_call`
+    input, or the extraction names and files its removal. Done when each pre-extraction caller
+    input has a callee input or a filed issue.
 
 ## The procedure
 

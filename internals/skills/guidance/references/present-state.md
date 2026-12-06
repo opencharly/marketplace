@@ -14,6 +14,16 @@ a data file's comments, so the author checks them. The PR body is the only place
   re-run it on PR 142" is history.
 - **What to do**: the action and how to tell it worked.
 
+## An example is checked against its artefact
+
+A fenced configuration or code example states the shape an artefact accepts. Read the example
+beside that artefact — the schema, the loader, or a committed sibling configuration — and show the
+shape it accepts. The sentence beside the example states the same shape: prose that calls the
+example one thing while the artefact accepts another misleads in the same way. An example that no
+artefact accepts is a false claim, however well it reads: a reader copies it and the loader
+rejects it. The reviewer's excerpt check confirms the same fact (`review.md`, "Excerpts are
+real").
+
 ## What the text never says
 
 | Never | Because | Write instead |
@@ -60,3 +70,10 @@ A reader checks it: the author, running the review (`review.md`, check 13), and 
 on the pull request. A word from the table above is a reason to read the sentence, not a
 verdict: a fenced block, a code span and a quoted word are mentions, not uses, and a sentence
 that is true today is rephrased as a present fact rather than kept as a story.
+
+A finding — from the review or the validator — is disposed, never compared away. On a file this
+change edits, resolve it in this change: fix the text, or establish that the text is right and
+the finding is wrong. On a file this change does not edit, file it under `## Filed issues` of the
+PR body (`Outdated text`, step 3: `category:experience` + `type:fix` + `basis:outdated`, quoting
+the sentence and the output). A finding is never dismissed because the same one appears on
+`origin/main`: that comparison names no owner and files nothing.
