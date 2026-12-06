@@ -40,9 +40,12 @@ or picking the work back up after an interruption or a compaction.
 
 1. **Start.** Load the skills (C0). Choose the work slug: it names the branch (`feat/<slug>`)
    and the worktree (`.worktrees/<slug>/`), so after a compaction the path you stand in gives
-   it back. Every `cli.ts` command takes it as `--agent <slug>` and runs from the root of an umbrella
-   checkout — the clone itself before your worktree exists and after you removed it; a harness that sets a session environment exports it once as
-   `COORD_AGENT` (a shell variable set in one tool call is gone in the next).
+   it back. Pass it once as `--agent <slug>` on any `cli.ts` command and it is recorded against
+   the harness session id: every later command, hook and control resolves it from there, so the
+   Stop and push gates check YOUR inbox without being told. Never pin it in a project-scoped
+   settings file — that slug applies to every session rooted in the checkout, and two sessions
+   then answer for each other. Commands run from the root of an umbrella checkout: the clone
+   itself before your worktree exists and after you removed it.
 2. **Rebuild the ledger from live state** — on a fresh start and after every interruption:
 
    ```sh

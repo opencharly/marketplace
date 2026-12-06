@@ -3,9 +3,10 @@
 # Issue labels — three axes, one value each
 
 Every issue in the org carries exactly one `category:`, one `type:` and one `basis:`. The sets
-are closed and identical in every repository. Their machine authority is
-`opencharly/.github` `labels/taxonomy.json`; `labels.sh explain <issue>` prints the value it
-derives for one issue and the rule that decided it.
+are closed and identical in every repository. The bare value sets are disjoint: no value names
+two axes. Their machine authority is `opencharly/.github` `labels/taxonomy.json`;
+`labels.sh explain <issue>` prints the value it derives for one issue and the rule that decided
+it, and `labels.sh validate` enforces the invariants without the network.
 
 Each value is a yes/no test a reviewer can reproduce from the issue text. There are no
 severity, priority, size, status, session or owner labels: urgency and state are the issue
@@ -37,6 +38,7 @@ text, its open or closed state, its assignee and its coordination comments.
   is the generator's capability.
 - A component's own source, lint, dependency manifest and CI take that component's category
   with `type:chore`; `hygiene` is only the cross-repo wave.
+- No category is a catch-all: if none of the six fits, the issue is under-specified or split.
 
 ## `type:` — the remedy
 
@@ -45,50 +47,81 @@ text, its open or closed state, its assignee and its coordination comments.
 | `type:fix` | corrects a named defect in existing behaviour, or a stated rule or design requirement the tree violates — including text that contradicts the tree |
 | `type:repo` | creates a repository the org does not have yet: the repo, its settings, its umbrella pin and its org-map row (`/charly-internals:repo-setup`); the category is the capability it will hold, and the content landed in it afterwards is its own issue |
 | `type:feat` | adds behaviour, coverage or a mechanism that does not exist; no defect is named |
-| `type:design` | amends `DESIGN.md` / `DESIGN.cue` as the primary deliverable |
+| `type:decision` | amends `DESIGN.md` / `DESIGN.cue` — adds or changes an architecture decision — as the primary deliverable |
 | `type:spec` | is declaration-only in the machine-checked contract, while the design already states the intent |
 | `type:docs` | is prose only and corrects no contradiction: a new or improved explanation |
 | `type:chore` | changes no behaviour, schema or prose: deps, pins, CI config, generated code, a pure refactor |
 
-**Precedence:** declaration-only in the contract → `spec`; a design amendment as the primary
-deliverable → `design`; a new repository as the deliverable → `repo`; a named defect, a violated rule, or text the tree contradicts → `fix`;
+**Precedence:** declaration-only in the contract → `spec`; a DESIGN amendment as the primary
+deliverable → `decision`; a new repository as the deliverable → `repo`; a named defect, a violated rule, or text the tree contradicts → `fix`;
 prose that corrects nothing → `docs`; no behaviour change → `chore`; a new capability → `feat`;
 none of these → under-specified.
 
-## `basis:` — what the issue is measured against
+**Boundaries:** `decision` changes intent; `spec` realises existing intent; `fix` corrects a
+violation of existing intent. `docs` is prose correcting nothing; prose that contradicts the tree
+is `fix`. `chore` is non-prose and changes no behaviour; non-prose generated output is `chore`.
+`type:docs` / `category:experience` (except the org rulebook, which is `category:governance`) and
+`type:decision` / `category:runtime` are orthogonal pairs (what vs where), not duplicate values.
+
+## `basis:` — why the issue exists
 
 | Value | The issue |
 |---|---|
-| `basis:design` | cites a `D-<AREA>-<n>`, a DESIGN.md section or a DESIGN.cue shape the tree contradicts or does not implement |
-| `basis:rulebook` | cites an `AGENTS.md` rule or mandate, or a skill, that code, config, tooling or process violates |
+| `basis:behavior` | names an observed wrong output with a reproducing command; a cited D-id or rule may corroborate it, but the basis is the observed behaviour |
+| `basis:rulebook` | cites an `AGENTS.md` rule or mandate, or a skill/process, that code, config, tooling or process violates, with no reproduced wrong output |
 | `basis:outdated` | quotes an authored text — doc, skill, rulebook, README, comment — stating something the tree does not do, with the output that contradicts it |
-| `basis:behavior` | names an observed wrong or missing product behaviour with a reproducing command, and cites no normative text |
-| `basis:request` | asks for a capability, a repository or an addition someone needs, says who needs it and why, and names no violated requirement and no wrong output — a feature request |
-| `basis:debt` | none of the above: nothing stated is violated, no output is wrong and nobody asks for a new capability — duplication, dead code, a legacy name, a workaround to remove, missing coverage |
+| `basis:request` | asks for a capability, repository, addition or deliberate DESIGN amendment someone needs, says who needs it and why, and names no violated requirement and no wrong output |
+| `basis:debt` | known non-conformance or cleanup with nothing observed wrong: design debt (non-conforming code a change did not touch; DESIGN lacks a shape the tree has, or the tree lacks what DESIGN requires), duplication, dead code, a legacy name, a workaround to remove, missing coverage |
 
-First match wins, top to bottom. `--cited` names what the basis points at: a D-id for
-`design`, a rule or skill for `rulebook`, the file for `outdated`.
+First match wins, top to bottom: a reproduced wrong output makes the issue `behavior` even when a
+rule or D-id is also cited — the citation is corroboration; a process or policy rule violation
+with no reproduced wrong output is `rulebook`. `--cited` names what the evidence points at: a
+D-id, a rule or skill, the file with the outdated statement. A D-id is corroboration, never a
+basis of its own.
 
-`basis:outdated` is always `category:experience` + `type:fix`. When the CODE is the wrong side
+`basis:outdated` is `category:experience` + `type:fix`, except the org rulebook's own text, which
+is `category:governance`. When the CODE is the wrong side
 of a disagreement, the issue is that component's ordinary defect and carries another basis.
+
+**DESIGN has no basis of its own.** A DESIGN-cited live defect is `basis:behavior`; a deliberate
+DESIGN amendment is `basis:request`; a DESIGN gap and design debt are `basis:debt`; an authored
+text that contradicts DESIGN is `basis:outdated`. The D-id stays in `--cited`.
+
+**Boundaries:** `behavior` vs `request` = existing behaviour wrong (a repro) vs a capability that
+does not exist or a change wanted; `behavior` vs `debt` = observed wrong now vs a known
+non-conformance with no wrong output; `request` vs `debt` = a wanted addition or amendment vs an
+existing non-conformance or cleanup; `rulebook` vs `outdated` = a stated rule/policy violation vs
+a factual text/tree mismatch with no rule cited.
 
 ## Violations, in one table
 
 | Situation | category | type | basis |
 |---|---|---|---|
-| Code or config contradicts a DESIGN requirement | the violating component's | `fix` (`spec` when declaration-only) | `design` |
-| DESIGN describes a capability the tree lacks | that capability's | `feat` | `design` |
-| DESIGN itself must change | `runtime` | `design` | `design` |
-| Code, config or tooling violates a rulebook rule | the violating component's | `fix` | `rulebook` |
-| A text contradicts the tree it describes | `experience` | `fix` | `outdated` |
-| A text contradicts the rulebook or the design | `experience` | `fix` | `rulebook` or `design` |
-| The org rulebook is wrong or needs a policy change | `governance` | `fix` or `docs` | `rulebook` |
-| Non-conforming code a change did not touch (design debt) | the component's | `fix` | `design` |
+| Code or config contradicts a DESIGN requirement, with an observed wrong output | the violating component's | `fix` (`spec` when declaration-only) | `behavior` |
+| A DESIGN requirement the tree does not implement, with no wrong output | the violating component's | `fix` or `feat` | `debt` |
+| DESIGN describes a capability the tree lacks | that capability's | `feat` | `debt` |
+| DESIGN itself must change | `runtime` | `decision` | `request` |
+| Non-conforming code a change did not touch (design debt) | the component's | `fix` or `chore` | `debt` |
 | A cleanup with nothing violated | the component's | `chore` | `debt` |
+| Code, config or tooling violates a rulebook rule | the violating component's | `fix` | `rulebook`, or `behavior` when a reproduced wrong output is the issue |
+| A text contradicts the tree it describes | `experience` (the org rulebook's own text is `governance`) | `fix` | `outdated` |
+| A text contradicts the rulebook | `experience` | `fix` | `rulebook` |
+| A text contradicts DESIGN | `experience` | `fix` | `outdated` |
+| The org rulebook is wrong or needs a policy change | `governance` | `fix` or `docs` | `rulebook` |
 | A feature request: a capability someone needs, nothing violated | that capability's | `feat` | `request` |
-| A new repository in the org | the capability it will hold | `repo` | `request`, or `design` / `rulebook` when a cited requirement demands it |
+| A new repository in the org | the capability it will hold | `repo` | `request`, or `rulebook` when a cited rule demands it |
 
 A violation is a property of the violating code or text, never of the document it violates.
+
+## Combination rules
+
+| Combination | Rule |
+|---|---|
+| `type:docs` | `category:experience`, except a prose-only org-rulebook change, which is `category:governance` |
+| `type:decision` | always `category:runtime` |
+| `basis:outdated` | `category:experience` + `type:fix`, except the org rulebook's own text, which is `category:governance` |
+| `type:repo` | the category of the capability the repository will hold |
+| `basis:debt` | may be `type:fix` (a violated requirement), `type:feat` (a capability the tree lacks) or `type:chore` (cleanup); the cited D-id stays in `--cited` |
 
 ## Under-specified and split
 
@@ -104,9 +137,11 @@ A violation is a property of the violating code or text, never of the document i
 ## Checking labels
 
 ```sh
+labels.sh validate                     # the taxonomy's disjoint values, axes and renames[]
 labels.sh explain <issue>              # the derived values and the deciding rule
 labels.sh audit --org --state open     # missing, doubled and unknown labels, with the issues
 labels.sh verify-close <pr> <issue>    # the merged PR's paths against the issue's labels
+labels.sh migrate --all --dry-run      # the renames[] wave, planned per repo
 ```
 
 (`opencharly/.github` `scripts/labels.sh`.) A mismatch at close is a finding to fix on the

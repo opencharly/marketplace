@@ -30,8 +30,8 @@ before the push; and whenever a change adds or reshapes anything the design gove
    the change satisfies; a row that cannot name its sentence does not conform.
 7. **"The code does it differently today" is the gap, not a reason.** DESIGN is the target; the
    ratchet closes the gap one touched area at a time.
-8. **Non-conforming code the change does not touch is filed design debt**; it does not block
-   the change, and the change does not widen it.
+8. **Non-conforming code the change does not touch is filed as design debt (`basis:debt`)**;
+   it does not block the change, and the change does not widen it.
 9. **When prose and schema disagree, neither wins**: the disagreement is a defect to fix in
    the change that finds it — and that change is a design change (rule 4).
 10. **A contract word set is reused only through a construct the design permits.** A plugin
@@ -109,7 +109,9 @@ before the push; and whenever a change adds or reshapes anything the design gove
 | The diff edits `DESIGN.md` and the map claims conformance | One change cannot both edit the design and conform to it | Split: the design change is its own signed-off cutover |
 | The design check fails on prose against schema | A disagreement inside the design | A design defect: a question for the keeper, then its own cutover |
 | The pre-push gate cannot read a pinned module | The module's commit is not in the local store | `/charly-internals:umbrella`: materialize the paths it names |
-| A reviewer finds code that contradicts a D-id you did not touch | Design debt | File it `basis:design` (`/charly-internals:issues`) |
+| A reviewer finds code that contradicts a D-id you did not touch | Design debt | File it `basis:debt` — a filed deferral, not a live contradiction (`/charly-internals:issues`) |
+| A DESIGN-cited defect is observed with a wrong output | A live defect, not debt | `basis:behavior`; the D-id goes in `--cited` |
+| The change itself must amend DESIGN | A design decision | `type:decision` + `basis:request`, its own signed-off cutover |
 
 ## References
 

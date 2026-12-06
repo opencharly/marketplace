@@ -84,6 +84,7 @@ A fork follows `references/org-gate.md`, "Onboarding a fork".
 | `verify`: the new path is `unpinned` | `git submodule add` writes no branch | Step 7's second command, in the same commit |
 | A bare-named repo holds a box, a candy and skills | The name does not fit the class | Rename it to its class (`layer-<family>`) as a hard cutover |
 | A repo ships its own issue template | It overrides the org form | Delete it, or give it exactly the org form's fields |
+| Every pull request in the org shows no `validate / validate`, and the validator run is `startup_failure` | The caller grants less than a job of the reusable declares; GitHub compares declarations, not API usage | Restore the caller's grant, then reduce both surfaces together |
 | A `sdk`, `spec` or `plugin-gh` merge has no tag minutes later | Those repos are tagged when the next validator run there completes | Not a defect; read `references/org-gate.md` before filing |
 
 ## References
