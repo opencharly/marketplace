@@ -31,8 +31,9 @@ is it the thing my claim is about?**
    count, what was counted, in which scope, with which pattern. Two counts can differ and both
    be right when they count different things.
 5. **An instrument must be able to fail.** Before trusting a zero, prove the instrument finds
-   the thing where it exists. A check that examined nothing has not passed; a probe that could
-   not run has not found nothing.
+   the thing where it exists: a check that examined nothing has not passed, and a probe that
+   could not run proves no absence. Nor may it fire on a state it did not observe: a per-run
+   file is emptied before the run, so a file left by an earlier run cannot fail a clean one.
 6. **Moving the tree invalidates the evidence taken on it.** After a base merge or a content
    commit, every tree-pinned figure and paste is re-taken on the new tree — never re-labelled,
    never argued equivalent.
