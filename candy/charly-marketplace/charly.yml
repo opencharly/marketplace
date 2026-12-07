@@ -199,7 +199,7 @@ charly-marketplace:
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026340.342'
+            - '@github.com/opencharly/spec:v0.2026341.414'
             - '@github.com/opencharly/sdk:v0.2026339.917'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
