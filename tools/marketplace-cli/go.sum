@@ -71,10 +71,6 @@ github.com/mitchellh/go-wordwrap v1.0.1 h1:TLuKupo69TCn6TQSyGxwI1EblZZEsQ0vMlAFQ
 github.com/mitchellh/go-wordwrap v1.0.1/go.mod h1:R62XHJLzvMFRBbcrT7m7WgmE1eOyTSsCt+hzestvNj0=
 github.com/oklog/run v1.1.0 h1:GEenZ1cK0+q0+wsJew9qUg/DyD8k3JzYsZAi5gYi2mA=
 github.com/oklog/run v1.1.0/go.mod h1:sVPdnTZT1zYwAJeCMu2Th4T21pA3FPOQRfWjQlk7DVU=
-github.com/opencharly/plugin-marketplace/candy/plugin-marketplace v0.2026339.853 h1:wf+lcuDQ9AgznXIicdbm6Tn2ODJKFU/Ddnb4JOKDSL4=
-github.com/opencharly/plugin-marketplace/candy/plugin-marketplace v0.2026339.853/go.mod h1:69H4RblaoS3/yO5fcQFSuM7KTSMAox1KlDCVwq5h2/I=
-github.com/opencharly/plugin-marketplace/candy/plugin-marketplace v0.2026341.248 h1:vfJi72/kIDbW8qKVsNBVNA//+qKRjCBN8Fn8Hpr8o1s=
-github.com/opencharly/plugin-marketplace/candy/plugin-marketplace v0.2026341.248/go.mod h1:69H4RblaoS3/yO5fcQFSuM7KTSMAox1KlDCVwq5h2/I=
 github.com/opencharly/plugin-marketplace/candy/plugin-marketplace v0.2026341.322 h1:KiGKE3JurnYRFZVchtl0ig+yQcxL3H0ugPbehuk64sA=
 github.com/opencharly/plugin-marketplace/candy/plugin-marketplace v0.2026341.322/go.mod h1:69H4RblaoS3/yO5fcQFSuM7KTSMAox1KlDCVwq5h2/I=
 github.com/opencharly/sdk v0.2026328.654 h1:/vyjxeKlWR1gSJJ2kGWEehIf7QEXDS0UY17UisoBDLs=

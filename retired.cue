@@ -128,10 +128,8 @@ retired: [
 	"github.com/opencharly/layer-songsee",
 	"github.com/opencharly/layer-wacli",
 	"github.com/opencharly/layer-gemini",
-	// The Kimi harness retirement (opencharly/opencharly#1440): only Claude Code, Codex,
-	// OpenCode, pi and the DeepSeek Harness are supported. `layer-kimi` is archived, not
-	// deleted, and its tag still carries the `kimi` coder card; the refs list drops the pin
-	// in the same change.
+	// `layer-kimi` is in this list: no pin publishes its `kimi` coder card, whether the pin
+	// is declared directly or reached through another source's closure.
 	"github.com/opencharly/layer-kimi",
 	"github.com/opencharly/layer-forgecode",
 	"github.com/opencharly/layer-oracle",
