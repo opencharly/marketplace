@@ -901,12 +901,6 @@
       ]
     },
     {
-      "name": "kimi",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "kind",
       "files": [
         "SKILL.md"
@@ -1017,7 +1011,8 @@
     {
       "name": "marketplace",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/cold-read.md"
       ]
     },
     {

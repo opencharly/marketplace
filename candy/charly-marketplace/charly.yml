@@ -16,7 +16,7 @@ charly-marketplace:
             # referenced here … resolved to unknown candy" — described the pre-cutover SUBPATH
             # form's refusal and an older candy-resolution failure. Both are answered: the
             # subpath form stays refused by design, and the repo-root ref is now admitted.
-            - '@github.com/opencharly/pod-charly-hooks:v2026.339.0326'
+            - '@github.com/opencharly/pod-charly-hooks:v2026.341.0308'
             # layer-charly owns the `charly` skill (family tools). It had NO direct pin here,
             # so that skill was published from whatever tag a SIBLING pin's closure happened
             # to name — the hazard this list's own rule names ("a source reachable ONLY
@@ -96,7 +96,7 @@ charly-marketplace:
             # root), and the authored body's EOF byte is normalized so the source and its
             # projection agree byte for byte. The projection of this pin therefore changes
             # in this commit.
-            - '@github.com/opencharly/plugin-marketplace:v2026.339.0853'
+            - '@github.com/opencharly/plugin-marketplace:v2026.341.0322'
             - '@github.com/opencharly/plugin-deploy-vm:v2026.339.0308'
             # The UMBRELLA's OWN general-guidance skills (opencharly/opencharly#600,
             # AGENTS.md Part II #5): `agents`, `cutover-policy`, `root-cause-analyzer` have
@@ -304,7 +304,6 @@ charly-marketplace:
             - '@github.com/opencharly/layer-kde-shell:v2026.338.0844'
             - '@github.com/opencharly/layer-keepassxc:v2026.338.1020'
             - '@github.com/opencharly/layer-sqlite:v2026.338.1045'
-            - '@github.com/opencharly/layer-kimi:v2026.338.0839'
             - '@github.com/opencharly/layer-ssh-client:v2026.338.0959'
             - '@github.com/opencharly/pod-sshd:v2026.338.1135'
             - '@github.com/opencharly/layer-libnotify:v2026.338.0909'
