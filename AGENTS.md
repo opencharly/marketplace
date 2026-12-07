@@ -25,8 +25,7 @@ Canonical files:
   recorded consumer's recorded pin's currency.
 - `DISPATCHER.md` — the generated trigger → skill dispatcher (marker-spliced).
 - `README.md`, `AGENTS.md`, `LICENSE`, `CHANGELOG/`, `scripts/`,
-  `retired.cue`, `kimi-user-config.toml` — hand-authored; everything else carries
-  a `DO-NOT-EDIT` header.
+  `retired.cue` — hand-authored; everything else carries a `DO-NOT-EDIT` header.
 
 ## Load these skills first (R0)
 
@@ -67,7 +66,7 @@ Canonical files:
   regeneration from a tree that lacks a pending source drags that projection
   backwards silently (audit `git diff --numstat` for files losing net lines).
 - The catalog mirror and per-harness catalogs are generated too; keep hand edits
-  to `README.md`, `scripts/`, `kimi-user-config.toml`, `CHANGELOG/`.
+  to `README.md`, `scripts/`, `CHANGELOG/`.
 
 ## Landing
 

@@ -128,6 +128,9 @@ retired: [
 	"github.com/opencharly/layer-songsee",
 	"github.com/opencharly/layer-wacli",
 	"github.com/opencharly/layer-gemini",
+	// `layer-kimi` is in this list: no pin publishes its `kimi` coder card, whether the pin
+	// is declared directly or reached through another source's closure.
+	"github.com/opencharly/layer-kimi",
 	"github.com/opencharly/layer-forgecode",
 	"github.com/opencharly/layer-oracle",
 	"github.com/opencharly/layer-cua",

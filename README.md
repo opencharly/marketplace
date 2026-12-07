@@ -1,6 +1,6 @@
 # OpenCharly Marketplace
 
-Claude Code, Codex, Kimi, and pi plugins for OpenCharly — the agentic DevOps Factory for you and your agents.
+Claude Code, Codex, and pi plugins for OpenCharly — the agentic DevOps Factory for you and your agents.
 
 This repository IS the marketplace: plugin families live at the repo root
 (`<family>/skills/…`, `<family>/agents/…`, per-family manifests), alongside the harness
@@ -8,7 +8,7 @@ catalogs. Skill and catalog sources live in standalone owning candy repositories
 selected by the canonical [refs list](candy/charly-marketplace/charly.yml).
 `charly marketplace generate` projects those pinned sources into this repository.
 Hand-authored repository infrastructure includes `README.md`, `AGENTS.md`, `LICENSE`,
-`CHANGELOG/`, `scripts/`, workflows and `kimi-user-config.toml`.
+`CHANGELOG/`, `scripts/` and workflows.
 
 ## How this marketplace is organized
 
@@ -29,14 +29,15 @@ means every skill invocation is `/charly-<plugin>:<skill>` (e.g. `/charly-core:s
 
 ## Install per harness
 
+The catalogs this repository publishes are for Claude Code / Cursor, Codex / AGENTS and pi. The supported harness set is Claude Code, Codex, OpenCode, pi and the DeepSeek Harness.
+
 | Harness | Install |
 |---|---|
 | **Claude Code / Cursor** | `/plugin marketplace add opencharly/marketplace`, then `/plugin install <name>@charly-plugins` (or `claude plugin marketplace add opencharly/marketplace`) — the catalog is `.claude-plugin/marketplace.json`. No `version` fields anywhere: plugins version by the marketplace commit SHA, so every corpus update is picked up on `/plugin marketplace update`. |
 | **Codex CLI / AGENTS** | Register the catalog with `codex plugin marketplace add opencharly/marketplace`. Install each desired plugin with `codex plugin add <plugin-name>@charly-plugins` (for example, `codex plugin add charly-internals@charly-plugins`). Run `codex plugin list` and verify that each selected entry shows `installed, enabled`. For skills outside the session listing, follow [the marketplace skill](internals/skills/marketplace/SKILL.md). |
-| **Kimi Code** | `/plugins marketplace https://opencharly.github.io/marketplace/kimi.json` (or `KIMI_CODE_PLUGIN_MARKETPLACE_URL`), or install the whole repo as one plugin: `/plugins install https://github.com/opencharly/marketplace` — `kimi.plugin.json` lists every family's `skills/` + `agents/`. |
 | **pi** | add `"git:github.com/opencharly/marketplace"` to the project's `.pi/settings.json` `packages` — `package.json` declares the `pi` resource (`./*/skills` glob, `pi-package` keyword), installed automatically at startup. |
 
-The catalog mirror (the raw catalogs + the kimi JSON) is published to
+The catalog mirror (the raw catalogs) is published to
 [GitHub Pages](https://opencharly.github.io/marketplace/).
 
 ## Regeneration
