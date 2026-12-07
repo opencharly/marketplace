@@ -939,7 +939,21 @@
     {
       "name": "layer",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/cold-read.md",
+        "references/cross-references.md",
+        "references/fields-and-package.md",
+        "references/install-surface.md",
+        "references/overview.md",
+        "references/plan-verb-examples.md",
+        "references/plan-verbs.md",
+        "references/quick-reference.md",
+        "references/security-and-secrets.md",
+        "references/service.md",
+        "references/shell.md",
+        "references/storage-and-network.md",
+        "references/substitution-and-order.md",
+        "references/workflows.md"
       ]
     },
     {
