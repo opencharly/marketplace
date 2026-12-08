@@ -222,7 +222,7 @@ charly-marketplace:
             # step 2 — a ref the project's own manifests name beats a twin that merely
             # arrived through the closure), and the authority is keyed by (repo, tag),
             # so the subpath of a ref does not matter here.
-            - '@github.com/opencharly/plugin-box:v2026.342.0208'
+            - '@github.com/opencharly/plugin-box:v2026.342.0400'
             - '@github.com/opencharly/plugin-migrate:v2026.339.1411'
             - '@github.com/opencharly/plugin-docs:v2026.339.1557'
             - '@github.com/opencharly/plugin-secrets:v2026.338.0917'
