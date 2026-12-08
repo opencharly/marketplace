@@ -24,7 +24,7 @@ charly-marketplace:
             # name, silently"). Pinned DIRECT so the body follows THIS list: the tagline
             # cutover changed the skill's `packaging:` paragraph
             # (opencharly/opencharly#1335, opencharly/layer-charly#30).
-            - '@github.com/opencharly/layer-charly:v2026.338.0751'
+            - '@github.com/opencharly/layer-charly:v2026.342.0134'
             # The distro-* image families own their OS/base skills (relocated from the
             # layer-charly-distros concept aggregator — this pin is the corpus source for
             # them). distro-arch is the first pinned; the rest follow in the same wave.

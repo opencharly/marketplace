@@ -35,7 +35,7 @@ repos** (charly-{arch,fedora,ubuntu,debian}) via the `distro:`
 (pacman -S / dnf install / apt install) pulls the release binary + its OS deps.
 The metadata those repos build from is NOT declared here: it is
 `opencharly/charly`'s `packaging/charly.yml`, published as the
-`charly-candy-charly.yml` release asset (`charly generate-packages`,
+`charly-candy-charly.yml` release asset (`charly release-package`,
 sdk/packagekit) and consumed by each package repo's own build workflow.
 
 The IN-DEVELOPMENT binary (the local working tree, built by
