@@ -35,7 +35,7 @@ description: |-
   in the charly candy) the charly/virtualization candies do not already install, so the
   charly CLI (and the CI jobs that drive it) runs fully on the runner. (The legacy
   `charly box pkg` release-packages build that ran here is removed with the nFPM
-  cutover — the `charly generate-packages` plugin + the per-distro repos build the
+  cutover — the `charly release-package` plugin + the per-distro repos build the
   packages now.)
 
 - **CI job tool surface** — the pool is org-wide, so a job must find whatever the

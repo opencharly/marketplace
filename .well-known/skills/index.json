@@ -93,7 +93,14 @@
     {
       "name": "build",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/architecture.md",
+        "references/cache-and-tags.md",
+        "references/commands.md",
+        "references/host-settings.md",
+        "references/merge-engine.md",
+        "references/troubleshooting.md",
+        "references/vocabulary.md"
       ]
     },
     {
@@ -231,7 +238,10 @@
     {
       "name": "charly-mcp-cmd",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/client.md",
+        "references/cold-read.md",
+        "references/server.md"
       ]
     },
     {
@@ -631,7 +641,10 @@
     {
       "name": "generate",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/dispatch.md",
+        "references/pipeline.md",
+        "references/stages.md"
       ]
     },
     {
