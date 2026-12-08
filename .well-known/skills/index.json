@@ -708,9 +708,15 @@
       "name": "go",
       "files": [
         "SKILL.md",
+        "references/cold-read.md",
+        "references/environment.md",
         "references/implementation-insights.md",
+        "references/loader.md",
+        "references/project-layout.md",
         "references/schema-change-recipe.md",
-        "references/source-map.md"
+        "references/sdd.md",
+        "references/source-map.md",
+        "references/subsystems.md"
       ]
     },
     {
