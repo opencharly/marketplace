@@ -735,7 +735,13 @@
     {
       "name": "go-quality",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/audit-and-fixes.md",
+        "references/checklists.md",
+        "references/modernize-and-dead-code.md",
+        "references/mutation-and-gates.md",
+        "references/source-maps.md",
+        "references/triage-and-cutovers.md"
       ]
     },
     {
