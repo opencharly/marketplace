@@ -199,7 +199,7 @@ charly-marketplace:
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026341.414'
+            - '@github.com/opencharly/spec:v0.2026342.203'
             - '@github.com/opencharly/sdk:v0.2026339.917'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
@@ -222,19 +222,19 @@ charly-marketplace:
             # step 2 — a ref the project's own manifests name beats a twin that merely
             # arrived through the closure), and the authority is keyed by (repo, tag),
             # so the subpath of a ref does not matter here.
-            - '@github.com/opencharly/plugin-box:v2026.339.0356'
+            - '@github.com/opencharly/plugin-box:v2026.342.0208'
             - '@github.com/opencharly/plugin-migrate:v2026.339.1411'
             - '@github.com/opencharly/plugin-docs:v2026.339.1557'
             - '@github.com/opencharly/plugin-secrets:v2026.338.0917'
             - '@github.com/opencharly/plugin-settings:v2026.338.1004'
-            - '@github.com/opencharly/plugin-mcp:v2026.338.0749'
+            - '@github.com/opencharly/plugin-mcp:v2026.342.0208'
             # `layer-charly-check` ADVANCED to v2026.301.1748 (opencharly/layer-charly-check#55,
             # merged as ac220ea): that tag carries the `check` family's `beds-and-r10`
             # reference with the retired podman-era flag spelling replaced by the contract's
             # `--stage-parallelism` (opencharly/plugin-box#66 renamed the flag; the old tag
             # still published the pre-rename prose). The projection of this pin therefore
             # changes in this commit.
-            - '@github.com/opencharly/layer-charly-check:v2026.339.2310'
+            - '@github.com/opencharly/layer-charly-check:v2026.342.0211'
             # The Strata POD's split (opencharly/opencharly#1174): `layer-strata` now carries only
             # the ENGINE LAYER (`candy/strata`) and the `strata-layer` skill beside it, and the POD
             # — the image, the bed and the BOX SKILL — is `pod-strata`. Both are named here, and
@@ -357,7 +357,7 @@ charly-marketplace:
             - '@github.com/opencharly/layer-vectorchord:v2026.338.0930'
             - '@github.com/opencharly/layer-container-nesting:v2026.338.0835'
             - '@github.com/opencharly/layer-hermes-playwright:v2026.338.0845'
-            - '@github.com/opencharly/pod-github-runner:v2026.338.0924'
+            - '@github.com/opencharly/pod-github-runner:v2026.342.0208'
             - '@github.com/opencharly/pod-nested-podman-socket:v2026.338.0837'
             - '@github.com/opencharly/plugin-agentteams/candy/plugin-agentteams:v2026.338.0925'
             - '@github.com/opencharly/plugin-ollama/candy/plugin-ollama:v2026.338.0951'
@@ -448,7 +448,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-fleet:v2026.339.0314'
             - '@github.com/opencharly/plugin-ssh:v2026.338.1011'
             - '@github.com/opencharly/plugin-deploy-pod:v2026.338.2205'
-            - '@github.com/opencharly/plugin-vm:v2026.338.2319'
+            - '@github.com/opencharly/plugin-vm:v2026.342.0237'
             - '@github.com/opencharly/plugin-helm:v2026.338.0954'
             - '@github.com/opencharly/plugin-deploy-local:v2026.338.0942'
             - '@github.com/opencharly/layer-playwright:v2026.338.1045'
