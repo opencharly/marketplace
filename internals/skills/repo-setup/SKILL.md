@@ -25,9 +25,15 @@ gate is red for an infrastructure reason and cannot judge its own repair.
    content is skills is not a class.
 4. **`main` is created by the org's bootstrap workflow.** The ruleset refuses every other way
    of creating that ref.
-5. **Nothing landing-related is added by hand**: no per-repo validator workflow, no repo
-   ruleset, no hand-written `tag-on-merge` caller, no label configuration. The org supplies
-   them.
+5. **Nothing landing-related is added by hand, and one rule applies it to every repo**: no
+   per-repo validator workflow, no repo ruleset, no hand-written `tag-on-merge` caller, no label
+   configuration. The org supplies them, each by ONE owner: the `tag-on-merge` caller is the
+   canonical THIN caller of the dotgithub reusable
+   (`opencharly/.github/.github/workflows/tag-on-merge.yml@main`), installed by the bootstrap in a
+   new repo and kept canonical by the reconciler against every existing one; the settings come
+   from `org-ruleset.sh`; the labels from the label sync. A per-repo copy, a per-scope exception
+   or a hand edit is a defect fixed at the tool, never a decision made again for one repo; when
+   two repos must differ, the rule itself changes, once.
 6. **Content lands by pull request, from the first commit on.**
 7. **In the umbrella, the gitlink and its branch land in one commit.**
 8. **A repo ships a README to the standard, and an `AGENTS.md` only for rules of its own**
@@ -59,7 +65,10 @@ gate is red for an infrastructure reason and cannot judge its own repair.
    `git push origin HEAD:refs/heads/seed`.
 4. **Bootstrap `main`**:
    `gh workflow run bootstrap-repo-main.yml --repo opencharly/.github -f repos=<name>`.
-   It creates `main` at the seed, installs the `tag-on-merge` caller and provisions the labels.
+   It creates `main` at the seed, installs the canonical thin `tag-on-merge` caller of the
+   dotgithub reusable and provisions the labels. The reconciler sweep
+   (`reconcile-tag-on-merge-callers.yml`, `mode=apply`) is what installs the same caller in an
+   existing repo that lacks one and replaces a stale copy; never hand-add or hand-edit the file.
 5. **Set the settings the bootstrap cannot**: the default branch by hand, every other per-repo
    setting from `org-ruleset.sh`'s `repo_settings()` table (auto-merge, branch deletion, no
    update-branch, the squash title and body):
@@ -127,7 +136,8 @@ workflows' configs, and every other document a workflow reads at a ref.
 | Symptom | Cause | The ONE action |
 |---|---|---|
 | "Cannot create ref due to creations being restricted" | `main` was pushed or initialised directly | Steps 3 and 4 |
-| A repo merges and never gets a tag | It has no `tag-on-merge` caller | Run the bootstrap workflow for it; never hand-add the file |
+| A repo merges and never gets a tag | It has no canonical `tag-on-merge` caller, or its copy is stale | Run `reconcile-tag-on-merge-callers.yml` in `mode=apply` (it installs an absent caller and replaces a stale copy); for a new repo, the bootstrap workflow installs it. Never hand-add or hand-edit the file |
+| Every repo's `tag-on-merge` run is `startup_failure` and merged PRs stop getting tags | The installed caller grants less than a job of the reusable declares, or names the reusable differently — the copy is stale against the template | The template in `opencharly/.github` is the owner: fix the shape there first, then run the reconciler `mode=apply` in `targets` and `forks` scopes; never hand-edit a repo's copy |
 | No `validate / validate` on a new repo's pull requests | The repository settings are missing | Step 5 |
 | An approved pull request shows a failed check | Auto-merge is disabled in the repo | Step 5 |
 | `verify`: the new path is `unpinned` | `git submodule add` writes no branch | Step 7's second command, in the same commit |

@@ -105,6 +105,7 @@ The body names the exemption it relies on and why it fits.
 | "The fix is obvious, no need to spike" | One candidate | It costs one spike-equivalent: write the failing test |
 | Only the candidate you prefer was spiked | The round is incomplete | Spike every plausible one |
 | No candidate works | The cause is wrong | Redo the RCA from its failure signatures |
+| Two repos' gates are each red only through the other's tag | A mutual import cycle, presented as an exemption | Spike each side against the other's BRANCH ref in a throwaway checkout: the carriers that fall name the ordered pair and prove the fix; then break the cycle (see `/charly-internals:cutover-policy`) — a red gate is never landed by attribution |
 | The spike passed, so its code is being committed | Spike code is shipping | Discard it; implement fresh; C11 still runs |
 | A guard, a fallback or a pinned-back version is added "to be safe" | An unproven caution | Prove the danger on a bed, or remove the guard |
 | The layers "probably compose" and the plan proceeds | The riskiest unknown is deferred to the most expensive moment | Build, deploy and check the composition now |

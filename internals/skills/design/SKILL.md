@@ -87,7 +87,9 @@ functionality DESIGN lacks.
    hypervisor, `a new driver row`, D-DRV-1) edits no ledger and needs no sign-off. A path the
    ledger does not list is a `design/` change: step 10 and rule 4's sign-off.
 6. **Implement**, then read the same map back against the diff before the push. It goes under
-   the body's `## Rulebook compliance`.
+   the body's `## Rulebook compliance`. The validator checks the map from the design itself: C3 in
+   `AGENTS.md` states the obligation, and `.agents/agents/pr-validator.md` states its procedure —
+   this skill does not restate them.
 7. **Run the design check** when the diff touches a surface it reads:
 
    ```sh

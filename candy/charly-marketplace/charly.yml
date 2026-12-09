@@ -189,9 +189,11 @@ charly-marketplace:
             #
             # The umbrella's own general-guidance skills, at the tag that adds the
             # optional `requires:` axis and the capability profile
-            # (opencharly/opencharly#1667); it moves `internals/skills/issues/*` and
-            # `internals/skills/session/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.343.0927'
+            # (opencharly/opencharly#1667), and the validator-reads-DESIGN.md rule
+            # (opencharly/opencharly#1675); it moves `internals/skills/issues/*`,
+            # `internals/skills/session/SKILL.md`, the `pr-validator` agent and
+            # `internals/skills/design/SKILL.md`.
+            - '@github.com/opencharly/opencharly:v2026.343.1411'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
