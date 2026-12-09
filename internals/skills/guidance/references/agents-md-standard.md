@@ -7,7 +7,7 @@ adds the rules only that repo has.
 
 ## When a repo has one
 
-Only when it has a rule Part I cannot state: a boundary law, a repo-specific gate, a build or
+Only when it has a rule the org-wide rulebook cannot state: a boundary law, a repo-specific gate, a build or
 tagging constraint. A repo with none ships no `AGENTS.md` — the org rulebook already binds it.
 A file that only points to the umbrella is a defect: delete it.
 
@@ -39,7 +39,7 @@ A file that only points to the umbrella is a defect: delete it.
 
 ## Never in it
 
-A restated Part I rule or C-rule text; the coordination verbs; PR-body, landing or attribution
+A restated org-wide rule or C-rule text; the coordination verbs; PR-body, landing or attribution
 rules; harness configuration; skill content; a description of what the repo is (that is the
 README); history. A rule every repo needs is a PR to the umbrella, not a local copy.
 

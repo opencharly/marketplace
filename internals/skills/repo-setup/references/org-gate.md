@@ -32,10 +32,22 @@
    tags the merge commit `v<YYYY.DDD.HHMM>`. Every repo's squash settings make that commit carry
    the PR title and body (`squash_merge_commit_title=PR_TITLE`, `…_message=PR_BODY`, set by
    `scripts/org-ruleset.sh`); nothing is written to `main` after the merge.
-   The Go-module repos — `sdk`, `spec`, `plugin-gh` — get `v0.<YYYYDDD>.<HHMM>`, and their tag
-   is minted when the next validator run in that repo completes.
+   The Go-module repos — `sdk`, `spec`, `plugin-gh`, root modules with an external Go-module
+   consumer — are tagged in Go's form `v0.<YYYYDDD>.<HHMM>`; every other repo gets the plain
+   `v<YYYY>.<DDD>.<HHMM>`. A `plugin-` repo whose module is a SUBDIRECTORY additionally gets
+   `candy/<repo>/v0.<YYYYDDD>.<HHMM>` (`plugin-gh`'s module is at the root, so it does not). A
+   trigger that does not fire is caught by the scheduled sweep over the last 24 hours
+   (`SWEEP_WINDOW_HOURS`), so a tag missing inside that window is not a finding; one missing
+   after it is.
 4. The org's stalled-merge detector comments on a pull request that is armed and not merging;
    the comment names the remedy, and the author's watcher wakes on it.
+5. In a repository that carries the `merge queue` ruleset, a PASS is followed by
+   `enqueuePullRequest`; the queue re-runs the required workflow on its own head (a `merge_group`
+   run). A queue entry is its own concurrency subject: the required workflow's group is
+   `pr-validator-<repo>-<pull_request number || merge_group head_ref>`, because a `merge_group`
+   run carries no pull request — without the fallback every entry in a repository shares the
+   empty-number group, each entry's run cancels another's, and GitHub removes the cancelled entry
+   from the queue.
 
 ## A caller may not grant less than a job of the reusable declares
 
@@ -81,6 +93,79 @@ The umbrella `AGENTS.md` names every check id of that rulebook in "What the vali
 and every rule section in its coverage table. A change that adds, renames or removes a check id
 changes those two tables in the umbrella PR of the same cutover; a reader of the three files
 checks that they name the same ids.
+
+## When the gate cannot judge its own repair
+
+The required check is never repaired by weakening it. Three invariants decide the repair:
+
+1. **The gate is the released engine and its released plugin bundle.** `Ensure charly`
+   resolves the pinned release and ALWAYS supplies its
+   `charly-plugins-linux-amd64.tar.gz` — including when the on-PATH charly already equals
+   the pin — exports `CHARLY_PLUGIN_DIR`, and refuses a bundle without `plugin-review` as
+   INFRA (`incomplete-bundle`). The fleet's charly is deploy-installed (`charly_install:
+   auto`) and can equal the pin, so a match is the NORMAL case, not an exemption from the
+   bundle. It never builds a plugin on a runner, so no runner's Go toolchain or module egress
+   is an input to a verdict.
+2. **An infrastructure cause is INFRA, not a verdict.** `engine-build` (the welded plugin
+   could not be built), `config-load` (the gate's own config could not load) and the asset
+   classes set `inconclusive_infra=true` and are excluded from
+   `AI_REVIEW_AUTO_CLOSE_AFTER`; `engine_defective` still wins.
+3. **The repair is a keeper act under the narrowest bootstrap.** The required caller reads
+   `pr-validator.yml@main`, so a PR repairing it cannot be judged by its own text. Use a
+   **repo-scoped** `CHARLY_VERSION` on the repairing repo, pointing at a published release
+   already proven to produce a verdict:
+
+   ```sh
+   gh variable list --repo opencharly/.github          # record the current value
+   gh variable set CHARLY_VERSION --repo opencharly/.github --body <published-tag>
+   # rerun the required check on the repair head (REST rerun)
+   gh variable delete CHARLY_VERSION --repo opencharly/.github   # immediately after the merge
+   ```
+
+   The override is one repo, recorded in the PR body with its removal, and deleted as soon
+   as the repair merges. Never move the org pin, never add a human bypass, never patch the
+   fleet's on-PATH charly, and never merge past a red required check with `--admin`.
+
+The repair PR carries a control that runs in an ordinary workflow (`workflow-checks`), so it
+is proven even though the required gate cannot judge it: `scripts/ensure-charly_test.sh`
+extracts the shipped `Ensure charly` text and asserts the match invariants, which FAIL when the
+bundle is not supplied; `scripts/config-load-class_test.sh` covers the INFRA classes with a
+mutation control. The keeper signs the exact head before the run expected to produce a verdict
+(T4), and the run's own log carries the proof: the bundle fetch, `CHARLY_PLUGIN_DIR`, and a
+verdict.
+
+The permanent removal of the bootstrap is to move the gate's orchestration out of the mutable
+required-workflow file into released code pinned by `CHARLY_VERSION`, so a future gate behaviour
+fix is a producer release + pin advance, which the keeper controls and no PR has to self-judge.
+
+## Action versioning: a policy, not a reflex
+
+A workflow's `uses:` may name a major-version tag (`actions/checkout@v5`) or a full commit SHA.
+The two are a deliberate trade-off:
+
+- a **version tag** follows the action's own patch and security fixes; the workflow stays
+  future-proof without maintenance, at the cost of accepting the action owner's releases;
+- a **full SHA** is immutable — it cannot be retargeted — at the cost of a manual bump for
+  every fix, which left undone is a stale action.
+
+The repository that runs the org's action-runtime pin control requires the SHA form for its own
+workflows. A repository that does not run that control should not acquire SHA pins by accident:
+a lint finding about `unpinned-uses` is a reason to DECIDE the repository's policy (and, if
+needed, adopt the control), never to hard-pin a change silently. Never pin as a drive-by in a
+fix for an unrelated behaviour.
+
+## The fleet's module egress
+
+The runner image ships **with no Go by design**; every job that runs `go` declares its
+toolchain with `actions/setup-go`, and the validation gate builds nothing. The self-hosted
+fleet's egress then refuses `proxy.golang.org`'s signed `storage.googleapis.com` redirect for
+modules the runner cache does not hold. Go's COMMA `GOPROXY` list advances past an entry only
+on HTTP 404/410 — every other status is terminal — so the default
+`https://proxy.golang.org,direct` aborts and `direct` is never tried. The PIPE form
+(`https://proxy.golang.org|direct`) falls through on ANY error and hands the module to its own
+VCS, github.com, which the runners reach. Workflows that fetch modules declare it; a fleet-wide
+runner `.env` carries it for the jobs that declare none. The egress itself is keeper
+infrastructure.
 
 ## Onboarding a fork
 

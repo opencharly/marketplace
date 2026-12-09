@@ -24,12 +24,25 @@ gh api "repos/<owner>/<repo>/commits/<head>/check-runs?filter=all&per_page=100" 
 | **INCONCLUSIVE** | the check is red and the comment is headed `validator INCONCLUSIVE`; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is a stale review engine on the runner; a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (the keeper's question 6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
 | **Queued** | the check is pending and no run has started | Wait. The validator has its own runner pool; a queued run is delayed, never lost, and cannot be re-run while queued |
 | **Poisoned** | the newest run succeeded and an OLDER run of the same name on this head did not (failed, cancelled, timed out) | Re-run that older run (below). Never re-dispatch a new run on the same head |
+| **Superseded PASS** | the newest verdict is BLOCK (its check run failed) and an EARLIER comment on the thread carries `## Review — PASS`; the watcher marks it `superseded-pass=yes` | The later BLOCK governs: read it in full, fix or rebut in ONE new commit with the body re-keyed. Never re-run to recover the old PASS — its armed request cannot land a head whose required check is red |
 | **Armed and silent** | PASS, auto-merge armed, merge state clean, every check green, and no merge ten minutes later (the watcher's `LANDING`) | ONE empty re-trigger commit (below) with the body re-keyed to it. If it stalls again on the new head, that is the keeper's (question 6) |
 | **Not armed** | PASS, and the pull request shows no auto-merge | Read the run: a red sibling check makes the arming step skip. Fix the sibling; then one empty re-trigger commit |
 | **`BEHIND`** | merge state `behind`; an armed PR waits forever and nothing turns red | `references/behind.md` |
 | **`DIRTY`** | merge state `dirty`: it conflicts with its base, so GitHub runs no workflow on it | `references/behind.md`, resolving the conflict in the local merge |
 | **A sibling check is red** | the watcher's `CHECKS` | Read the failing run in full; fix it, or RCA it when it is not your change's |
 | **Closed at the limit** | the PR closed after its count of blocking verdicts reached the repo's limit | Continue in a successor (`/charly-internals:coordination`, takeover reference) |
+
+## A PASS superseded by a later BLOCK
+
+The verdict is the LATEST one. A re-review or a re-run can turn a PASS into a BLOCK on the same
+head. The earlier PASS is superseded: its armed auto-merge cannot land the head, because the
+required check the queue or the base protection reads is red, so nothing lands while the BLOCK
+stands. Treat the thread as if the PASS never happened — read the BLOCK in full, fix or rebut
+every finding in ONE new commit, re-key the body, push once. Never re-run the validator to chase
+the old PASS, never cite it as the state of the PR, and never read a wake that reports the old
+PASS as current: the watcher's `superseded-pass=yes` marker and the `VERDICT … (SUPERSEDED …)`
+wake line name this state. A later PASS after the BLOCK clears it; the cycle repeats from the
+newest verdict.
 
 ## A fix round
 

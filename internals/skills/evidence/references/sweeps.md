@@ -24,6 +24,12 @@ prose about it stale. A sweep finds both.
   distinctive fragment that cannot straddle a line break.
 - **Anchor to the construct, not the token.** A token pattern counts a comment as a tag; say
   when a figure is a candidate count rather than an answer.
+- **A tool that rewrites files edits MORE than its output labels.** A reconcile/scan reports
+  paths like `charly.yml:` while the same pass rewrites box and candy files; a commit that takes
+  only the labelled path leaves the rest of the sweep uncommitted, and every later claim built on
+  "the sweep ran" is then false against the pushed tree. After any sweep: `git status --short`
+  must be empty before the commit, and the diff's file list — not the tool's output — is what the
+  body accounts for.
 - **Calibrate the pattern**: show it matching a known positive before trusting its empty result.
 - **Cross every repo the claim reached**, not the files the finding named. `git grep` does not
   cross a gitlink: run it per repo, `git -C <repo> grep …`. For an org-wide claim, list the
