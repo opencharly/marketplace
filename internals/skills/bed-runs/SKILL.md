@@ -26,8 +26,12 @@ gate a change class needs: `/charly-check:check`.
    wake. Never run it in the foreground under a timeout, never keep it alive with a poll loop,
    and never from a worker whose process ends when it returns: each of those orphans the bed.
 5. **The worktree's own stamped binary runs the bed, with its directory first on `PATH`**, so
-   the bed's inner `charly` calls resolve it too. Build it with the bootstrap script, never a
-   bare `go build`: an unstamped binary fails every step that asserts the version.
+   the bed's inner `charly` calls resolve it too, **and charly's repository is served from the
+   same checkout** (`CHARLY_REPO_OVERRIDE=github.com/opencharly/charly=<that checkout>`): a
+   check instance installs the build under test from charly's own packaging node at the running
+   build's release, and a worktree build is no release, so without the override its image build
+   fails to fetch it. Build it with the bootstrap script, never a bare `go build`: an unstamped
+   binary fails every step that asserts the version.
 6. **Never install to the host from a worktree while work is in flight.** A host install
    publishes an unmerged branch's binary to every other session.
 7. **Freeze your worktree's Go source for the length of your own run.** The binary is compared
@@ -49,7 +53,8 @@ gate a change class needs: `/charly-check:check`.
    disk (`/charly-internals:session`, Command hygiene) — the engine's image copies follow it:
 
    ```sh
-   PATH="$PWD/charly/bin:$PATH" ./charly/bin/charly check run <bed> > <log> 2>&1; echo "rc=$?" >> <log>
+   CHARLY_REPO_OVERRIDE="github.com/opencharly/charly=$PWD/charly" PATH="$PWD/charly/bin:$PATH" \
+     ./charly/bin/charly check run <bed> > <log> 2>&1; echo "rc=$?" >> <log>
    ```
 
    Several beds: one background job each, the longest first — VM and desktop beds before pod
@@ -75,9 +80,10 @@ up to `stage_parallelism` (ceiling `stage_parallelism_cap`) in the project's `de
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | Lower the number of concurrent beds and re-run the failed ones. The durable fix, `transient_store = true` in the host's `storage.conf`, is host configuration: the host keeper's (a question for them) |
+| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | The fix is `transient_store = true` in the host's `storage.conf`, host configuration the host's keeper controls: ask them (the factory loop's question 6). A failing bed run alone only separates load from defect; fewer concurrent beds hides the lock and is no fix (C5) |
 | `held EXCLUSIVELY by "<bed>" — cannot share it` at the first step | Two exclusive claims on one resource | Run that group one at a time; clear a stranded lease with `charly preempt` |
-| A stale-binary refusal deep inside a green run | An edit to the Go source mid-run, or an inner bare `charly` resolving the host's | Rebuild, put the worktree's `bin` first on `PATH`, re-run without editing |
+| The image build fails `could not resolve ref "v<build>"` for `github.com/opencharly/charly` | The running build is no release, and nothing serves charly's repository from the checkout | Set `CHARLY_REPO_OVERRIDE` to the checkout the binary was built from (rule 5) |
+| A stale-binary refusal deep inside a green run | An edit to the Go source mid-run, or a step that runs a bare `charly` and resolves the host's | The guard is right and never the defect. Rebuild, put the worktree's `bin` first on `PATH`, re-run without editing. A host step that runs charly writes `${CHARLY_BIN}`, which the runner resolves to the active binary; a guest, a unit or an ssh hop runs the build under test the bed installs, proven by `${CHARLY_VERSION}` (`/charly-check:check`). A bare `charly` in a step is a bed defect |
 | `charly version` reports `unknown` and a version step fails | The binary came from a bare `go build` | Build with the bootstrap script |
 | `Address already in use` at start | A hard-coded host port | Use auto-allocation |
 | A bed passes alone and fails in a pool | A shared ceiling, usually the store lock | First row; never call it flaky |

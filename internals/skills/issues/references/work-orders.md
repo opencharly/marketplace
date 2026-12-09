@@ -25,10 +25,21 @@ Every open issue carrying ALL the labels, oldest first:
 
 If the tool says the result is incomplete, narrow it with `--repo` and work repo by repo.
 
+## What this member can prove
+
+Add `--capable` (the profile at `$XDG_CONFIG_HOME/charly/hive-capabilities.json`, or
+`$CHARLY_HIVE_PROFILE`) or `--profile <file>` to narrow the order to the issues whose `requires:`
+set the member's own profile satisfies; `--capability requires:<v>` adds one value ad hoc. The
+profile is produced once with `node scripts/gh/cli.ts profile --from-doctor --write`, from
+`charly doctor --json`. An issue with no `requires:` label always matches; a skipped one is named
+on stderr with the values it lacks. An issue whose `requires:` your profile does not satisfy is
+not yours to claim, whatever its class.
+
 ## The loop
 
 1. **List** the order.
-2. **Pick one cutover.** Ready issues that share one mechanism and one gate story land together
+2. **Pick one cutover** — only among the READY issues your profile satisfies. Ready issues that
+   share one mechanism and one gate story land together
    as one PR (`/charly-internals:cutover-policy`, the sizing law); otherwise take the oldest
    ready issue. Never pick by ease.
 3. **Claim exactly those issues** — not the list — and post the plan on each

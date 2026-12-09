@@ -7,13 +7,10 @@ It is not the manual (the docs site), not the rulebook (`AGENTS.md`), and not a 
 
 ## Who reads what
 
-| The reader wants to | Goes to |
-|---|---|
-| use charly | the docs site, opencharly.ai |
-| develop charly | the umbrella `README.md` — the dev setup |
-| know the rules for a change | the umbrella `AGENTS.md` |
-| know why the project exists | `VISION.md`, `GRIEVANCES.md` |
-| know the architecture | `DESIGN.md` |
+A reader who wants to use charly goes to the docs site, opencharly.ai; one who wants to
+develop it goes to the umbrella `README.md`. Every other document — the rulebook, the
+architecture, the hive spec, the words, the why — is named, with what it owns, in the umbrella
+README's map of the documents, and nowhere else.
 
 ## One description of OpenCharly
 
@@ -59,14 +56,25 @@ In this order:
    bed is rebuilt, not repaired); then one sentence on what the name covers. The words are
    `GUIDANCE.md`'s. The argument is linked, not repeated.
 2. **Set up a development environment** — complete, and first: prerequisites, the clone, the
-   bootstrap, the check that it worked, a session worktree, a first check bed, staying current,
-   the maintenance verbs, enabling an agent harness. Every command runs as written.
-3. **How the org is laid out** — one paragraph and a link to `ORG-MAP.md`.
-4. **Where to go next** — the docs site, `AGENTS.md`, `GUIDANCE.md`, `DESIGN.md`, `VISION.md`,
-   `SOUL.md`, and `git log` on `main` for the history.
+   bootstrap and the harnesses it registers, the check that it worked, a session worktree, a
+   first check bed, staying current. Every command runs as written; every other maintenance verb
+   is `charly task list`'s, not the README's. No measured figure.
+3. **How the org is laid out** — one paragraph and a link to `ORG.md`.
+4. **The documents in this repository** — the map: every root document, by depth (the door, the
+   how, the why), with what it is for and what it is authoritative for; then where the skills,
+   the generated corpus, the site, the license and the history live. It is the only list of the
+   documents: every other surface points to it.
+5. **Contributing** — one line linking `CONTRIBUTING.md`.
+
+## CONTRIBUTING.md
+
+The umbrella's `CONTRIBUTING.md` is the path from an idea to a merged pull request, for a person
+or an agent: ways to contribute, before you start, the first change, proving it, the pull
+request, working beside other sessions, where history lives, the license. It owns no rule: each
+step names the rulebook rule it follows by ID or name and never restates it.
 
 **Never in the umbrella README:** a product walkthrough (docs site), the org tables
-(`ORG-MAP.md`), where guidance belongs (`/charly-internals:guidance`), rules for agents.
+(`ORG.md`), where guidance belongs (`/charly-internals:guidance`), rules for agents.
 
 ## How it is checked
 

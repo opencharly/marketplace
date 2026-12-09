@@ -118,6 +118,8 @@ claim, a block, a reply, a takeover, a sign-off — and before every wait and at
 |---|---|---|
 | Another session's PR blocks you | A producer, a pin or a shared file is in flight there | Step 6: `WAITING` on both threads; never work around it or edit their artifact |
 | Your question gets no answer | The owner is busy, stalled or gone | Arm `--timeout` at the window; at `TIMEOUT` follow `references/takeover.md` |
+| A `MERGE` wake reports `BEHIND` on a queue-enabled repository | The queue merges the entry against the current base and re-runs the checks on its own head | Nothing: enqueue after PASS. A catch-up would move the head and drop the entry |
+| A `LANDING` wake names a PR that is in the merge queue | The queue is running the required checks on its own head — the arm report shows `queue=…` | Nothing: a queued PR is progress. On a queue-enabled repository the landing act is the ENQUEUE; an empty re-trigger commit there would move the head and remove the entry |
 | A PR sat on a `BLOCK` while the watcher was armed | The verdict was already there at a re-arm, so `--no-arm-wake` reported it only in the arm report, never as a wake | Read every arm report; act on each item its `NEEDS-YOU` line names before you wait |
 | A thread fills with acknowledgements and status posts | Sessions answer comments that ask nothing | Stop answering them; mark them read with `inbox --read`; post only what rule 8 lists |
 | The push gate or the stop control lists a comment that asks nothing | It is addressed to you and not yet handled | Read it, then `inbox --read <id>` — never a reply |

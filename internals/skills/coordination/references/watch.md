@@ -40,6 +40,12 @@ item it leaves out. To read a thread in full: `gh issue view <n> --repo <owner>/
    Arming the same watch replaces the running one. The owned set is re-derived at every arm, so
    the list follows the work.
 
+The armed record is the watcher's state, and every reader resolves ONE path to it: the user
+runtime directory, derived from the uid when the environment names none (`GH_WATCH_RUNTIME_DIR`,
+then `XDG_RUNTIME_DIR`, then `/run/user/<uid>`, then the system temp dir). A watcher and a stop
+hook are different processes with different environments, so a resolver that takes the directory
+from the caller hides a live watch from the hook that reads it.
+
 One watcher per session: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'` shows exactly one.
 A bed or a long command is not a watch item — it is its own managed background job, its exit
 status captured; a file, log or stream is the harness's monitor.
