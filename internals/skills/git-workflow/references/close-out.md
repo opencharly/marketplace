@@ -17,7 +17,7 @@ names how to tell it is done.
 | 5 | **Remove your worktree** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` in each repo the session worked in — it removes only `.worktrees/<slug>/` and `feat/<slug>`, so another session's work is never in reach; it skips a worktree with modified tracked files, so check `git status --short` first | `git -C <umbrella> worktree remove .worktrees/<slug>/opencharly`, and the same per repo |
 | 6 | **Delete the branch, local and remote** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` removes the local branch (a squash merge is not an ancestor, so `git branch -d` refuses it); `git ls-remote --heads origin feat/<slug>` — if it still prints the branch, `git push origin --delete feat/<slug>`; then `git fetch --prune` | the same, per repo |
 | 7 | **Fast-forward local `main`** | `git fetch origin --prune --tags`, then `git merge --ff-only origin/main` in the tree that holds `main` | the same, in the umbrella's main checkout |
-| 8 | **Move the consumer's pins**, when a producer landed | repoint the consumer at the new tag (`charly box reconcile`) and land that | the wave: `charly task ff` → `init` → `verify`, landed by PR (`/charly-internals:umbrella`) |
+| 8 | **Move the consumer's pins**, when a producer landed | repoint the consumer at the new tag (`charly box reconcile`) and land that | a scoped `charly task pins --param MODE=ff --param SCOPE=<repo>` → `init` → `verify`, landed by PR (`/charly-internals:umbrella`) |
 | 9 | **Drop the items** from the watch and the ledger | re-arm `watch --owned`; `ledger done <id>` | the same |
 
 **Done when** both report nothing:

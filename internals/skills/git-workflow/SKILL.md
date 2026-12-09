@@ -97,7 +97,8 @@ sessions and the watcher are `/charly-internals:coordination`.
    through steps 4 to 6: a pushed commit is never amended, and the same head is never
    re-dispatched.
 9. **Cross-repo work lands producer first** (`references/cross-repo.md`): producer PR → merge →
-   tag → the consumer's pin → the consumer's PR; in the umbrella the pin moves by the `ff` wave.
+   tag → the consumer's pin → the consumer's PR; in the umbrella the pin moves by a scoped
+   `charly task pins --param MODE=ff --param SCOPE=<repo>`, landed as the session's own PR.
 10. **After the merge**: `references/close-out.md`.
 
 ## When it goes wrong
@@ -116,7 +117,7 @@ sessions and the watcher are `/charly-internals:coordination`.
 | The gate is red "for unrelated reasons" | Unproven | `/charly-internals:evidence`: show the run reached the stage that judges your change, then RCA |
 | A validator BLOCK cites a lint finding you described but did not paste | The body summarized the tool instead of quoting it | Paste the raw output; cure the findings on the surface the diff touches, or file the pre-existing classes with their three labels. Never hard-pin actions as a drive-by (`/charly-internals:repo-setup`, action versioning) |
 | The body's proof is a run that has not happened yet | A future-run promise | Post the real run's URL and output; if it is still running, say so, and post the conclusion before claiming the tier — a promise is not proof |
-| A gate repair's own validator cannot pass | The required caller reads the reusable from `main` | The repo-scoped `CHARLY_VERSION` bootstrap (`AGENTS.md`, "When the gate cannot judge its own repair") |
+| A gate repair's own validator cannot pass | The required caller reads the reusable from `main` | The repo-scoped emergency `CHARLY_VERSION` override (`AGENTS.md`, "When the gate cannot judge its own repair"); empty means the latest release |
 | You have no write access to the repo | An outside contribution | Fork, push `feat/<slug>` to the fork, open the PR from it; the same rules hold |
 | A hook refuses a command | A deterministic guard | A wrong command: fix it. A withheld permission the plan needs: ask the keeper at once (`AGENTS.md`, question 8). Never reshape it to pass (`/charly-internals:harness`) |
 

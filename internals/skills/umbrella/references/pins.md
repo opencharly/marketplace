@@ -21,11 +21,12 @@ verb owns it — `git-submodules`, from `plugin-task` — in four modes: `status
   that adds a submodule also declares its branch.
 - **An edge never points at an edge**, and **every leaf is verifiable against the remote**.
 - **No tag decides a pin.** A pin is at a branch tip; whether a merge was tagged is the release
-  workflow's question. A wave therefore needs the producer MERGED, not tagged; a consumer
+  workflow's question. A pin pass therefore needs the producer MERGED, not tagged; a consumer
   that names a version (an `@github` reference, a Go module requirement) needs the tag.
 - **A `pin_map` edge is fixed in its source.** `blocked-by charly:box/arch (behind)` names the
   source and its twin path: `charly`'s own `box/arch` gitlink is behind; it moves by a PR in `opencharly/charly`, and the umbrella's
-  wave then carries `charly` and the edge together.
+  pin pass then carries `charly` and the edge together (a scoped pass names both, since an edge
+  reads its value from that source's tree).
 
 ## The states
 
@@ -35,19 +36,19 @@ checkout — and reports one state per pin:
 `verify` judges the pins a change MOVED since its merge base with `origin/main`: a
 not-current state (`behind`, a `blocked-by` naming a leg, `not-on-the-served-line`) on a pin
 the change did not move is reported, never failed, because the org moving on during a gate is
-the pin wave's job. A structural state fails in every scope. The column below is the
+the owning session's pin PR. A structural state fails in every scope. The column below is the
 judgement of a moved pin.
 
 | State | Fails `verify`? | What to do |
 |---|---|---|
 | `cur` | no | nothing |
-| `behind` | yes, for a pin the change moved | run the wave: the recorded commit is an ancestor of the served tip |
+| `behind` | yes, for a pin the change moved | run `ff` (scoped to your pins): the recorded commit is an ancestor of the served tip |
 | `blocked-by <source> (<state>)` | yes | advance the producer it names; this pin follows |
-| `not-on-the-served-line` | yes | run the wave; history is squash-merged, so a pin from before a merge is unreachable — `ff` refuses if it is not a fast-forward |
+| `not-on-the-served-line` | yes | run `ff`; history is squash-merged, so a pin from before a merge is unreachable — `ff` refuses if it is not a fast-forward |
 | `differs (no checkout to judge ancestry)` | no | nothing: a light tree has many, and ancestry is reported unread rather than guessed |
 | `unpinned` | yes | declare the branch |
 | `no-source-pin` | yes | the edge's source names no path or records no gitlink: fix the declaration |
-| `pin-mismatch` | yes | an edge disagrees with its source: run the wave, or land the producer's PR |
+| `pin-mismatch` | yes | an edge disagrees with its source: run `ff`, or land the producer's PR |
 | `unmerged` | yes | the pin is ahead of what the repo serves: re-point it at a merged commit |
 | `ref-not-served` | yes | no branch or tag of that name exists at the URL: the intent is wrong |
 | `no-gitlink`, `no-url` | yes | the index or `.gitmodules` lacks the entry |
@@ -58,15 +59,18 @@ copy a count into prose.
 
 ## What `ff` does and refuses
 
+- It moves only the pins in its `scope` (every declared path when `scope` is empty — the local
+  sync); a name that is not a declared submodule is refused by name, and a `pin_map` edge named
+  without its `pinned_from` source is refused too.
 - A path WITH a checkout: fetched, fast-forwarded detached, and its gitlink staged.
 - A path with NO checkout: advanced in the index; `init` materializes it afterwards.
 - It refuses, naming the path: a checkout carrying a local commit, an edge whose twin is behind
   the checkout (a rewind — the producer advances first), a dirty tree, a path with no branch, a
   remote that does not serve the branch.
 - Its answer is relative to the base it ran on. On a tree behind `origin/main` it stages pins
-  the base already carries; compute the wave on the branch that will land it, and re-derive it
-  if another wave merges first.
-- Nothing locks a shared checkout: never run a wave beside another session's git commands in
+  the base already carries; compute the pass on the branch that will land it, and re-derive it
+  if another pin PR merges first.
+- Nothing locks a shared checkout: never run a pin pass beside another session's git commands in
   the same tree.
 
 ## The order

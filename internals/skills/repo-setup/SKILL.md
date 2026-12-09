@@ -105,7 +105,8 @@ input, every run is verdict-less — including the run on the repair — and no 
 path exists. This is the gate-fix channel; the rule is `AGENTS.md` "Commit, push, land".
 
 **The runner-config is `opencharly/action-review`, checked out at `vars.REVIEW_CONFIG_REF || 'main'`
-into `runner-config/`, and loaded by the pinned engine (`vars.CHARLY_VERSION`).** A config the
+into `runner-config/`, and loaded by the engine the gate runs (the latest published release, or an
+emergency repo-scoped `CHARLY_VERSION` override).** A config the
 engine cannot load (a retired node under a newer schema, a malformed file) stops the engine
 before any diff is read: the run log carries `loading charly.yml:`, no terminal class and no
 verdict, and the gate classifies it `config-load` — INFRASTRUCTURE, excluded from
@@ -114,11 +115,12 @@ verdict, and the gate classifies it `config-load` — INFRASTRUCTURE, excluded f
 **The repair, in order:**
 
 1. **Pin around it.** Set `vars.REVIEW_CONFIG_REF` to a branch or tag that loads, so reviews run
-   again while the repair is in flight; or, when the fault is the engine pin itself, set
-   `vars.CHARLY_VERSION` to the last release that reads the config. Both are keeper-controlled,
-   reversible, and need no merge.
+   again while the repair is in flight; or, when the fault is the engine release itself, set a
+   **repo-scoped** `CHARLY_VERSION` (the emergency override; empty means the latest release) to
+   the last release that reads the config. Both are keeper-controlled, reversible, and need no
+   merge; never set `CHARLY_VERSION` at org scope.
 2. **Repair at the owner.** `action-review/charly.yml` is repaired in its own repository, under
-   the schema the PINNED engine reads — not under whatever the author's binary accepts.
+   the schema the engine the gate runs reads — not under whatever the author's binary accepts.
 3. **Land the gate's own workflow change by the keeper's channel.** A change to `pr-validator.yml`
    is T4: a keeper sign-off on the pull request, and the keeper performs the merge (T13's
    posture). No agent merges, no `--admin`, no bypass.
@@ -144,8 +146,8 @@ workflows' configs, and every other document a workflow reads at a ref.
 | A bare-named repo holds a box, a candy and skills | The name does not fit the class | Rename it to its class (`layer-<family>`) as a hard cutover |
 | A repo ships its own issue template | It overrides the org form | Delete it, or give it exactly the org form's fields |
 | Every pull request in the org shows no `validate / validate`, and the validator run is `startup_failure` | The caller grants less than a job of the reusable declares; GitHub compares declarations, not API usage | Restore the caller's grant, then reduce both surfaces together |
-| Every pull request's `validate / validate` is `INCONCLUSIVE` and the run log carries `loading charly.yml:` | The runner-config does not load under the pinned engine | "When the gate cannot judge its own repair": pin around it with `REVIEW_CONFIG_REF` (or the repo-scoped `CHARLY_VERSION`), repair `action-review/charly.yml`, re-run the failed runs, then unpin |
-| Every pull request's `validate / validate` is `INCONCLUSIVE` and the log carries `welded plugin …: go build … exit status 1` / `go.mod requires go >=`, while the on-PATH charly equals the pin | `Ensure charly` returned on the version match before fetching the release's plugin bundle, so the engine host-built the plugin with the job's Go | "When the gate cannot judge its own repair": the match path must always fetch the pinned bundle (and a bundle without `plugin-review` is INFRA), add the `ensure-charly` control, bootstrap with the repo-scoped `CHARLY_VERSION`, merge, delete |
+| Every pull request's `validate / validate` is `INCONCLUSIVE` and the run log carries `loading charly.yml:` | The runner-config does not load under the engine the gate runs | "When the gate cannot judge its own repair": pin around it with `REVIEW_CONFIG_REF` (or the repo-scoped emergency `CHARLY_VERSION`), repair `action-review/charly.yml`, re-run the failed runs, then unpin |
+| Every pull request's `validate / validate` is `INCONCLUSIVE` and the log carries `welded plugin …: go build … exit status 1` / `go.mod requires go >=`, while the on-PATH charly equals the resolved tag | `Ensure charly` returned on the version match before fetching the release's plugin bundle, so the engine host-built the plugin with the job's Go | "When the gate cannot judge its own repair": the match path must always fetch the release bundle (and a bundle without `plugin-review` is INFRA), add the `ensure-charly` control, bootstrap with the repo-scoped emergency `CHARLY_VERSION`, merge, delete |
 | A merge has no tag minutes later | The tag job runs on `pull_request: closed (merged)`; a missed trigger is caught by the scheduled sweep over the last 24h | Not a finding inside the sweep window; file it after that |
 
 ## References

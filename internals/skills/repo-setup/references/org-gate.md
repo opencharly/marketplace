@@ -80,8 +80,8 @@ this order:
 1. The `action-review` PR, with a keeper sign-off (security machinery), merges and is tagged.
 2. `AI_REVIEW_PROMPT` is set to that `rulebook/rulebook.md` as merged, by the keeper or with
    the keeper's authorization; read the previous value first and keep it for a rollback.
-3. The umbrella's next pin wave (`charly task ff` → `init` → `verify`, landed by PR) moves the
-   `action-review` pin onto it.
+3. The umbrella's next pin PR (`charly task pins --param MODE=ff --param SCOPE=action-review` →
+   `init` → `verify`, landed by PR) moves the `action-review` pin onto it.
 
 Where the variable stands is read, not remembered: compare
 `gh variable get AI_REVIEW_PROMPT --org opencharly` with the pinned
@@ -112,8 +112,8 @@ The required check is never repaired by weakening it. Three invariants decide th
    `AI_REVIEW_AUTO_CLOSE_AFTER`; `engine_defective` still wins.
 3. **The repair is a keeper act under the narrowest bootstrap.** The required caller reads
    `pr-validator.yml@main`, so a PR repairing it cannot be judged by its own text. Use a
-   **repo-scoped** `CHARLY_VERSION` on the repairing repo, pointing at a published release
-   already proven to produce a verdict:
+   **repo-scoped** emergency `CHARLY_VERSION` on the repairing repo, pointing at a published
+   release already proven to produce a verdict (empty means the latest release):
 
    ```sh
    gh variable list --repo opencharly/.github          # record the current value
@@ -135,8 +135,9 @@ mutation control. The keeper signs the exact head before the run expected to pro
 verdict.
 
 The permanent removal of the bootstrap is to move the gate's orchestration out of the mutable
-required-workflow file into released code pinned by `CHARLY_VERSION`, so a future gate behaviour
-fix is a producer release + pin advance, which the keeper controls and no PR has to self-judge.
+required-workflow file into released code (the latest release, or the emergency `CHARLY_VERSION`
+pin), so a future gate behaviour fix is a producer release, which the keeper controls and no PR has
+to self-judge.
 
 ## Action versioning: a policy, not a reflex
 
