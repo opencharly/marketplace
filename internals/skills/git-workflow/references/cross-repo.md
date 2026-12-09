@@ -17,6 +17,10 @@ local branch, or in an open pull request, does not exist for the consumer's gate
 
 Chains recurse the same way: A → B → C lands A, then B, then C.
 
+A change repeated across MANY repos is a mass change: it takes a canary PR first and starts only
+after that canary passed the validator (AGENTS.md "Mass changes across repos",
+`/charly-internals:delegation` "A mass change takes its canary first").
+
 ## What holds along the way
 
 - **Merged, not merely green.** A pin names a commit on the producer's `main`. A pin on a PR

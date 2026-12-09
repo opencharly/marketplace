@@ -24,7 +24,7 @@ plan the task for yourself.
 7. **Discovery commands for every moving fact**: the repo's current gate
    (`/charly-check:check` selects it for the change class), a pin, a tag, the base's head.
 8. **The stop conditions**: what the worker reports instead of deciding — a premise the tree
-   contradicts, a conflict with the program's north star, a scope question.
+   contradicts, a conflict with the work order the keeper named, a scope question.
 9. **Its identity**: the slug it uses and the parent slug its footer names.
 
 A spike round is delegated one candidate per worker: the brief names the cause, the one

@@ -45,7 +45,9 @@ or picking the work back up after an interruption or a compaction.
    Stop and push gates check YOUR inbox without being told. Never pin it in a project-scoped
    settings file — that slug applies to every session rooted in the checkout, and two sessions
    then answer for each other. Commands run from the root of an umbrella checkout: the clone
-   itself before your worktree exists and after you removed it.
+   itself before your worktree exists and after you removed it. Declare the host's capability
+   profile once — `node scripts/gh/cli.ts profile --from-doctor --write` — so `worklist --capable`
+   lists only the work this host can prove (HIVE.md §9).
 2. **Rebuild the ledger from live state** — on a fresh start and after every interruption:
 
    ```sh

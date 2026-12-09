@@ -5,7 +5,9 @@
 ## Topology
 
 One persistent **orchestrator**, one **worker per in-flight cutover**, and the org's validator
-on every pull request. Solo, sequential work is for a trivial change.
+on every pull request. Solo, sequential work is for a trivial change. The team is one session's
+claim, not a hive: the orchestrator is that session's owner and rules only the work inside it,
+never another session's item (the hive spec).
 
 - **Run every independent unit at once.** Only two things are ordered: the merge instants and
   a real dependency between cutovers. A ready pull request never waits for a sibling.
@@ -28,7 +30,8 @@ on every pull request. Solo, sequential work is for a trivial change.
 | Validator | an independent verdict on a pull request | validates what it authored |
 
 A standalone session — one not inside a team — owns its own worktrees, pushes and threads, and
-never touches another session's. When ownership is unclear, the orchestrator rules.
+never touches another session's. When ownership is unclear inside the team, the orchestrator
+rules; across sessions, the thread's latest ownership comment does (the hive spec).
 
 ## Keeping a program aligned
 

@@ -66,6 +66,44 @@ a piece of work is larger than the context you have left.
 
 Running a program of several cutovers: `references/programs.md`.
 
+### A mass change takes its canary first
+
+*The AGENTS.md mandate "Mass changes across repos" owns the rule; this is how a brief carries it.*
+
+A change repeated across many repos — a dependency wave, a rename, a config cutover — is not
+dispatched as a fan-out until ONE repo has carried it end to end:
+
+1. **Pick the canary repo.** The one where the change is most representative of the shape every
+   other repo will take, so its recipe transfers unchanged — and of the **same change class** as
+   the legs. A body proven for a behaviour cutover does not transfer to a mechanical signature
+   follow: the class decides the evidence (the C11 matrix row and its negative premise, a
+   changed-path execution control, the DESIGN rows, the complete dependency accounting), so a
+   canary of the wrong class proves nothing about the legs.
+2. **Land it yourself or with one worker**, through the whole lifecycle: branch, gate, body, PR,
+   and a `charly/pr-validator` verdict. The canary must **pass** — a BLOCK round on the canary
+   means the brief, the body or the recipe is not ready, and the mass has not started. The body
+   that produced the PASS is the template; a body no verdict has judged is never fanned out.
+3. **Only then write the fan-out, staged.** Every other brief cites the canary's PR and tag, takes
+   its proven body as the template, and names the recipe's one variable (the repo, the module
+   path). Open the legs in small STAGES — about five at a time — and do not open the next stage
+   until every pull request in the current one has a terminal verdict with its findings fixed (and,
+   in a wave of waves, until the stage has merged). An opened stage is work in hand: it is judged
+   and repaired before anything else opens. Fifty PRs opened at once and never repaired is not a
+   wave, it is a backlog with a merge button.
+   **A session NEVER holds more than FIVE pull requests open at once.** An opened pull request is
+   judged, repaired and landed or closed before another opens; the cap bounds the open count, and a
+   wave or a backlog never raises it. A session that already holds more than five open
+   pull requests when this rule takes effect opens nothing new and drains to five by landing or
+   closing; from then on it holds no more than five.
+4. **A brief never asks a worker to invent the shape.** A worker that cannot yet produce a PR the
+   validator passes cleanly is not given the mass; it is given the canary-shaped task in one repo
+   and the report comes back before anything fans out.
+5. **One validator run per corrected body.** A body edit fires no run; close→reopen cancels an
+   in-flight run and leaves cancelled checks on the head; a rerun without a fix spends a round of
+   the thread's auto-close budget and teaches nothing. Fix the whole body, then trigger once.
+
+The canary is also the answer to "may I start the wave yet?" — it is merged or it is not.
+
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
@@ -80,6 +118,7 @@ Running a program of several cutovers: `references/programs.md`.
 | A worker was denied a tool the main session has | It was rooted in a pinned repo | Restart it at the umbrella root |
 | A local validator moved your branch under you | It checks out the base in the tree it validates | Commit and push every repo before starting one; stop it once it has reported |
 | Worker slots are exhausted | Finished workers were never stopped | Stop the finished ones; never trade oversight for headroom |
+| A fan-out of PRs starts returning BLOCKs of the same class | The wave started from a template never validated for that change class, so each round fixes an instance of a class defect | Stop the fan-out; land ONE canary of the SAME class to a PASS; re-brief the rest from its proven body, one run per corrected body (AGENTS.md "Mass changes across repos") |
 
 ## References
 

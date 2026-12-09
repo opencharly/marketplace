@@ -14,8 +14,8 @@ names how to tell it is done.
 | 2 | **Close every issue the PR resolved** | `gh issue view <i> --json state`; if `OPEN`: step 3, then `gh issue close <i> --reason completed` | the same |
 | 3 | **Say it is done, on every thread you claimed or blocked on** | `node scripts/gh/cli.ts comment RESOLVED <item> --body "Merged in #<n> (v<tag>)."`; `CLEARED` on both threads of any block that this merge ends | the same |
 | 4 | **Release what you do not keep** | `gh issue edit <i> --remove-assignee @me` on any issue you leave open | the same |
-| 5 | **Remove your worktree** | `git worktree remove <path>` — after `git -C <path> status --short` is empty | `git -C <umbrella> worktree remove .worktrees/<slug>/opencharly`, and `git -C <umbrella>/<repo> worktree remove <umbrella>/.worktrees/<slug>/<repo>` per repo |
-| 6 | **Delete the branch, local and remote** | `./charly/bin/charly task prune --param MODE=prune` removes the local branch (a squash merge is not an ancestor, so `git branch -d` refuses it); `git ls-remote --heads origin feat/<slug>` — if it still prints the branch, `git push origin --delete feat/<slug>`; then `git fetch --prune` | the same, per repo |
+| 5 | **Remove your worktree** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` in each repo the session worked in — it removes only `.worktrees/<slug>/` and `feat/<slug>`, so another session's work is never in reach; it skips a worktree with modified tracked files, so check `git status --short` first | `git -C <umbrella> worktree remove .worktrees/<slug>/opencharly`, and the same per repo |
+| 6 | **Delete the branch, local and remote** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` removes the local branch (a squash merge is not an ancestor, so `git branch -d` refuses it); `git ls-remote --heads origin feat/<slug>` — if it still prints the branch, `git push origin --delete feat/<slug>`; then `git fetch --prune` | the same, per repo |
 | 7 | **Fast-forward local `main`** | `git fetch origin --prune --tags`, then `git merge --ff-only origin/main` in the tree that holds `main` | the same, in the umbrella's main checkout |
 | 8 | **Move the consumer's pins**, when a producer landed | repoint the consumer at the new tag (`charly box reconcile`) and land that | the wave: `charly task ff` → `init` → `verify`, landed by PR (`/charly-internals:umbrella`) |
 | 9 | **Drop the items** from the watch and the ledger | re-arm `watch --owned`; `ledger done <id>` | the same |
@@ -24,12 +24,13 @@ names how to tell it is done.
 
 ```sh
 node scripts/gh/cli.ts closeout --check --agent <slug>
-./charly/bin/charly task prune
+./charly/bin/charly task prune --param SLUG=<slug>
 ```
 
 `closeout --check` names what the merged pull requests of this session still owe on GitHub — an
 issue left open, a missing `RESOLVED`, a remote branch. `prune` names the merged worktrees and
-branches left on disk across the umbrella and every materialized repo;
+branches left on disk across the umbrella and every materialized repo — scoped to this
+session's slug, so another session's leftovers are not reported as yours;
 `--param MODE=prune` removes them.
 
 ## The rules inside those steps
@@ -72,4 +73,4 @@ Work that will not land — a disproven premise, a superseded approach — is cl
 | `worktree remove` refuses | Uncommitted changes | Read them: land them, or confirm they are in the merged PR; never force over unread work |
 | `branch -d` refuses a merged branch | A squash merge is not an ancestor | Let `prune` remove it; it proves the merge through the PR |
 | `prune` skips a worktree | It has modified tracked files | Resolve them, then run it again |
-| A merge in `sdk`, `spec` or `plugin-gh` has no tag minutes later | Those repos are tagged when the next validator run there completes | Not a finding; check again after that run |
+| A merge has no tag minutes later | The tag job runs on `pull_request: closed (merged)`, with a scheduled sweep over the last 24h as the backstop | Not a finding inside the sweep window; check after it |

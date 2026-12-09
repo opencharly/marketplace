@@ -80,6 +80,17 @@ the gates read. `CHARLY_INIT_PATHS=<a,b>` adds named paths; `CHARLY_INIT_MODE=al
 4. `./charly/bin/charly task init` — brings the checkouts to the pins the index carries.
 5. `./charly/bin/charly task verify` — paste its output; it is the gate.
 6. Land the staged gitlinks as a normal PR (`/charly-internals:git-workflow`).
+7. **Read every pin for the body from the INDEX, after the LAST pass.** A wave takes several
+   `ff → init → verify` passes when an upstream merges while the gate runs, and the served tip
+   moves between passes: a value read before the last pass is stale, and a body that names it is
+   false. Read the final values from the committed tree (`git ls-tree HEAD <path>`), never from
+   an earlier pass's output.
+8. **A pin advance across a config-schema cutover migrates this repo's own document in the same
+   wave.** When the new producer pin refuses the current `charly.yml` (a schema cutover retiring
+   a field), the wave is not landable until the document is migrated in the same change and gated
+   with the NEW binary — the project load inside `task verify` IS the proof. Every other pinned
+   consumer is discovered by the compose, not by a list: run the gate and fix the import it
+   names, one pass at a time.
 
 Pin states and what each obliges: `references/pins.md`.
 
@@ -87,10 +98,17 @@ Pin states and what each obliges: `references/pins.md`.
 branches across the umbrella and every submodule; `--param MODE=prune` removes them. It
 removes only what is proven merged and skips a worktree with modified tracked files.
 
+**Scope a close-out to your own work**: a session removes ITS worktrees, never another
+session's, so pass the session's slug — `--param MODE=prune --param SLUG=<slug>` reaps only
+`.worktrees/<slug>/` and the branch `feat/<slug>` plus the branches those worktrees held.
+With `SLUG` unset (or empty) the sweep covers the whole clone, which is a keeper's
+housekeeping run, not a session's close-out.
+
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
+| `verify` cannot load the project: `node "defaults": … field not allowed` | The document carries a field the current schema does not allow | Migrate the document in the same wave (procedure item 8), with the new binary proving the load |
 | `verify`: a pin is `behind` | Its repo merged since the last wave. `verify` FAILS on it when your change moved that pin and REPORTS it otherwise | Moved by you: run the wave again. Reported only: nothing — the next pin wave carries it |
 | `verify`: `blocked-by <source>` | An edge's producer is behind | Advance the producer it names first (`references/pins.md`) |
 | `verify`: checkout ahead of the index (unstaged advance) | A branch switch, reset or aborted commit un-staged the wave | To keep the wave, run it again on this branch — `ff` → `init` → `verify` — which also restores the pins of paths that have no checkout. Only to abandon it: `git submodule update -- ':(literal)<path>'` |
