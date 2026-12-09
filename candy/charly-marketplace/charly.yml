@@ -193,7 +193,7 @@ charly-marketplace:
             # (opencharly/opencharly#1675); it moves `internals/skills/issues/*`,
             # `internals/skills/session/SKILL.md`, the `pr-validator` agent and
             # `internals/skills/design/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.343.1411'
+            - '@github.com/opencharly/opencharly:v2026.343.1933'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme

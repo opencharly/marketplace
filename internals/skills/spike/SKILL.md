@@ -52,7 +52,12 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
    (`/charly-internals:delegation`): the brief names the cause, the one candidate and the
    instrument; the worker returns commands, outputs and exit codes verbatim.
 4. **Record each result** — works or fails — with its commands, outputs and exit codes. Before
-   trusting a "fails", prove the instrument could observe (`/charly-internals:evidence`).
+   trusting a "fails", prove the instrument could observe (`/charly-internals:evidence`), and
+   prove the CANDIDATE'S code is the code that RAN: a candidate's instrumentation prints a marker
+   from the replaced path — the function and its inputs — and the marker must appear in the
+   output before that run's result means anything. A run that shows no change without the marker
+   is confounded (a stale binary, or a fix in the function the failing path never enters), never
+   a refutation.
 5. **Pick the winner.** If several work: fewer moving parts, the canonical mechanism, the
    producer side — and say why. If none works: stop, redo the RCA.
 6. **Discard the spike code and beds.**
@@ -111,6 +116,7 @@ The body names the exemption it relies on and why it fits.
 | The layers "probably compose" and the plan proceeds | The riskiest unknown is deferred to the most expensive moment | Build, deploy and check the composition now |
 | A bed is spent confirming what a skill already says, with nothing depending on it | Low risk | Use the skill lookup |
 | A candidate fails and dropping part of the plan looks easier | A scope change dressed as a result | Spike the next candidate; when none works the RCA is redone. Scope is never cut on a spike result |
+| A candidate "fails" and its changed code was never proven to run | The instrument could not see the change: a stale binary, or the fix in a function the failing path never enters | Print a marker from the replaced path, rebuild, re-run; every result read before the marker appeared is void |
 
 ## References
 

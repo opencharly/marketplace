@@ -55,11 +55,11 @@ Do it before the first push: a blocked push costs a full gate run.
 
 ## The index and the checkouts
 
-`ff` leaves the index and the checkouts in agreement. Anything that rewrites the index
+`ff` leaves the index and the checkouts of the pins it moves in agreement. Anything that rewrites the index
 afterwards — creating a branch off `origin/main`, a reset, an aborted commit — returns the
 gitlinks to the base while the checkouts stay advanced. `verify` then fails and names the
 direction: a checkout ahead of the index is an unstaged advance (`git add` records it), a
-checkout behind the index needs `git submodule update`. So a wave runs in the worktree and on
+checkout behind the index needs `git submodule update`. So a pin pass runs in the worktree and on
 the branch that will land it.
 
 ## Authoring a task
