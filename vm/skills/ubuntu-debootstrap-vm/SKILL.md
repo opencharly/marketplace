@@ -32,7 +32,7 @@ check-ubuntu-debootstrap-vm`. Drive the VM lifecycle from the submodule:
 | Disk / RAM / CPU | 20G / 4G / 2 |
 | Machine / firmware | q35 / uefi-insecure |
 | Network | user mode |
-| SSH | user `ubuntu`, `port_auto: true` (the runner allocates a free host port at vm-create and persists it in vm_state), key_source generate |
+| SSH | user `ubuntu`, key_source generate; the host port is the deployment's `ssh` publication, derived from its identity within `port_range` and recorded in state (D-PUB-3) |
 
 The `ubuntu` distro config (`inherits: debian`; debootstrap suite `resolute`,
 mirror, base packages) comes from the embedded build vocabulary

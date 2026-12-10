@@ -134,12 +134,6 @@
       ]
     },
     {
-      "name": "cachyos-extras",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "cachyos-pacstrap",
       "files": [
         "SKILL.md"
@@ -498,12 +492,6 @@
       ]
     },
     {
-      "name": "desktop-media",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "dev-tools",
       "files": [
         "SKILL.md"
@@ -536,7 +524,10 @@
     {
       "name": "docs",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/catalog.md",
+        "references/deploy.md",
+        "references/emission.md"
       ]
     },
     {
@@ -633,12 +624,6 @@
       ]
     },
     {
-      "name": "fonts-extended",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "generate",
       "files": [
         "SKILL.md",
@@ -708,7 +693,8 @@
     {
       "name": "githubrunner-ubuntu",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/fleet-update.md"
       ]
     },
     {
@@ -815,7 +801,8 @@
     {
       "name": "hermes-layer",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/runtime.md"
       ]
     },
     {
@@ -1208,6 +1195,9 @@
       "name": "plugin",
       "files": [
         "SKILL.md",
+        "references/authoring-builtin-linkage.md",
+        "references/authoring-placement.md",
+        "references/authoring-placement-matrix.md",
         "references/authoring-recipes.md",
         "references/boundary-law.md",
         "references/cue-schema-contract.md"

@@ -1,9 +1,9 @@
 ---
 name: githubrunner-ubuntu
 description: |-
-  The CI-runner Ubuntu VM (kind:vm, cloud_image noble) — the fleet substrate that
-  runs the Blacksmith-shaped CI of opencharly/openclaw-enterprise on host `no`,
-  with a rootful Docker daemon pinned to the version the CI asserts, a
+  The CI-runner Ubuntu VM (kind:vm, cloud_image resolute, Ubuntu 26.04) — the fleet
+  substrate that runs the Blacksmith-shaped CI of opencharly/openclaw-enterprise on hosts
+  `no` and `qo`, with a rootful Docker daemon pinned to the version the CI asserts, a
   co-tenant-safe daemon/socket split for several runners on one host, a docker
   store GC, and the disposable `check-githubrunner-ubuntu-vm` R10 bed.
   MUST be invoked before editing `githubrunner-ubuntu`, its cloud-init recipe, or
@@ -15,8 +15,8 @@ description: |-
 # githubrunner-ubuntu
 
 The `kind: vm` entity behind the Ubuntu half of the org's self-hosted CI
-fleet. Boots the upstream noble cloud image under libvirt/QEMU (UEFI
-insecure, q35) and provisions, through cloud-init, a rootful Docker daemon
+fleet. Boots the upstream resolute cloud image (Ubuntu 26.04) under libvirt/QEMU
+(UEFI insecure, q35) and provisions, through cloud-init, a rootful Docker daemon
 that several concurrent CI runners can share safely.
 
 > **Lives in `opencharly/distro-ubuntu`.** The CachyOS half of the fleet —
@@ -44,7 +44,27 @@ on the live fleet (2026-10-10):
 | `charly-docker-sock-heal.timer` (30 s) | repairs a `/var/run/docker.sock` left dangling by such a lane, without fighting one that legitimately relinked it |
 | `charly-docker-store-gc.timer` (10 min) | every `setup-buildx-action` leaves a RUNNING buildkit builder container with its own cache volume; cancelled lanes leak them — 13 held 84 GB and filled the disk to 100 %. It also repairs the stale docker context/buildx selection such a lane leaves pointing at its deleted job directory (which breaks every later `docker` CLI call that does not set `DOCKER_HOST`) |
 | `journald` capped at 200 MB | a log flood cannot fill the disk |
+| The store GC never prunes IMAGES while a job is in flight | `docker image prune` deletes every in-flight pull's lease and then sweeps its extraction snapshot (Docker's `ImagePrune`, moby/moby#53321), so a prune concurrent with a lane's pull fails that pull mid-extract (`UtimesNanoAt …/boot: no such file or directory`, `failed to cleanup "extract-…": NotFound`). No age filter protects a pull lease, so the job count is re-read immediately before the prune; under disk pressure the pass logs the skip and the next idle pass collects |
 | 128 GiB disk, 32 GiB RAM, 16 vCPU, 8 GiB swapfile | four concurrent lanes peaked at ~12 GiB on a 15 GiB VM and produced 44 GiB of docker state on a 61 GiB disk |
+| The store GC's grace is the only evidence a lane is finished | a job count read as zero (or a job that STARTS after the probe) must never take a live builder: the surplus rule skips any builder younger than the grace, and an unreadable count counts as one active job — one probe is never the only evidence |
+| A job-completed hook (`ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/usr/local/sbin/charly-runner-reclaim.sh`) reclaims the runner cgroup's page cache, through one sudoers entry scoped to that command | jobs write their build output through the page cache, and Linux keeps it, clean and cold, until the guest is under pressure; without a release the VM's whole RAM ends up as cache it never reads again, and the host cannot get any of it back. At the job boundary the cache is cold by definition, so the hook writes the runner service cgroup's file bytes to cgroup v2 `memory.reclaim`; the VM's free-page-reporting balloon returns the freed pages to the host. Read a runner's footprint inside the guest (`Cached`/`Inactive(file)` against `AnonPages` in `/proc/meminfo`) before resizing it: a "full" runner VM can hold almost nothing but cache |
+
+## The toolchain, egress and hook surface
+
+- **No Go in the image, by design.** Every workflow that runs `go` declares its toolchain with
+  `actions/setup-go`; a job that runs `go` without that step is a workflow defect, and the
+  validation gate builds nothing on a runner.
+- **The deploy installs charly** (`charly_install: auto`), so the on-PATH charly can equal the
+  org engine pin. That is normal; a gate still supplies its pinned release's plugin bundle
+  rather than trusting the installed plugin set.
+- **The module egress refuses `proxy.golang.org`'s signed `storage.googleapis.com` redirect**
+  for modules the runner cache does not hold. Go's COMMA `GOPROXY` list is terminal on that
+  status; the PIPE form (`https://proxy.golang.org|direct`) falls through to the module's own
+  VCS, github.com, which the runners reach. A job that fetches modules declares the PIPE form
+  in its own workflow; the image does not set `GOPROXY` ambiently.
+- **The job-completed hook path must end `.sh`**; the runner refuses any other extension. The
+  base `.env` is the template, and a root registered before a template change keeps its stale
+  copy, so the check walks every runner root.
 
 ## Registration is token-guarded (one operator step)
 
@@ -87,6 +107,14 @@ in a runner root means "already registered", so a re-run neither replaces nor
 re-registers. A fleet that must serve the Blacksmith-shaped workflows passes
 their label set explicitly, e.g.
 `RUNNER_LABELS=opencharly,blacksmith-8vcpu-ubuntu-2404,blacksmith-16vcpu-ubuntu-2404,blacksmith-32vcpu-ubuntu-2404`.
+
+## Redeploying a running fleet
+
+`charly deploy add <deploy>` and `charly update` REBUILD a `vm:` deployment: a fresh disk and
+seed, and NO runner registered — registration is the operator step above. The org fleet runs one
+such VM per host with four runners each, rebuilt ONE host at a time, whichever host is free, and
+drained first so no job is interrupted. The step-by-step procedure, the exact drain/restore calls
+and the verification the fleet uses: `references/fleet-update.md`.
 
 ## R10 gate
 

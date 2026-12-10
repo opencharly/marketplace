@@ -63,15 +63,26 @@ and whenever you must decide where a new fact belongs.
    the artefact that accepts it — the schema, the loader, a committed sibling configuration — and
    show the shape it accepts (`references/present-state.md`, "An example is checked against its
    artefact").
-4. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
+4. **Scan the added lines.** Before a push that adds or rewrites prose, read the lines the diff
+   ADDS for the vocabulary history and identifiers leave behind — a history word and an issue or
+   PR number are D-CODE-4 findings there, and a phrase carried through a rewrite is an added line
+   like any other. A scan whose own pattern line is in the diff hits itself: drop that line first,
+   and read whatever else it prints:
+
+   ```sh
+   git diff origin/main...HEAD | grep '^+' | grep -vF 'grep -nEi' | grep -nEi '\b(no longer|now|currently|formerly|previously|used to|before this)\b'
+   git diff origin/main...HEAD | grep '^+' | grep -vF "grep -nE '#" | grep -nE '#[0-9]+'
+   ```
+
+5. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
    each with a pointer in the same change (C4, C6). Search by the claim's shortest distinctive
    fragment, not the sentence as written.
-5. **Run the review** (`references/review.md`) over every text you changed: its checklist holds
+6. **Run the review** (`references/review.md`) over every text you changed: its checklist holds
    all four standards, and you run it as a reader, not a script. No script judges prose — a
    check that matches words passes a false sentence that avoids them and blocks a true one that
    uses them (GUIDANCE.md section 5).
-6. **Run the cold-reader tasks** for every text you changed (`references/cold-read.md`).
-7. **Regenerate what projects from it** (`/charly-internals:marketplace` for the skill corpus,
+7. **Run the cold-reader tasks** for every text you changed (`references/cold-read.md`).
+8. **Regenerate what projects from it** (`/charly-internals:marketplace` for the skill corpus,
    `/charly-build:docs` for the site), and put the history of the change in the PR body.
 
 Rewriting an existing body of guidance follows `references/rewrite-recipe.md`; reviewing a
