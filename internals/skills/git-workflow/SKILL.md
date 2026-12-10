@@ -98,7 +98,11 @@ sessions and the watcher are `/charly-internals:coordination`.
    re-dispatched.
 9. **Cross-repo work lands producer first** (`references/cross-repo.md`): producer PR → merge →
    tag → the consumer's pin → the consumer's PR; in the umbrella the pin moves by a scoped
-   `charly task pins --param MODE=ff --param SCOPE=<repo>`, landed as the session's own PR.
+   `charly task pins --param MODE=ff --param SCOPE=<repo>`, landed as the session's own PR. The
+   consumer's `origin/main` may ALREADY carry the producer's tag — another landing advanced it
+   first — so the branch can end up with no pin diff: compare the pin with `origin/main` before
+   writing the body and state the outcome, the diff or "no dependency change: the base already
+   pins `<tag>`".
 10. **After the merge**: `references/close-out.md`.
 
 ## When it goes wrong
@@ -109,6 +113,7 @@ sessions and the watcher are `/charly-internals:coordination`.
 | A commit landed without a file you meant | An `add` naming a vanished path fails whole; a guard aborted the edit | Read `show --stat` and its numbers; stage a rename as the new path alone |
 | A path with `*`, `?`, `[` or a leading `:` matched the wrong files | A path argument is a pathspec | Write it as `-- ':(literal)<path>'` |
 | The pull request's diff is empty | The base already contains the change | Nothing is left to land: close it with a `RESOLVED` naming the commit that carries the change |
+| The body claims a dependency bump the diff does not carry | `origin/main` already pins the producer's tag | Compare the pin with `origin/main` before the body; state the pin diff or its absence |
 | The body was edited and no new run started | The required workflow runs on a push or a re-run, never on an edit | `references/verdicts.md`, "A body-only fix" |
 | The verdict is PASS and the PR does not merge | An older failing run, a stalled arm, `BEHIND`, or a red sibling | `references/verdicts.md` |
 | A queue entry disappears, or the PR turns `DIRTY` while a PASS stands | A merge queue refuses a PR that does not merge cleanly into its base, and disarms auto-merge whenever it takes one | Read the PR's `mergeable` / `mergeable_state` and the newest verdict before any landing action: `dirty` means the base moved, so merge it locally and resolve — or, when the base already carries the change, close the PR as superseded. Re-enqueuing a conflicting PR returns the same refusal, and queue mechanics are not a finding until those two reads are clean |

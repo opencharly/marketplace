@@ -26,6 +26,12 @@ after that canary passed the validator (AGENTS.md "Mass changes across repos",
 
 - **Merged, not merely green.** A pin names a commit on the producer's `main`. A pin on a PR
   head is wrong for good once that PR squash-merges, because the merge is a different commit.
+- **An adoption already in the base is no diff at all.** The consumer's `origin/main` may
+  already carry the producer's tag from an earlier landing, so after taking the base in the
+  branch has no pin change and the pull request carries none. Compare the pin with `origin/main`
+  (`git diff origin/main -- <the pin's file>`) before writing the body, and state the outcome —
+  the pin diff, or "no dependency change: the base already pins `<tag>`". A body that claims a
+  bump the diff does not carry is the description-to-code mismatch the validator blocks.
 - **A base is an assembled pair.** A consumer branches from a state `main` records: after a
   producer advance, its adoption in the consumer has merged too.
 - **A producer leg is never abandoned without a successor**: a consumer may already depend on

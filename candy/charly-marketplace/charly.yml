@@ -31,7 +31,7 @@ charly-marketplace:
             - '@github.com/opencharly/distro-arch:v2026.343.2113'
             # The remaining distro-* image families own their OS/base skills too
             # (same wave as distro-arch).
-            - '@github.com/opencharly/distro-fedora:v2026.342.1347'
+            - '@github.com/opencharly/distro-fedora:v2026.344.0034'
             - '@github.com/opencharly/distro-cachyos:v2026.343.1134'
             - '@github.com/opencharly/distro-debian:v2026.342.1614'
             - '@github.com/opencharly/distro-ubuntu:v2026.343.0214'
@@ -49,7 +49,7 @@ charly-marketplace:
             # and `plugin`), which carry this pin's corrected `spec/schema/*.cue` trigger instead
             # of the carrier's stale `sdk/schema/*.cue` (`go-quality`'s trigger is identical at
             # both sources, so its row does not move).
-            - '@github.com/opencharly/charly:v2026.343.2319'
+            - '@github.com/opencharly/charly:v2026.344.0026'
             # --- the post-migration source set at this end of the list (opencharly/opencharly#600).
             #
             # ONE rule, stated here once for the whole set: a skill reachable ONLY through
@@ -193,7 +193,7 @@ charly-marketplace:
             # (opencharly/opencharly#1675); it moves `internals/skills/issues/*`,
             # `internals/skills/session/SKILL.md`, the `pr-validator` agent and
             # `internals/skills/design/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.343.2135'
+            - '@github.com/opencharly/opencharly:v2026.344.0039'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
@@ -357,7 +357,7 @@ charly-marketplace:
             - '@github.com/opencharly/pod-openwebui:v2026.343.2035'
             - '@github.com/opencharly/layer-vectorchord:v2026.338.0930'
             - '@github.com/opencharly/layer-container-nesting:v2026.342.2201'
-            - '@github.com/opencharly/layer-hermes-playwright:v2026.338.0845'
+            - '@github.com/opencharly/layer-hermes-playwright:v2026.344.0019'
             - '@github.com/opencharly/pod-github-runner:v2026.343.0157'
             - '@github.com/opencharly/pod-nested-podman-socket:v2026.338.0837'
             - '@github.com/opencharly/plugin-agentteams/candy/plugin-agentteams:v2026.341.1738'
@@ -448,7 +448,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-cmd:v2026.341.1720'
             - '@github.com/opencharly/plugin-fleet:v2026.341.1246'
             - '@github.com/opencharly/plugin-ssh:v2026.341.1312'
-            - '@github.com/opencharly/plugin-deploy-pod:v2026.343.0627'
+            - '@github.com/opencharly/plugin-deploy-pod:v2026.344.0039'
             - '@github.com/opencharly/plugin-vm:v2026.343.2053'
             - '@github.com/opencharly/plugin-helm:v2026.338.0954'
             - '@github.com/opencharly/plugin-deploy-local:v2026.338.0942'
