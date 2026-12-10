@@ -44,6 +44,15 @@ used by both `runPrivilegedBootstrap` and the VM bootstrap engine — the former
    back to signature-required and GPGME failed. Both paths now share one renderer
    (C4), so they can't diverge again.
 
+The repositories go ABOVE the builder image's own: the pacstrap builder template
+(charly's embedded `pacstrap` builder) inserts the `extra_repo` blocks before the
+first section after `[options]`, the same order the booted guest's
+`runtime_pacman_conf` uses. pacman takes a package by name from the first repository
+that carries it, so a builder `[extra]` listed first would shadow the cachyos rebuild
+of the same package: Arch's `pahole 1:1.32-1` would hide cachyos's `1:1.32-2`, and
+`linux-cachyos-headers` (`pahole>=1:1.32-2`) fails with `unable to satisfy
+dependency`.
+
 Verified live: `charly -C box/cachyos box build cachyos-pacstrap` produces a
 rootfs with `linux-cachyos` (`%ARCH% = x86_64_v3`) installed. (Requires an `charly`
 with this fix — newer than the published release.) The Docker-Hub `/charly-distros:cachyos`

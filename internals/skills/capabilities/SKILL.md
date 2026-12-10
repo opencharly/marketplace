@@ -40,6 +40,30 @@ Key entries:
 | `EnvProvide` / `MCPProvide` | `LabelEnvProvide` / `LabelMCPProvide` | Cross-container discovery: what env vars / MCP servers this image advertises to pod peers. |
 | `EnvRequire` / `MCPRequire` | `LabelEnvRequire` / `LabelMCPRequire` | What this image *needs* from peers — validated at `charly config` time. |
 
+## `ai.opencharly.need` — the stack's declared need
+
+`LabelNeed` (`ai.opencharly.need`) carries the deployment stack's declared need (D-HW-1, D-CAP-6).
+The BUILD side fills `Generator.CandyNeeds` from the resolved project's `CandyView.Need` (the host
+does this in `NewRenderGeneratorFromProject`; the authored `CandyReader` interface is never widened
+with resolution data), and `buildBakedMetadata` unions the box's `ResolvedBox.need` with those in
+candy-name order into `meta.Need`. The union starts from a COPY of the box's need (`cloneNeed`) so
+the gathered label never mutates the shared `Boxes` entry. A key both declare keeps the first
+entry — the union is the caller's, and the GRANT resolves a conflict. The deploy side reads the
+label back into `BoxMetadata.Need`, and the deploy plugin computes the deployment-side union where
+it uses it.
+
+## The derived need's control builds the loader's tree, not a hand-built map
+
+D-NEST-7's parent need is derived from tree position. The loader represents an authored inner
+node as a `spec.Member` with `Position: in-substrate` inside its owner's `Deploy.Member` list; it
+never inserts the child into the deploy map under a dotted key. `DeriveNestedParentNeeds` walks
+that member tree, so a control for it builds the shape the LOADER produces — `Deploy` nodes
+carrying `Member` lists — and drives the real entry point (`ProjectResolvedProject`,
+`ProjectDeployConfig`). A fixture that puts the child in `map[string]spec.Deploy` under a dotted
+key exercises a shape no loader emits: it passes while the product derives nothing. The same rule
+binds every fixture that claims what the metadata carries: produce it through the shipped path,
+and let the failing-before prove the instrument.
+
 ## `TestCapabilityLabelCompleteness` — the guardrail
 
 `sdk/deploykit/capabilities_test.go:TestCapabilityLabelCompleteness` runs on every `go test ./...` invocation. It uses `reflect.TypeOf(spec.BoxMetadata{})` to enumerate every exported field and fails if any field is missing from `CapabilityLabelMap`:

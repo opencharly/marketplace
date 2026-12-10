@@ -16,8 +16,10 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 ## Rules that never bend
 
 1. **A cutover is one pull request and one commit on `main` — in each repo it touches**,
-   landed producer first when it spans several. It is never phased — at plan
-   time or in execution — and an approved plan is implemented as written.
+   landed producer first when it spans several. A cutover larger than one pull request is split
+   into issues, one per coherent slice, each a complete cutover of what it names and each landed
+   as one pull request per repo. A surface is never carved into halves, and an approved plan is
+   implemented as written.
 2. **The whole scope lands**: every occurrence in scope and every sibling with the same
    mechanism, with code, tests, schemas, generated artifacts and docs moving together.
 3. **Delete; never deprecate.** No reader that accepts both old and new forms, no shim or alias
@@ -33,16 +35,19 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    messages, help text, fixtures, skills, docs (`/charly-internals:evidence`, sweeps).
 8. **Content that moves between repos exists somewhere at every commit**: the new home is
    merged before the removal merges; within one repo both land in one pull request.
-9. **A cutover is the largest coherent scope ONE gate can honestly prove** — never smaller
-   (batch instead), never incoherently larger (decompose instead), never one change carved in
-   two.
-10. **Size, time and context never justify stopping, splitting or shrinking.** Compact and
-    continue, or delegate to a worker with fresh context.
+9. **A cutover is whole for what its issue names** — one coherent slice, never a surface carved
+   into halves. A cutover too large for one pull request is split into ISSUES (the hive works
+   them in parallel, one per coherent slice), never into halves of one change.
+10. **Size, time and context never justify a half or a broken state.** Splitting is the
+    mechanism for size — into issues, each complete for what it names, each gated on its own —
+    never into a half-phase; compact and continue, or delegate a slice to a worker with fresh
+    context.
 
 ## The procedure
 
-1. **Plan it as one phase.** The tasks inside it are a breakdown, not phases with their own
-   sign-off.
+1. **Plan it as issues, not phases.** A cutover larger than one pull request is a set of issues
+   the hive works in parallel — one per coherent slice, each a complete cutover of what it names
+   and each gated on its own; the slices together are the phase, and none of them ships a half.
 2. **Spike first** — every candidate for each cause, every high-risk assumption
    (`/charly-internals:spike`) — then run the plan conformance pass (`/charly-internals:design`).
 3. **Implement every task in one working tree.**
@@ -85,7 +90,9 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
   bounds a batch, not its size; a backport batches with others to the same release target.
 - **Decomposition** splits ONE contract too large for a single commit into ordered units, landed
   one after another as forward motion — never as a way to stop.
-- **Splitting** one change's own scope to avoid doing all of it now is always forbidden.
+- **Splitting a surface into halves** — one change's own scope trimmed to avoid doing all of it
+  now — is always forbidden. Splitting the WORK into issues, one per coherent slice and each
+  complete for what it names, is the mechanism for size and never a way to stop.
 - **The gate is sized the same way**: the beds that can fail on the change. A whole roster is
   for a change to genuinely shared state.
 

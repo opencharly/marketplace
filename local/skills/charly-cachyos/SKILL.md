@@ -55,7 +55,7 @@ or `/` loads while every `/api/*` call returns 403.
 
 | Field | Value |
 |---|---|
-| `install_opts.builder_image` | `ghcr.io/opencharly/arch-builder:2026.122.2252` (OCI ref, not a candy) |
+| `install_opts.builder_image` | `arch.arch-builder` (the arch namespace's builder box, built locally; not a candy) |
 | `install_opts` | with_service, allow_repo_changes, allow_root_tasks all true |
 | `env` | `EDITOR=nvim`, `PAGER=less` |
 | `disposable` (deploy) | absent/false — this real workstation requires operator authorization; unattended `charly update charly-cachyos` is forbidden |
