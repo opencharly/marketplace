@@ -9,42 +9,20 @@ request for a verdict on every head (HOP.md rule 12).
 
 ## The sections, in order
 
-HOP's pull request template (HOP.md section 12) — `## Issue`, `## Changes`, `## Verification` —
-then charly's sections, the footer line and the trailer block:
-
-```markdown
-## Issue
-Closes <owner>/<repo>#<n>, following its PLAN <link to the PLAN message>.
-
-## Changes
-<what changed and why; what it replaced; the ratchet line: what got better and how it was measured>
-
-## Verification
-<the change-class gate, run on the head this description names — pasted with its command and exit code;
- the supporting SPIKE <link> and its one-line result>
-
-## Rulebook compliance
-<one line per rule C0–C12: HOW it was met, or `N/A — <reason>`; then the DESIGN map for C3>
-
-## Change classification
-<the change class the diff has; under a `!` subject: **Breaking change + rollback:** <answer>>
-
-## Filed issues
-<`<owner>/<repo>#<n> — <one line> (category:<v> type:<v> basis:<v>)` for every issue C1 filed or updated; omit when none>
-
----
-
-All comments on this pull request should use [HOP](https://github.com/opencharly/opencharly/blob/main/HOP.md).
-
-<the trailer block: `node scripts/gh/cli.ts header --trailers --confidence "<tier>"`>
-```
+The org's pull request template (`.github/PULL_REQUEST_TEMPLATE.md` in `opencharly/.github`,
+which GitHub fills into every new pull request) is HOP's template (HOP.md section 12) —
+`## Issue`, `## Changes`, `## Verification` — then `## Rulebook compliance`,
+`## Change classification` and `## Filed issues`, the footer line and the trailer block. The
+validator receives the description, the diff, the commit subjects, the threads and the issue
+named in `## Issue` — never a link's target, a run log or a file outside the diff — so every
+claim is backed by output pasted in the description.
 
 - **The trailer block is the last paragraph**: nothing follows it, so git reads it as the squash
   commit's trailers; `header --trailers` writes it, `Assisted-by:` derived.
 
 - **The head is known before the push**: `git rev-parse HEAD`. Write the body from the
   committed tree, name that head, then push.
-- **Under a `!` subject** the breaking-change line carries a real answer: what breaks for this
+- **Under a `!` subject** the `- Breaking change:` line of `## Changes` carries a real answer: what breaks for this
   repo's consumers and the way back. `none` alone is not an answer; "none — the pins move to
   commits already merged" is.
 - **A cross-repo reference is qualified** — `<owner>/<repo>#<n>` — and a closing keyword is
@@ -103,7 +81,8 @@ Each line is a class of BLOCK the validator returns and the author can see first
    (`/charly-internals:coordination`, the keeper's approval).
 10. **The required headings exist as headings** in the LIVE body:
     `grep -c '^## Filed issues$'`, not a substring test.
-11. **`## Verification` links the supporting `SPIKE`** on the issue, and `## Issue` the `PLAN`
-    the change implements (`/charly-internals:spike`, `/charly-internals:coordination`).
+11. **`## Issue` names the issue** with `Closes <owner>/<repo>#<n>`, or `Implements` for one
+    share of a `PLAN` that spans several pull requests — the validator reads that issue's
+    thread, with its `PLAN` and the `SPIKE` round, from this line (`/charly-internals:spike`).
 
 How to make each of these claims true: `/charly-internals:evidence`.

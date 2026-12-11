@@ -39,8 +39,8 @@ the validator rulebook carry their own. A set has three to eight tasks:
   the reason for the rewrite.
 - On every later edit of that text, for the tasks whose rules the edit touches.
 
-The run's result — tasks, pass or fail per item, the reader's answers — goes in the PR body
-under `## How tested`.
+The run's result — tasks, pass or fail per item, the reader's answers — goes in the PR
+description under `## Verification`.
 
 ## When it goes wrong
 

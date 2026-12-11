@@ -67,7 +67,7 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
    one too — each naming the `RCA` it tests and saying whether it supports or refutes it by HOP.md
    rule 2's three conditions (it reproduces without the candidate, it does not with it under the
    same conditions, the candidate changes only what the `RCA` names). The supporting one is what
-   the `PLAN` names and the PR description's `## Verification` links:
+   the `PLAN` names; the validator reads the round from the issue the description names:
 
    ```sh
    node scripts/gh/cli.ts comment SPIKE <owner>/<repo>#<n> --body-file spike.md --confidence "<tier>"

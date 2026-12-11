@@ -66,16 +66,16 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 
    ```
    ### Plan conformance
-   **Winning candidate:** <the same candidate the Spike block names as Winner>
+   **Winning candidate:** <the candidate the supporting `SPIKE` on the issue names>
    | Planned change | Governing requirement | Disposition |
    |---|---|---|
-   | <what will exist, in the design's vocabulary> | <D-id or § — "the quoted sentence"> | conforms |
-   | <a touched area that still diverges, not widened> | <D-id> | debt filed <owner>/<repo>#<n> |
+   | <what will exist, in the design's vocabulary> | <D-id or §> | conforms — "<the quoted sentence it satisfies>" |
+   | <a touched area that still diverges, not widened> | <D-id> | debt filed <owner>/<repo>#<n> — <why the gap is separable> |
    ```
 
-   The dispositions are exactly `conforms` and `debt filed #<n>`. A change that touches no
-   governed surface says `No DESIGN-governed surface — <reason>`; a design cutover (step 10)
-   says `Design change — <reason>`; each is one line in place of the rows.
+   The dispositions are exactly `conforms — <sentence>` and `debt filed #<n> — <why>` (the
+   rulebook's C3). A change touching no governed surface says `No DESIGN-governed surface —
+   <reason>`, a design cutover (step 10) `Design change — <reason>`: one line for the rows.
 4. **A row with no governing requirement stops the pass.** Either the change is a row of a
    mechanism the design already has — find it and cite it — or it is redesigned. If neither
    works, DESIGN lacks the functionality: procedure step 10.
@@ -85,10 +85,9 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    hypervisor, `a new driver row`, D-DRV-1) edits no ledger and needs no sign-off. A path the
    ledger does not list is a `design/` change: step 10 and rule 4's sign-off.
 6. **Implement**, then read the same map back against the diff before the push. The map is part
-   of the issue's `PLAN` (`/charly-internals:coordination`), and the PR description's
-   `## Rulebook compliance` carries it as it reads against the diff. The validator checks the map from the design itself: C3 in
-   `AGENTS.md` states the obligation, and `.agents/agents/pr-validator.md` states its procedure —
-   this skill does not restate them.
+   of the issue's `PLAN` (`/charly-internals:coordination`); the description's `## Rulebook
+   compliance` carries it as it reads against the diff. The validator checks it from the design
+   itself: C3 in `AGENTS.md` states the obligation, `.agents/agents/pr-validator.md` its procedure.
 7. **Run the design check** when the diff touches a surface it reads:
 
    ```sh
