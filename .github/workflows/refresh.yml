@@ -84,15 +84,28 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Skip if a refresh PR is already open
+      - name: Decide what to do about an open refresh PR
         id: skip
         if: steps.bump.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          OPEN=$(gh pr list --search 'chore: refresh the refs list in:title' --state open --json number --jq 'length')
-          if [ "$OPEN" -gt 0 ]; then
-            echo "a refresh PR is already open — skipping"
+          # A refresh PR is GENERATED output, so a stale one is superseded, never a stop: a
+          # refresh PR that can no longer merge, or that sat past the bound, must not halt
+          # later refreshes, and no halt may read as a green run. The bound is mergeability
+          # and one day, never a person; the selection is scripts/refresh-guard.sh, whose
+          # --self-test is the control.
+          gh pr list --search 'chore: refresh the refs list in:title' --state open \
+            --json number,mergeable,updatedAt > /tmp/open-prs.json
+          OUT=$(scripts/refresh-guard.sh list /tmp/open-prs.json "$(date +%s)")
+          STALE=$(printf '%s\n' "$OUT" | grep -v '^live=' || true)
+          LIVE=$(printf '%s\n' "$OUT" | sed -n 's/^live=//p')
+          for n in $STALE; do
+            echo "closing stale refresh PR #$n as superseded"
+            gh pr close "$n" --comment "Superseded by a fresh refresh run: this refresh PR was stale (CONFLICTING, or past the one-day bound), so the daily refresh closed it and regenerated from current main (opencharly/marketplace#521)."
+          done
+          if [ "$LIVE" -gt 0 ]; then
+            echo "a live refresh PR is already open — skipping"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"

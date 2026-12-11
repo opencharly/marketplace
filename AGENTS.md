@@ -22,7 +22,10 @@ Canonical files:
   publishes the catalog mirror; plus the
   daily refs refresh (advances every pin to its repo's newest tag IN THE PIN'S OWN
   SCHEME, regenerates, opens a `chore: refresh the refs list` PR) and REPORTS each
-  recorded consumer's recorded pin's currency.
+  recorded consumer's recorded pin's currency. The refresh's open-PR guard is
+  BOUNDED: a refresh PR that can no longer merge, or that sat past the one-day
+  bound, is closed as superseded and the run proceeds, so one unmergeable refresh
+  PR never stops the chain (`scripts/refresh-guard.sh`, self-tested).
 - `DISPATCHER.md` — the generated trigger → skill dispatcher (marker-spliced).
 - `README.md`, `AGENTS.md`, `LICENSE`, `CHANGELOG/`, `scripts/`,
   `retired.cue` — hand-authored; everything else carries a `DO-NOT-EDIT` header.
