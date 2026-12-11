@@ -12,7 +12,7 @@ description: |-
 
 Before any git or `gh` action that changes a branch or a pull request, at every validator
 verdict, and after a merge. The issue is claimed first (`/charly-internals:issues`); other
-sessions and the watcher are `/charly-internals:coordination`.
+HOP's messages and the watcher are `/charly-internals:coordination`.
 
 ## Rules that never bend
 
@@ -24,13 +24,13 @@ sessions and the watcher are `/charly-internals:coordination`.
 3. **Gate exactly the commit you will push**, with zero warnings and every finding fixed or
    filed. A tree that was not gated locally is not pushed; an empty commit on a gated tree
    carries that tree's evidence.
-4. **The whole body is written before the push**, keyed to the head the push publishes, the
-   footer last. The validator reads the pull request as it is when its run fires.
+4. **The whole description is written before the push**, keyed to the head the push publishes,
+   the trailer block last. The validator reads the pull request as it is when its run fires.
 5. **The first push opens a ready pull request** at the tier the commit earned. A commit may be
    amended only before it is pushed.
-6. **Before every later push: read everything, fix everything** — every new comment, the whole
+6. **Before every later push: read everything, fix everything** — every new message, the whole
    verdict, every red check; an RCA naming the missed control; all findings in ONE commit; the
-   body rewritten for the new head; one push.
+   body rewritten for the new head; one push; one `ANSWER` disposing of every finding.
 7. **You never close a pull request to recreate it**, and never push one that is a verdict
    short of its round limit with a finding still open (the limit is the repo variable
    `AI_REVIEW_AUTO_CLOSE_AFTER`; the blocking verdicts on the thread are the count).
@@ -63,7 +63,9 @@ sessions and the watcher are `/charly-internals:coordination`.
    ```
 
    The message is Conventional Commits; a `!` after the type declares a hard cutover. It ends
-   with the two trailers, `Agent:` then `Assisted-by:` (`/charly-internals:coordination`).
+   with your `Confidence:` trailer (`git commit --trailer "Confidence: <tier>"`); the
+   `commit-msg` hook writes the rest of the trailer block and derives `Assisted-by:` (HOP.md
+   section 9).
 3. **Take the base in if it moved**: `git fetch origin`, and if the branch is behind, merge
    `origin/main` now — before the gate and the body.
 4. **Run the change-class gate** on the committed tree (`/charly-check:check` selects it; in
@@ -112,7 +114,7 @@ sessions and the watcher are `/charly-internals:coordination`.
 | "Nothing to commit" straight after an edit | The command ran in another tree | Check `git -C <path> rev-parse --show-toplevel` against the path you edited |
 | A commit landed without a file you meant | An `add` naming a vanished path fails whole; a guard aborted the edit | Read `show --stat` and its numbers; stage a rename as the new path alone |
 | A path with `*`, `?`, `[` or a leading `:` matched the wrong files | A path argument is a pathspec | Write it as `-- ':(literal)<path>'` |
-| The pull request's diff is empty | The base already contains the change | Nothing is left to land: close it with a `RESOLVED` naming the commit that carries the change |
+| The pull request's diff is empty | The base already contains the change | Nothing is left to land: close it, and post `DONE` on its issue naming the commit that carries the change |
 | The body claims a dependency bump the diff does not carry | `origin/main` already pins the producer's tag | Compare the pin with `origin/main` before the body; state the pin diff or its absence |
 | The body was edited and no new run started | The required workflow runs on a push or a re-run, never on an edit | `references/verdicts.md`, "A body-only fix" |
 | The verdict is PASS and the PR does not merge | An older failing run, a stalled arm, `BEHIND`, or a red sibling | `references/verdicts.md` |

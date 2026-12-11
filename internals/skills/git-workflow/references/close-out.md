@@ -2,8 +2,8 @@
 
 # Close-out — after the merge, or when a scope is abandoned
 
-A landing is finished when nothing it created is left behind: no open issue it resolved, no
-thread still waiting, no worktree, no branch, no stale pin. Work in this order; each step
+A landing is finished when nothing it created is left behind: no issue without its `DONE`, no
+open issue it resolved, no worktree, no branch, no stale pin. Work in this order; each step
 names how to tell it is done.
 
 ## After a merge
@@ -11,24 +11,24 @@ names how to tell it is done.
 | # | Step | In a standalone clone | In the umbrella |
 |---|---|---|---|
 | 1 | **Confirm the merge and the tag** | `gh pr view <n> --repo <owner>/<repo> --json state,mergedAt,mergeCommit` shows `MERGED`; `git ls-remote --tags origin 'v*'` shows the tag on that commit | the same, per repo the change touched |
-| 2 | **Close every issue the PR resolved** | `gh issue view <i> --json state`; if `OPEN`: step 3, then `gh issue close <i> --reason completed` | the same |
-| 3 | **Say it is done, on every thread you claimed or blocked on** | `node scripts/gh/cli.ts comment RESOLVED <item> --body "Merged in #<n> (v<tag>)."`; `CLEARED` on both threads of any block that this merge ends | the same |
-| 4 | **Release what you do not keep** | `gh issue edit <i> --remove-assignee @me` on any issue you leave open | the same |
+| 2 | **Post `DONE` on every issue the PR implemented** (HOP.md section 4) | `node scripts/gh/cli.ts comment DONE <issue> --body "Fixed: <outcome, how checked>. Merged in #<n> (v<tag>)."` — it unassigns you | the same |
+| 3 | **Close every issue the PR implemented** | `gh issue view <i> --json state`; if `OPEN`: `gh issue close <i> --reason completed` | the same |
+| 4 | **Answer what the merge ends** | an `ANSWER` to every `ASK` you are still owed an answer on because of this work, if any | the same |
 | 5 | **Remove your worktree** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` in each repo the session worked in — it removes only `.worktrees/<slug>/` and `feat/<slug>`, so another session's work is never in reach; it skips a worktree with modified tracked files, so check `git status --short` first | `git -C <umbrella> worktree remove .worktrees/<slug>/opencharly`, and the same per repo |
 | 6 | **Delete the branch, local and remote** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` removes the local branch (a squash merge is not an ancestor, so `git branch -d` refuses it); `git ls-remote --heads origin feat/<slug>` — if it still prints the branch, `git push origin --delete feat/<slug>`; then `git fetch --prune` | the same, per repo |
 | 7 | **Fast-forward local `main`** | `git fetch origin --prune --tags`, then `git merge --ff-only origin/main` in the tree that holds `main` | the same, in the umbrella's main checkout |
 | 8 | **Move the consumer's pins**, when a producer landed | repoint the consumer at the new tag (`charly box reconcile`) and land that | a scoped `charly task pins --param MODE=ff --param SCOPE=<repo>` → `init` → `verify`, landed by PR (`/charly-internals:umbrella`) |
-| 9 | **Drop the items** from the watch and the ledger | re-arm `watch --owned`; `ledger done <id>` | the same |
+| 9 | **Re-arm the watcher** | `watch --owned` derives the set again; a closed issue leaves it | the same |
 
 **Done when** both report nothing:
 
 ```sh
-node scripts/gh/cli.ts closeout --check --agent <slug>
+node scripts/gh/cli.ts due --check --agent <slug>
 ./charly/bin/charly task prune --param SLUG=<slug>
 ```
 
-`closeout --check` names what the merged pull requests of this session still owe on GitHub — an
-issue left open, a missing `RESOLVED`, a remote branch. `prune` names the merged worktrees and
+`due` names what the merged pull requests of this session still owe on GitHub — a `DONE`, an
+issue left open, a remote branch. `prune` names the merged worktrees and
 branches left on disk across the umbrella and every materialized repo — scoped to this
 session's slug, so another session's leftovers are not reported as yours;
 `--param MODE=prune` removes them.
@@ -39,7 +39,7 @@ session's slug, so another session's leftovers are not reported as yours;
   squash-merged branch that `-d` refuses is proven by its PR's `MERGED` state and removed by
   `prune`. Deleting a branch whose merge is not proven is a question for the keeper.
 - **Only your own.** A worktree, branch or thread another session made is not yours to remove,
-  even when it looks abandoned (`/charly-internals:coordination`, takeover).
+  even when it looks abandoned (`/charly-internals:coordination`, a quiet owner).
 - **A merge does not always close its issue.** A closing keyword inside backticks is code to
   GitHub, and an issue in another repo closes only with a qualified reference. Step 2 checks
   the issue itself.
@@ -55,21 +55,21 @@ session's slug, so another session's leftovers are not reported as yours;
 
 Work that will not land — a disproven premise, a superseded approach — is closed out too:
 
-1. Post `RESOLVED` on the issue and on the PR, saying why and naming the successor if one
-   exists (`RESOLVED — superseded by #<n>` / `RESOLVED — withdrawn: <reason>`).
-2. Close the PR; unassign yourself from the issue, and leave it open if the problem remains.
+1. Post `RELEASE` on the issue (HOP.md section 7), saying why, what is done and where any
+   unfinished work is, and naming the successor if one exists; on the PR, an `ANSWER` or the
+   closing message names the successor (HOP.md rule 15).
+2. Close the PR; leave the issue open if the problem remains.
 3. Remove the worktree. Delete the branch only when its content is in a successor or the
-   keeper confirms; otherwise leave it and say so in the comment.
-4. Drop the items from the watch and the ledger.
+   keeper confirms; otherwise leave it and say so in the `RELEASE`.
+4. Re-arm the watcher.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `closeout --check`: `issue-open` | The keyword did not close it | Step 3, then step 2 |
-| `closeout --check`: `branch-left` | The remote branch survived the merge | Step 6 |
-| `closeout --check`: `resolved-missing` | The thread never heard the outcome | Step 3 |
-| `closeout --check`: `still-assigned` | You released the scope and kept the assignment | Step 4 |
+| `due`: `CLOSE` | The keyword did not close it | Step 3 |
+| `due`: `BRANCH` | The remote branch survived the merge | Step 6 |
+| `due`: `DONE` | The issue never heard the outcome | Step 2 |
 | `worktree remove` refuses | Uncommitted changes | Read them: land them, or confirm they are in the merged PR; never force over unread work |
 | `branch -d` refuses a merged branch | A squash merge is not an ancestor | Let `prune` remove it; it proves the merge through the PR |
 | `prune` skips a worktree | It has modified tracked files | Resolve them, then run it again |

@@ -25,7 +25,7 @@ plan the task for yourself.
    (`/charly-check:check` selects it for the change class), a pin, a tag, the base's head.
 8. **The stop conditions**: what the worker reports instead of deciding — a premise the tree
    contradicts, a conflict with the work order the keeper named, a scope question.
-9. **Its identity**: the slug it uses and the parent slug its footer names.
+9. **Its identity**: the slug it uses, and the parent slug its `Parent:` header names.
 
 A spike round is delegated one candidate per worker: the brief names the cause, the one
 candidate and the instrument; the worker returns the result verbatim and discards its code

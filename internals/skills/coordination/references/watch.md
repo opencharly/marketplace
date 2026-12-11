@@ -3,86 +3,62 @@
 # The ONE watcher
 
 A session is woken only when a background command finishes. So each wait is one finite run of
-the watcher: it exits the moment GitHub carries anything new about what the session owns, and
-its exit is the wake.
+the watcher: it exits the moment GitHub carries anything new about what the session owns, or one
+of HOP's timers comes due, and its exit is the wake.
 
 ## The watch set
 
-`node scripts/gh/cli.ts owned` derives it from the threads themselves, and `watch --owned` arms
-over it:
-
-1. every issue you claimed or are assigned — with or without a PR;
-2. every PR you opened;
-3. every issue those PRs close;
-4. every thread you posted a wait or a hold on.
-
-A block posted with `--on` puts your wait or hold on the other thread too, so a blocker is in
-the set. A thread you only asked a question on is not derived: name it beside the set,
-`watch --owned <owner>/<repo>#<n>`. A watch armed over named items alone reports every owned
-item it leaves out. To read a thread in full: `gh issue view <n> --repo <owner>/<repo>
---comments` (a PR: `gh pr view`).
+HOP.md rule 11: every open issue and pull request you posted a HOP message on, and every pull
+request you author. `watch --owned` derives it again at every arm — so the list follows the
+threads — and adds the issues your pull requests implement; `due` prints it. To watch a thread,
+post on it. To read a thread in full: `gh issue view <n> --repo <owner>/<repo> --comments` (a pull
+request: `gh pr view`).
 
 ## The loop
 
 1. **Arm** before the wait, as the harness's managed background command — never `&`, `nohup`
-   or `disown`: a detached process wakes no one. No `--events`: every event is the default,
-   because the one question a narrowed watch gets wrong is which event matters.
+   or `disown`: a detached process wakes no one. No `--events`: every event is the default.
 2. **Wake**: the one output line names ONE change and carries that item's full state. Other
-   items may need you at the same moment — the watch ends on the first event — so the wake is
-   never the whole picture.
+   items may need you at the same moment, so the wake is never the whole picture: run `due`.
 3. **Act** — the table below — and answer on the thread.
 4. **Re-arm in the same turn** with `--no-arm-wake`, so a state already reported does not wake
    you again — and **read the whole arm report it prints, every time**. Under `--no-arm-wake` an
-   item that already needs you (on what you own: a `BLOCK` or `INCONCLUSIVE` verdict, `BEHIND`,
-   `DIRTY`, a failing check, a `PASS` that is not landing; on what you only wait on: a stall) is
-   reported ONLY there, never as a wake; the `NEEDS-YOU` line names every such item. Each one is
-   open work: act on it before you wait.
-   Arming the same watch replaces the running one. The owned set is re-derived at every arm, so
-   the list follows the work.
+   item that already needs you is reported ONLY there; the `NEEDS-YOU` line names each one. A
+   pull request's own state — its verdict, merge state, checks, landing — needs you only when you
+   author it; a HOP due needs you wherever it is addressed to you.
 
 The armed record is the watcher's state, and every reader resolves ONE path to it: the user
-runtime directory, derived from the uid when the environment names none (`GH_WATCH_RUNTIME_DIR`,
-then `XDG_RUNTIME_DIR`, then `/run/user/<uid>`, then the system temp dir). A watcher and a stop
-hook are different processes with different environments, so a resolver that takes the directory
-from the caller hides a live watch from the hook that reads it.
-
-One watcher per session: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'` shows exactly one.
-A bed or a long command is not a watch item — it is its own managed background job, its exit
-status captured; a file, log or stream is the harness's monitor.
+runtime directory (`GH_WATCH_RUNTIME_DIR`, then `XDG_RUNTIME_DIR`, then `/run/user/<uid>`, then
+the system temp dir). One watcher per session: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'`
+shows exactly one. A bed or a long command is not a watch item — it is its own managed
+background job; a file, log or stream is the harness's monitor.
 
 ## What each wake drives
 
 | Wake | The ONE action |
 |---|---|
-| `MERGED` | Proceed to close-out; post `CLEARED` on both threads of every wait or hold the merge ends. A wait on a TAG ends when the tag exists (`git ls-remote --tags origin`), which follows the merge |
-| `CLOSED` (a PR) | It did not land: find its successor |
-| `CLOSED` (an issue) | Read its closing comment for the resolution or where the work went |
+| `MERGED` | Proceed to close-out: `DONE` on the issue, then close it |
+| `CLOSED` (a pull request) | It did not land: find its successor |
+| `CLOSED` (an issue) | Read its closing message for the outcome or where the work went |
 | `VERDICT … PASS` | Nothing to fix; keep watching until `MERGED` |
-| `VERDICT … BLOCK` | Read the whole review comment and every new comment; RCA; fix everything in one commit (`/charly-internals:git-workflow`) |
-| `VERDICT … INCONCLUSIVE` | No code finding: classify the cause from its diagnostics (`/charly-internals:git-workflow`, verdicts) |
-| `MERGE … BEHIND` / `DIRTY` | Take the base in as ONE local act: merge, re-gate, re-key the body, push once |
-| `MERGE … auto-merge DISARMED` | Read the PR and its checks: something removed the arm |
+| `VERDICT … BLOCK` | Read the whole `BLOCK` and the thread; RCA; fix every finding in one commit and `ANSWER` it (`/charly-internals:git-workflow`) |
+| `VERDICT … INCONCLUSIVE` | No code finding: read the gate's `RCA` notice and classify its cause (`/charly-internals:git-workflow`, verdicts) |
+| `MERGE … BEHIND` / `DIRTY` | Take the base in as ONE local act: merge, re-gate, re-key the description, push once |
+| `MERGE … auto-merge DISARMED` | Read the pull request and its checks: something removed the arm |
 | `CHECKS` | Read the failing run in full; fix it, or RCA it if it is not your change's |
-| `COMMENT` | Read the comment in full before any other work. Answer on its thread only when it is addressed `To:` you and asks something; otherwise mark it read (`inbox --read <id>`) and post nothing |
-| `LANDING` | A PASS that does not merge: one empty re-trigger commit, the body re-keyed to it |
-| `STALL` | Nothing moved on it for the window. On a scope you need and its owner has not answered you: a takeover candidate (`takeover.md`). On a thread you only wait on: nothing to post — the wake tells you the wait continues. A thread you claimed, opened or HOLD never raises it: its quiet is yours |
-| `TIMEOUT` | Your own deadline passed: act on it (the takeover, the question for the keeper) |
-| `ARM` | The item already needed you when you armed: act as for its state |
-| `NEEDS-YOU` (stderr, at a `--no-arm-wake` re-arm) | Every item it names already needs you and will not wake you: act on each as for its state, before you wait |
-
-A wake that starts a new turn is an ADDITION to the ledger, never a reset
-(`/charly-internals:session`).
-
-## A wait with a deadline
-
-A wait that ends at a known time — a takeover window, a reply you asked for — is armed with
-`--timeout <seconds>`; its `TIMEOUT` line is the wake. `STALL` does not measure your window: it
-keys on the item's last update, which any other session's comment moves.
+| `ASK` | Answer it within T — `ANSWER --to <asker>`, or the verb it calls for |
+| `RELEASE` | An issue is offered to you: `CLAIM` it, or `ANSWER --to <owner>` to decline, within T |
+| `CLAIMABLE` | Your `ASK` to a quiet owner went unanswered for T (2T for another agent's): a `CLAIM` is valid now |
+| `LAPSED` | Your `RELEASE` went unanswered for T: the issue is unowned; nothing to post |
+| `COMMENT` | Read the message and its thread in full before any other work; it obliges you only if it is addressed `To:` you |
+| `LANDING` | A `PASS` that does not merge: on a merge-queue repository enqueue it; otherwise one empty re-trigger commit, the description re-keyed to it |
+| `TIMEOUT` | Your own deadline passed: act on it |
+| `ARM` / `NEEDS-YOU` | The item already needed you when you armed: act as for its state, before you wait |
 
 ## Reading state without waiting
 
-`node scripts/gh/cli.ts status <item>…` prints the same full state line once. The watcher
-polls every five minutes and refuses a shorter interval, so when you need the state now, read
-it once; a loop of reads is the poll the watcher replaces.
+`node scripts/gh/cli.ts status <item>…` prints the same full state line once, and `due` lists
+what is owed. The watcher polls every five minutes and refuses a shorter interval, so when you
+need the state now, read it once; a loop of reads is the poll the watcher replaces.
 
 Flags, events and exit codes: `node scripts/gh/cli.ts --help`.

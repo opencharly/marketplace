@@ -382,8 +382,6 @@
       "files": [
         "SKILL.md",
         "references/sign-off.md",
-        "references/takeover.md",
-        "references/verbs.md",
         "references/watch.md"
       ]
     },
@@ -482,6 +480,7 @@
       "files": [
         "SKILL.md",
         "references/brief.md",
+        "references/hive.md",
         "references/programs.md"
       ]
     },

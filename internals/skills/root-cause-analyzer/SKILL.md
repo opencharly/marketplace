@@ -74,9 +74,10 @@ retry or classification.
    | No — this change introduces it, its gate is red or warns because of it, or its claim is false without it | blocking | fixed in this change, proven under its gate |
    | Unsure | blocking | the same |
    | Yes, and the change's own gate proves its claim without the fix | non-blocking | filed, unclaimed, listed under `## Filed issues` (`/charly-internals:issues`) |
-   | It blocks YOUR progress and lives in another repo | blocking | filed `--blocking`, claimed by you, fixed producer first |
+   | It blocks YOUR progress and lives in another repo | blocking | filed, taken down its HOP path by you, fixed producer first |
 
-The record, wherever it goes — the round's PR comment, the issue, the conversation:
+The record, wherever it goes — an `RCA` message on the issue, the round's `RCA` on the pull
+request, the conversation:
 
 ```
 ROOT CAUSE ANALYSIS
@@ -91,8 +92,11 @@ Verification:             <commands and output, over a window the system was up>
 Classification:           <blocking: fixed here | filed and claimed | non-blocking: filed>
 ```
 
-An issue is this record's output: `node scripts/gh/cli.ts issue` takes each line as a flag and
-refuses a body without them.
+A new issue carries the record in its `## Root cause analysis` section
+(`node scripts/gh/cli.ts issue --rca-file`); an existing one gets it as an `RCA` message
+(`node scripts/gh/cli.ts comment RCA <issue> --body-file`). Either way it is the `RCA` HOP's
+`PLAN` relies on, so it carries what HOP.md rule 2 asks: the steps, inputs and versions, and the
+observed and expected behaviour.
 
 ## When it goes wrong
 

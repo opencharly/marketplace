@@ -24,7 +24,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    mechanism, with code, tests, schemas, generated artifacts and docs moving together.
 3. **Delete; never deprecate.** No reader that accepts both old and new forms, no shim or alias
    re-exporting a removed name, no silent rewrite of old configuration at load, no dual path, no
-   marker for a later clean-up.
+   marker for a later clean-up — save the one cross-repo reader rule 8 names.
 4. **Transitional code may exist while you implement, and is deleted BEFORE the acceptance
    run.** A gate that ran with an old path still present proved a state that does not ship.
 5. **The acceptance gate runs at the end, on the final committed code.** Runs along the way are
@@ -34,10 +34,11 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 7. **Every reference goes in the same change** — identifier and claim: comments, error
    messages, help text, fixtures, skills, docs (`/charly-internals:evidence`, sweeps).
 8. **Content that moves between repos exists somewhere at every commit**: the new home is
-   merged before the removal merges; within one repo both land in one pull request.
+   merged before the removal merges; within one repo both land in one pull request. A form one
+   repo writes and another reads moves alike: the reader landing first reads both until the
+   writer's release, and the step dropping the old form is filed (rule 3's one dual reader).
 9. **A cutover is whole for what its issue names** — one coherent slice, never a surface carved
-   into halves. A cutover too large for one pull request is split into ISSUES (the hive works
-   them in parallel, one per coherent slice), never into halves of one change.
+   into halves; work too large for one pull request is split into issues (rule 1).
 10. **Size, time and context never justify a half or a broken state.** Splitting is the
     mechanism for size — into issues, each complete for what it names, each gated on its own —
     never into a half-phase; compact and continue, or delegate a slice to a worker with fresh
@@ -45,9 +46,8 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 
 ## The procedure
 
-1. **Plan it as issues, not phases.** A cutover larger than one pull request is a set of issues
-   the hive works in parallel — one per coherent slice, each a complete cutover of what it names
-   and each gated on its own; the slices together are the phase, and none of them ships a half.
+1. **Plan it as issues, not phases** (rule 1): the hive works them in parallel, each gated on
+   its own; the slices together are the phase.
 2. **Spike first** — every candidate for each cause, every high-risk assumption
    (`/charly-internals:spike`) — then run the plan conformance pass (`/charly-internals:design`).
 3. **Implement every task in one working tree.**

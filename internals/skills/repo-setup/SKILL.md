@@ -47,6 +47,15 @@ gate is red for an infrastructure reason and cannot judge its own repair.
    repository runs the org's action-runtime pin control, which requires the full SHA; a lint
    finding about `unpinned-uses` is a reason to decide the repo's policy, never to hard-pin a
    change as a drive-by (`references/org-gate.md`, "Action versioning").
+   **A job on the fleet runs on a long-lived machine that several runners share**, so it
+   carries what a throwaway hosted runner never needed:
+   - a job `pull_request` reaches keeps fork code off the fleet:
+     `${{ (github.event.pull_request.head.repo.fork == true) && 'ubuntu-latest' || (vars.CI_RUNNER_LABEL || 'ubuntu-latest') }}`;
+   - every scratch path is under `$RUNNER_TEMP`, never a fixed `/tmp` path another job also writes;
+   - a toolchain the hosted image carried is set up by the job (the fleet ships no Go);
+   - a step that searches the workflow file for a line anchors the pattern to that line
+     (`^    runs-on: …`), because an unanchored fixed string also matches the step's own command
+     and can never fail.
 10. **Extracting per-repo CI into a shared callee starts by enumerating every caller's
     dispatch inputs.** A capability one caller exposes through `workflow_dispatch` — a repair
     flag, a release override — is not boilerplate: the callee declares it as a `workflow_call`

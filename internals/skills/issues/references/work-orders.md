@@ -4,9 +4,9 @@
 
 When the project's keeper names labels — "fix every `basis:outdated` issue", "clear `basis:debt` +
 `category:runtime`" — the combination is the scope. The list is read from GitHub each round;
-it is never copied into a plan. The canonical basis tests are in `labels.md`.
-When several sessions work one order together, the hive's rules — one owner per item, named
-slices, independent judges — are in `HIVE.md` at the umbrella root.
+it is never copied into a plan. The canonical basis tests are in `labels.md`. Several sessions
+work one order together by HOP alone: each takes issues down their path, and the `PLAN` names
+any helper's share (HOP.md rule 5).
 
 ## Read the order
 
@@ -14,16 +14,30 @@ slices, independent judges — are in `HIVE.md` at the umbrella root.
 node scripts/gh/cli.ts worklist --label <a> [--label <b>…] [--repo <owner>/<repo>]
 ```
 
-Every open issue carrying ALL the labels, oldest first:
+Every open issue carrying ALL the labels, oldest first, placed on its HOP path:
 
 | Class | Means | What you do |
 |---|---|---|
-| `READY` | nobody is assigned and no claim stands | take it |
-| `CLAIMED` | a session owns it and the thread is moving | leave it |
-| `STALE-CLAIM` | claimed, and nothing moved for 60 minutes: a takeover CANDIDATE | start the comment-first takeover; its window starts at your comment (`/charly-internals:coordination`) |
-| `BLOCKED` | its owner's latest word is a wait | leave it; name it in your final `STATUS` |
+| `NEEDS-RCA` | nothing explains the problem yet | analyse it: post an `RCA` |
+| `NEEDS-SPIKE` | an `RCA` stands, no `SPIKE` supports it | spike the candidates: post each `SPIKE` |
+| `NEEDS-PLAN` | an `RCA` and a supporting `SPIKE` stand, no `PLAN` | post the `PLAN` |
+| `READY` | a `PLAN` stands and nobody owns the issue | `CLAIM` it and implement |
+| `RESERVED` | a `RELEASE` offered it to another agent, less than T ago | leave it |
+| `CLAIMED` | an owner implements it | leave it, or `ASK` the owner about its `PLAN` |
+| `QUIET-OWNER` | an `ASK` to the owner went unanswered long enough for a claim | `CLAIM` it if you posted that `ASK` at least T ago, or another agent did at least 2T ago (HOP.md section 8) |
+| `DONE-MISSING` | a merged pull request closes it and its owner has posted no `DONE` | `ASK` the owner for its `DONE` |
 
-If the tool says the result is incomplete, narrow it with `--repo` and work repo by repo.
+Any agent may take any step (HOP.md section 4): an issue that is not `READY` is still work. If
+the tool says the result is incomplete, narrow it with `--repo` and work repo by repo.
+
+## Hive-ready and the keeper's queue
+
+- **Hive-ready**: `basis:outdated`, `basis:behavior`, `category:hygiene` — acceptance is
+  concrete, and the change touches no protected surface (the rulebook, the validator, a gate, a
+  hook or a permission rule).
+- **The keeper's queue, never the hive**: `type:decision`, anything touching `DESIGN.md`,
+  `DESIGN.cue` or `design/`, the rulebook, the validator, and any gate, hook or permission rule.
+  A session works one only when the keeper directs it to.
 
 ## What this member can prove
 
@@ -38,54 +52,35 @@ not yours to claim, whatever its class.
 ## The loop
 
 1. **List** the order.
-2. **Pick one cutover** — only among the READY issues your profile satisfies. Ready issues that
-   share one mechanism and one gate story land together
-   as one PR (`/charly-internals:cutover-policy`, the sizing law); otherwise take the oldest
-   ready issue. Never pick by ease.
-3. **Claim exactly those issues** — not the list — and post the plan on each
-   (`/charly-internals:issues`, steps 2 and 4).
-4. **Work the factory loop** to a merged, closed-out change.
-5. **List again.** New issues may have been filed and claims may have changed.
+2. **Pick one cutover** — only among the issues your profile satisfies. Ready issues that share one
+   mechanism and one gate story land together as one pull request
+   (`/charly-internals:cutover-policy`, the sizing law); otherwise take the oldest. Never pick
+   by ease.
+3. **Take exactly those issues down their path** — not the list (`/charly-internals:coordination`).
+4. **Work the factory loop** to a merged change and its `DONE`.
+5. **List again.** New issues may have been filed and owners may have changed.
 
-**Done** when the list shows no `READY` issue and `node scripts/gh/cli.ts owned` is empty.
-Report what remains — each `CLAIMED`, `STALE-CLAIM` and `BLOCKED` issue with its owner — in
-the final `STATUS` on the last issue you resolved, and in your answer to the keeper. Remaining issues are never skipped
-silently and never claimed in bulk.
-
-## A stale, superseded or duplicate sweep
-
-The keeper's "close the stale, superseded and duplicate issues" is triaged from live state by
-ONE read-only verb:
-
-```sh
-node scripts/gh/cli.ts stale [--org opencharly | --repo <owner>/<repo>] [--duplicates] [--json]
-```
-
-It prints CANDIDATES: `FIXED?` (an open issue whose merged cross-referenced PR resolves it),
-`SUPERSEDED?` / `OBSOLETE?` (an explicit marker in the body or a comment), and with
-`--duplicates` `DUPLICATE?` pairs from normalized titles. A candidate is never a verdict: read
-the issue and its full thread, name the evidence — the merged PR and its tag, the successor
-issue, or the command showing the path or behaviour is gone — and only then close it with the
-reason. The verb never closes, never labels and never guesses; an undecidable issue stays open.
+**Done** when the list shows nothing your profile can take and `node scripts/gh/cli.ts due`
+lists nothing. Report what remains — each issue with its class and owner — in your answer to the
+keeper. Remaining issues are never skipped silently and never claimed in bulk.
 
 ## A backlog of pull requests
 
 "Check all open PRs, close the superseded, take over the stalled" is triaged from live state,
 never from what a thread says about itself:
 
-1. **Enumerate**: `gh search prs --owner opencharly --state open --limit 200`, reconciled
-   against `gh pr list --state open` per repo, because search is an index.
-2. **Classify each by its artifacts**: superseded (a successor carries the work) → close it with
-   the superseding comment; worked (a commit, comment or completed validator run inside the
-   window) → leave it; stalled → takeover.
-3. **Act, then watch**: for each stalled PR post the comment that opens the takeover window and
-   add it to the ONE watch with `--timeout` at the window's end.
+1. **Enumerate**: `gh search prs --owner opencharly --state open --limit 200`, reconciled against
+   `gh pr list --state open` per repo, because search is an index.
+2. **Classify each by its artifacts**: superseded (a successor carries the work) → its author's
+   `ANSWER` links the successor and it is closed; worked (a commit, a message or a completed
+   validator run within T) → leave it; stalled → `ASK` its issue's owner (HOP.md section 8).
+3. **Watch**: the watcher's `CLAIMABLE` wake says when a claim is valid.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| The list never shrinks | New findings are filed into the same labels as you work | That is the ratchet working; keep going, and report the rate in `STATUS` |
-| Two sessions claim the same issue | Both listed before either claimed | The later claim withdraws: the latest ownership comment wins |
-| A `READY` issue cannot be fixed as filed | Its RCA is wrong or incomplete | Redo the RCA on the thread, relabel if the axes change, then proceed |
-| Every remaining issue is `BLOCKED` | The order depends on work outside it | Name the blockers in `STATUS`; the order is done until a blocker clears |
+| The list never shrinks | New findings are filed into the same labels as you work | That is the ratchet working; keep going, and report the rate to the keeper |
+| Two sessions claimed the same issue | Both claimed before either re-read the thread | The first valid `CLAIM` wins; the later one is void (HOP.md rule 4) |
+| A `READY` issue cannot be fixed as planned | Its `RCA` or `SPIKE` is wrong | Post the new `RCA` and `SPIKE`, and a revised `PLAN` naming them |
+| Every remaining issue is `CLAIMED` or `RESERVED` | Others hold the order | The order is done for you until an owner answers or releases |
