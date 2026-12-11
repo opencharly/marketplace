@@ -34,14 +34,12 @@ This is the **only** image-fetch surface in the system: deploys (any
 target — `local`, `pod`, `vm`, `kubernetes`) emit zero image-pull steps. A
 `kind: local` template has no `image:` field; image preflight lives on this
 verb. Operators with legacy YAML run `charly migrate`. See
-`/charly-local:local-spec` "What the deploy does NOT do" and the project rulebook
-"Deploy fetches NOTHING speculative".
+`/charly-local:local-spec` "What the deploy does NOT do".
 
 Lives in `candy/plugin-check`
 (`preflight_images.go`'s `preflightImageCandidates` + `command.go`'s
-`pluginCheckRunPreflight` — the "preflight" mode body, fully plugin-side since
-K-wave 2 cone R4); the `command:check` plugin drives it for the host-target run
-(the former `case TargetKindHost:` arm). Pod / VM / kubernetes
+`pluginCheckRunPreflight` — the "preflight" mode body, plugin-side); the
+`command:check` plugin drives it for the host-target run. Pod / VM / kubernetes
 targets carry their own image inside their respective deploy schema
 and never trigger the preflight.
 
@@ -61,9 +59,8 @@ Two pieces compose it:
   declares each as a MEMBER NODE — a resource node on a substrate kind (`pod: {image: …}` / `vm: {from: …}` / `local: {from: …}`)
   placed directly under the deploy — and a plan step's execution venue is its tree
   position: a step in the `plan:` of member `M` runs on `M` (bare name), a step in the
-  `plan:` of a nested child `C` of parent path `P` runs on `P.C` (dotted). There is no authored
-  `on:`/`pod:` step field — both are retired; tree position is the sole source of
-  venue (`FlattenVenuesByPosition` stamps it at load time). A `cdp:`/`vnc:`/`mcp:` step
+  `plan:` of a nested child `C` of parent path `P` runs on `P.C` (dotted). Tree position is the sole source of
+  venue (a step's `on:` is declared by the contract and read by nothing) (`FlattenVenuesByPosition` stamps it at load time). A `cdp:`/`vnc:`/`mcp:` step
   placed under a driver member connects to that member's CDP/VNC/MCP endpoint; a
   `command:` step runs in that member's venue. Members are brought up by the same
   deploy verbs and are never check-live'd (instruments, not subjects). A GROUP
@@ -137,7 +134,7 @@ check-cross-pod-cdp:
                   cdp:
                       method: text
                       tab: "1"       # the first page (cdp `open` lands on tab 1)
-                  eventually: 90s   # one wedged CDP call cycle measured 37.8s under load — 30s made retries vacuous
+                  eventually: 90s   # longer than one wedged CDP call cycle under load
                   retry_interval: 3s
                   stdout:
                       - contains: charly-fixture-web-content-marker

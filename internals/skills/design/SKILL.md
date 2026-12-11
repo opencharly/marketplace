@@ -10,10 +10,9 @@ description: |-
 
 ## When to load
 
-Once the spike named its winner and before the first implementation edit; again over the diff
-before the push; whenever a change adds or reshapes anything the design governs; whenever what to
-do is in doubt; and the moment the work needs a feature DESIGN specifies and the code lacks, or
-functionality DESIGN lacks.
+Once the spike named its winner, before the first implementation edit, and again over the diff
+before the push; whenever a change adds or reshapes what the design governs, what to do is in
+doubt, or the work needs a feature the code lacks or DESIGN lacks.
 
 ## Rules that never bend
 
@@ -25,9 +24,8 @@ functionality DESIGN lacks.
    keeper-signed cutover that lands before the implementation — never inside an implementation PR.
 4. **Any change to `DESIGN.md`, `DESIGN.cue` or `design/` needs a keeper sign-off**, which the
    body cites by its comment link, and the design-check output on the final tree.
-5. **Every capability is a row of an existing mechanism** (DESIGN §1.1, M1–M8). A new engine,
-   hypervisor, cluster tool or application is a row — never a new kind, verb, command group or
-   mechanism.
+5. **Every capability is a row of an existing mechanism** (DESIGN §1.1, M1–M8): a new engine,
+   hypervisor, cluster tool or application is a row, never a new kind, verb, group or mechanism.
 6. **The requirement is found, never recalled.** Grep the design for it and quote the sentence
    the change satisfies; a row that cannot name its sentence does not conform.
 7. **"The code does it differently today" is the gap, not a reason, and step 8 closes it.**
@@ -106,7 +104,7 @@ functionality DESIGN lacks.
       `charly migrate` row that moves authored content off the retired shape, then the
       content itself. Skip a leg only when the feature has nothing in it.
    4. Land each leg as its own change through this procedure and C11, merged and tagged
-      before the next one moves (`/charly-internals:git-workflow`, its `references/cross-repo.md`).
+      before the next one moves (`/charly-internals:git-workflow`, producer-first order).
    5. Resume the work that needed it, on the shape DESIGN gives. Work that does not depend on
       the feature continues meanwhile; nothing is authored in the old shape in between.
 9. **A capability's retirement sweeps its schema fields.** Find the fields only its reader used;

@@ -260,10 +260,23 @@
       "name": "check",
       "files": [
         "SKILL.md",
+        "references/ade.md",
         "references/authoring-gotchas.md",
+        "references/bed-authoring.md",
         "references/beds-and-r10.md",
+        "references/change-class-gate.md",
+        "references/check-instances.md",
+        "references/check-modes.md",
+        "references/check-run-sequence.md",
+        "references/core-check-box.md",
         "references/cross-deployment-probing.md",
+        "references/harness-gotchas.md",
+        "references/image-user-gotchas.md",
+        "references/implementation-map.md",
+        "references/live-probe-mcp-artifacts.md",
         "references/live-probe-verbs.md",
+        "references/plan-authoring.md",
+        "references/test-beds.md",
         "references/verb-catalog.md"
       ]
     },
