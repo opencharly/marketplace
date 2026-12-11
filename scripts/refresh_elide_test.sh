@@ -34,7 +34,7 @@
 #
 # HOW IT PROVES IT. The elision is EXTRACTED from the shipped files, never re-written:
 # the suite runs the shipped `scripts/refresh-elide.sh`, and it runs the shipped body
-# assembly — the `{ … } > /tmp/pr-body.md` block of the shipped workflow — against a
+# assembly — the `{ … } > $RUNNER_TEMP/pr-body.md` block of the shipped workflow — against a
 # fixture capture, and asserts on the body that block PUBLISHES. The body is the
 # artifact, so the artifact is what is graded.
 #
@@ -169,14 +169,14 @@ make_body_logs() {
   } > "$d/drift-gate.log"
 }
 
-# The shipped body-assembly block: the `{ … } > /tmp/pr-body.md` group. It is
+# The shipped body-assembly block: the `{ … } > $RUNNER_TEMP/pr-body.md` group. It is
 # EXTRACTED from the workflow, so a change to the workflow's own logic is followed,
 # not second-guessed.
 extract_body_block() {
   awk '
     { lines[NR] = $0 }
     /^[[:space:]]*\{[[:space:]]*$/ { start = NR }
-    /\} > \/tmp\/pr-body\.md/ { if (start) { for (i = start; i <= NR; i++) print lines[i]; exit } }
+    /\} > \"\$RUNNER_TEMP\/pr-body\.md\"/ { if (start) { for (i = start; i <= NR; i++) print lines[i]; exit } }
   ' "$1"
 }
 
@@ -229,12 +229,12 @@ check_suite() {
   else
     bad "[$label] the workflow does NOT call scripts/refresh-elide.sh — the elision is not wired in"
   fi
-  if grep -qF 'cat /tmp/elide-block.txt' "$wf"; then
+  if grep -qF 'cat "$RUNNER_TEMP/elide-block.txt"' "$wf"; then
     ok "[$label] the workflow pastes the elided block into the body"
   else
     bad "[$label] the workflow does NOT paste the elided block into the body"
   fi
-  if grep -qF 'cat /tmp/elide-notice.txt' "$wf"; then
+  if grep -qF 'cat "$RUNNER_TEMP/elide-notice.txt"' "$wf"; then
     ok "[$label] the workflow pastes the elision notice into the body"
   else
     bad "[$label] the workflow does NOT paste the elision notice into the body"
@@ -252,7 +252,7 @@ check_suite() {
   # over-long body is never published, and the advance is deferred to the next run
   # (which re-resolves the newest tags and regenerates the corpus) rather than dropped.
   local meas push gate
-  meas="$(grep -nF 'PR_BODY_BYTES=$(wc -c < /tmp/pr-body.md)' "$wf" | cut -d: -f1 | tr '\n' ' ')"
+  meas="$(grep -nF 'PR_BODY_BYTES=$(wc -c < "$RUNNER_TEMP/pr-body.md")' "$wf" | cut -d: -f1 | tr '\n' ' ')"
   push="$(grep -nE '^[[:space:]]*git push -u origin HEAD' "$wf" | cut -d: -f1 | tr '\n' ' ')"
   gate="$(grep -nF 'if [ "$PR_BODY_BYTES" -gt 65536 ]' "$wf" | cut -d: -f1 | tr '\n' ' ')"
   local m p g
@@ -275,7 +275,7 @@ check_suite() {
   # The check itself is `scripts/drift-gate.sh` — ONE implementation, shared with the
   # `marketplace` workflow (deploy.yml). A copy of a gate in each workflow drifts apart
   # silently, so the check is a script and both workflows run it.
-  if grep -qF '> /tmp/generate2.log' "$wf"; then
+  if grep -qF '> "$RUNNER_TEMP/generate2.log"' "$wf"; then
     ok "[$label] the workflow runs the SECOND generation the drift gate compares against"
   else
     bad "[$label] the workflow does NOT run a second generation — the drift gate has nothing to compare"
@@ -305,7 +305,7 @@ check_suite() {
   else
     ok "[$label] the shared drift gate does NOT compare the index with HEAD"
   fi
-  if grep -qF 'cat /tmp/drift-gate.log' "$wf"; then
+  if grep -qF 'cat "$RUNNER_TEMP/drift-gate.log"' "$wf"; then
     ok "[$label] the workflow pastes the drift gate's OWN RESULT into the body"
   else
     bad "[$label] the workflow does NOT paste the drift gate's result into the body"
@@ -329,8 +329,8 @@ check_suite() {
   # generation < body.
   local stage_l gen2_l body_l
   stage_l="$(grep -nE '^[[:space:]]*git add -A[[:space:]]*$' "$wf" | cut -d: -f1 | tr -d ' ')"
-  gen2_l="$(grep -nF '> /tmp/generate2.log' "$wf" | cut -d: -f1 | tr -d ' ')"
-  body_l="$(grep -nF '} > /tmp/pr-body.md' "$wf" | cut -d: -f1 | tr -d ' ')"
+  gen2_l="$(grep -nF '> "$RUNNER_TEMP/generate2.log"' "$wf" | cut -d: -f1 | tr -d ' ')"
+  body_l="$(grep -nF '} > "$RUNNER_TEMP/pr-body.md"' "$wf" | cut -d: -f1 | tr -d ' ')"
   local sl gl bl
   sl="$(printf '%s' "$stage_l" | cut -d' ' -f1)"
   gl="$(printf '%s' "$gen2_l" | cut -d' ' -f1)"
@@ -477,9 +477,9 @@ check_suite() {
   if [ -n "$call" ]; then
     local call_sub
     call_sub="$(printf '%s' "$call" \
-      | sed -e "s#/tmp/generate\.log#$logsdir/generate.log#g" \
-            -e "s#/tmp/elide-block\.txt#$logsdir/elide-block.txt#g" \
-            -e "s#/tmp/elide-notice\.txt#$logsdir/elide-notice.txt#g")"
+      | sed -e "s#\$RUNNER_TEMP/generate\.log#$logsdir/generate.log#g" \
+            -e "s#\$RUNNER_TEMP/elide-block\.txt#$logsdir/elide-block.txt#g" \
+            -e "s#\$RUNNER_TEMP/elide-notice\.txt#$logsdir/elide-notice.txt#g")"
     ( cd "$run" && bash -c "$call_sub" ) >/dev/null 2>&1 || true
   fi
 
@@ -487,15 +487,15 @@ check_suite() {
   block="$(mktemp "$WORK/body.XXXXXX.sh")"
   extract_body_block "$wf" > "$block"
   if [ ! -s "$block" ]; then
-    bad "[$label] the workflow has no body-assembly block (no '} > /tmp/pr-body.md')"
+    bad "[$label] the workflow has no body-assembly block (no '} > \$RUNNER_TEMP/pr-body.md')"
     return $((FAILS - before))
   fi
-  sed -e "s#/tmp/refresh\.log#$logsdir/refresh.log#g" \
-      -e "s#/tmp/consumer-currency\.log#$logsdir/consumer-currency.log#g" \
-      -e "s#/tmp/elide-block\.txt#$logsdir/elide-block.txt#g" \
-      -e "s#/tmp/elide-notice\.txt#$logsdir/elide-notice.txt#g" \
-      -e "s#/tmp/drift-gate\.log#$logsdir/drift-gate.log#g" \
-      -e "s#} > /tmp/pr-body\.md#} > $logsdir/pr-body.md#" \
+  sed -e "s#\$RUNNER_TEMP/refresh\.log#$logsdir/refresh.log#g" \
+      -e "s#\$RUNNER_TEMP/consumer-currency\.log#$logsdir/consumer-currency.log#g" \
+      -e "s#\$RUNNER_TEMP/elide-block\.txt#$logsdir/elide-block.txt#g" \
+      -e "s#\$RUNNER_TEMP/elide-notice\.txt#$logsdir/elide-notice.txt#g" \
+      -e "s#\$RUNNER_TEMP/drift-gate\.log#$logsdir/drift-gate.log#g" \
+      -e "s#} > \"\$RUNNER_TEMP/pr-body\.md\"#} > $logsdir/pr-body.md#" \
       "$block" > "$block.run"
   rc2=0
   (
@@ -595,10 +595,10 @@ mutate_inline_elision() {
   # elision script's outputs are no longer pasted.
   awk '
     { if ($0 ~ /^[[:space:]]*bash scripts\/refresh-elide\.sh /) {
-        print "          LOG_ELIDED=$(grep -c \"^Downloading \" /tmp/generate.log || true)";
-        print "          grep -v \"^Downloading \" /tmp/generate.log || true";
+        print "          LOG_ELIDED=$(grep -c \"^Downloading \" $RUNNER_TEMP/generate.log || true)";
+        print "          grep -v \"^Downloading \" $RUNNER_TEMP/generate.log || true";
         next }
-      if ($0 ~ /^[[:space:]]*cat \/tmp\/elide-(block|notice)\.txt$/) next
+      if ($0 ~ /^[[:space:]]*cat \"\$RUNNER_TEMP\/elide-(block|notice)\.txt\"$/) next
       print }
   ' "$1" > "$2"
 }
@@ -620,7 +620,7 @@ mutate_false_notice() {
 # promised, and no gate result.
 mutate_drop_drift_gate() {
   awk '
-    { if ($0 ~ /^[[:space:]]*cat \/tmp\/drift-gate\.log$/) next
+    { if ($0 ~ /^[[:space:]]*cat \"\$RUNNER_TEMP\/drift-gate\.log\"$/) next
       print }
   ' "$1" > "$2"
 }
@@ -635,7 +635,7 @@ mutate_gate_before_staging() {
   ' "$1" > "$1.tmp"
   awk '
     { print }
-    index($0, "marketplace generate --root") && index($0, "/tmp/generate2.log") && !done {
+    index($0, "marketplace generate --root") && index($0, "$RUNNER_TEMP/generate2.log") && !done {
       print "          git add -A"
       done = 1
     }
@@ -669,7 +669,7 @@ mutate_inline_drift_gate() {
         print "          drift_rc=0";
         print "          {";
         print "            if ! git diff --quiet || [ -n \"$(git ls-files --others --exclude-standard)\" ]; then drift_rc=1; fi";
-        print "          } > /tmp/drift-gate.out 2>&1";
+        print "          } > "$RUNNER_TEMP/drift-gate.out" 2>&1";
         next }
       print }
   ' "$1" > "$2"

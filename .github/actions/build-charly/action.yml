@@ -21,6 +21,8 @@ runs:
       with:
         go-version-file: .ci/charly/charly/go.mod
         cache-dependency-path: .ci/charly/charly/go.sum
+        # The fleet runners keep their module cache.
+        cache: false
     - name: Build from the pinned source
       shell: bash
       env:
