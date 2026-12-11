@@ -24,11 +24,11 @@ common fallback, and the way a worker loads a skill.
 | Role | Claude Code | Codex | DeepSeek Harness | OpenCode | pi |
 |---|---|---|---|---|---|
 | Question for the keeper, with choices | the harness's question tool | — | — | — | the `question` tool |
-| Ledger | the todo tool | — | — | — | — |
 | Plan | plan mode, as a draft | — | — | — | — |
-| Managed background command | a background shell command; its completion wakes the session | the same | the same | the `coord_watch` tool, in process | `.pi/extensions/watch.ts` runs it and delivers its line as a user turn |
-| Session id for the footer | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | `PI_SESSION_ID` (exported to the bash tool; also the session manager) |
-| Footer writer | `node scripts/gh/cli.ts footer` | the same | the same | the `coord_footer` tool | `node scripts/gh/cli.ts footer` (the pi branch reads `PI_SESSION_ID`/`PI_MODEL`) |
+| Managed background command | a background shell command; its completion wakes the session | the same | the same | the `hop_watch` tool, in process | `.pi/extensions/watch.ts` runs it and delivers its line as a user turn |
+| Session id for the header | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | `PI_SESSION_ID` (exported to the bash tool; also the session manager) |
+| Header and trailer writer | `node scripts/gh/cli.ts comment` / `header` | the same | the same | the `hop_message` / `hop_header` tools | `node scripts/gh/cli.ts comment` / `header` (the pi branch reads `PI_SESSION_ID`/`PI_MODEL`) |
+| Commit trailers | the `commit-msg` git hook (`./charly/bin/charly task hooks`) | the same | the same | the same | the same |
 | Session-start control | the `SessionStart` hook → `session start` | — | — | — | — |
 | Stop control | the `Stop` hook → `session stop` | — | — | — | — |
 | Session-end control | the `SessionEnd` hook → `session end` | — | — | — | — |
@@ -36,15 +36,12 @@ common fallback, and the way a worker loads a skill.
 
 **The substitutes, where a cell is "—"**
 
-- **Question for the keeper** → post the question as a `STATUS` on the claimed issue, addressed
-  `--to keeper`, the choices and the recommendation; the watcher wakes the session on
-  the answer. This is also the durable copy on every harness.
-- **Ledger** → `node scripts/gh/cli.ts ledger read | add | done | reconcile --agent <slug>`:
-  a file in the clone's git directory, keyed by the work slug.
-- **Plan** → the plan is never a harness feature. It is the first `STATUS` after the `CLAIM` on
-  the issue — the slice, the candidates, the chosen approach, the DESIGN requirements it
-  conforms to — and its steps are ledger entries. A harness with a plan mode drafts there and
-  still posts it.
+- **Question for the keeper** → post the question as an `ASK --to keeper` on the issue, with the
+  choices and the recommendation; the watcher wakes the session on the answer. This is also the
+  durable copy on every harness.
+- **Plan** → the plan is never a harness feature. It is HOP's `PLAN` on the issue — the `RCA`
+  and supporting `SPIKE` it relies on, the approach, the helpers' shares, the DESIGN
+  requirements it conforms to. A harness with a plan mode drafts there and still posts it.
 - **Session-start control** → run `node scripts/gh/cli.ts session start --agent <slug>` as the
   first command of the session and after every compaction.
 - **Stop control** → run `node scripts/gh/cli.ts session stop --agent <slug>` before ending a
@@ -75,8 +72,8 @@ keeps running and never tells anyone — it records the verdict it saw and the s
 believing it is unwatched.
 
 **A work slug belongs to ONE session.** Two sessions sharing a slug is a defect in how the slug
-resolves, never a state to work in: it merges two sessions' owned sets, their inboxes and their
-claims into one. A watcher's lock is therefore keyed on the session as well as on the watch, so
+resolves, never a state to work in: it merges two sessions' owned sets, what is due to each and
+their claims into one. A watcher's lock is therefore keyed on the session as well as on the watch, so
 two sessions never take over each other's watcher by SIGTERM.
 
 For **pi**, the worker is `node scripts/pi-worker.mjs --slug <slug> --parent <parent>

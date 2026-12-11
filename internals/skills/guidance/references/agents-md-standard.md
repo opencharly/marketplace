@@ -39,7 +39,7 @@ A file that only points to the umbrella is a defect: delete it.
 
 ## Never in it
 
-A restated org-wide rule or C-rule text; the coordination verbs; PR-body, landing or attribution
+A restated org-wide rule or C-rule text; HOP's verbs; PR-body, landing or attribution
 rules; harness configuration; skill content; a description of what the repo is (that is the
 README); history. A rule every repo needs is a PR to the umbrella, not a local copy.
 

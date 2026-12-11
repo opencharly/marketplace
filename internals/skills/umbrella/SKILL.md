@@ -72,9 +72,9 @@ the gates read. `CHARLY_INIT_PATHS=<a,b>` adds named paths; `CHARLY_INIT_MODE=al
 1. **Look for a pin PR moving one of your pins first.** Two PRs carrying the same gitlink
    conflict, so `gh api -X GET search/issues -f q='org:opencharly is:pr is:open pins in:title'`
    lists the open ones (REST, so it works when the GraphQL budget is spent). When one is live,
-   post the producer that landed on its thread
-   (`comment STATUS <its PR> --to <its slug> --body '<what landed and what it carries>'`)
-   and let that PR carry the pin; never open a second.
+   ask its author on its thread to carry your pin
+   (`comment ASK <its PR> --to <its slug> --body '<what landed, and the pin it moves>'`)
+   and let that PR carry it; never open a second.
 2. `git fetch origin` and confirm the worktree is at `origin/main` plus your branch:
    `git log --oneline HEAD..origin/main` prints nothing.
 3. `./charly/bin/charly task pins --param MODE=ff --param SCOPE=<repo>[,<repo>…]` — it

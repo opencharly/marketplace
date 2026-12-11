@@ -49,7 +49,7 @@ charly-marketplace:
             # and `plugin`), which carry this pin's corrected `spec/schema/*.cue` trigger instead
             # of the carrier's stale `sdk/schema/*.cue` (`go-quality`'s trigger is identical at
             # both sources, so its row does not move).
-            - '@github.com/opencharly/charly:v2026.345.0502'
+            - '@github.com/opencharly/charly:v2026.345.1040'
             # --- the post-migration source set at this end of the list (opencharly/opencharly#600).
             #
             # ONE rule, stated here once for the whole set: a skill reachable ONLY through
@@ -193,7 +193,7 @@ charly-marketplace:
             # (opencharly/opencharly#1675); it moves `internals/skills/issues/*`,
             # `internals/skills/session/SKILL.md`, the `pr-validator` agent and
             # `internals/skills/design/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.345.0532'
+            - '@github.com/opencharly/opencharly:v2026.345.0924'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
@@ -225,7 +225,7 @@ charly-marketplace:
             # so the subpath of a ref does not matter here.
             - '@github.com/opencharly/plugin-box:v2026.342.1529'
             - '@github.com/opencharly/plugin-migrate:v2026.345.0532'
-            - '@github.com/opencharly/plugin-docs:v2026.345.0532'
+            - '@github.com/opencharly/plugin-docs:v2026.345.0913'
             - '@github.com/opencharly/plugin-secrets:v2026.342.1731'
             - '@github.com/opencharly/plugin-settings:v2026.341.1609'
             - '@github.com/opencharly/plugin-mcp:v2026.343.0241'
@@ -252,7 +252,7 @@ charly-marketplace:
             # Serving-plugin command skills (2026-09-17 coverage campaign).
             - '@github.com/opencharly/plugin-cache/candy/plugin-cache:v2026.341.1812'
             - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.345.0500'
-            - '@github.com/opencharly/plugin-review/candy/plugin-review:v2026.342.1659'
+            - '@github.com/opencharly/plugin-review/candy/plugin-review:v2026.345.1015'
             - '@github.com/opencharly/plugin-agent/candy/plugin-agent:v2026.341.1442'
             - '@github.com/opencharly/plugin-candy/candy/plugin-candy:v2026.343.2159'
             - '@github.com/opencharly/plugin-cardwire/candy/plugin-cardwire:v2026.342.1624'
@@ -406,7 +406,7 @@ charly-marketplace:
             # installs the nerdctl CLI + containerd stack, plus the out-of-tree
             # engine:containerd plugin; each owns its harness skill.
             - '@github.com/opencharly/layer-nerdctl/candy/layer-nerdctl:v2026.338.1116'
-            - '@github.com/opencharly/plugin-containerd/candy/plugin-containerd:v2026.338.0929'
+            - '@github.com/opencharly/plugin-containerd/candy/plugin-containerd:v2026.345.0627'
 
             - '@github.com/opencharly/plugin-firecracker/candy/plugin-firecracker:v2026.338.0937'
             # plugin-firecracker owns the `firecracker` family skill (microVM substrate). Pinned at the tag its own
@@ -463,7 +463,7 @@ charly-marketplace:
             # accidental path is gone and these become what they should always have been:
             # a direct pin at the tag each repo's own merge minted.
             - '@github.com/opencharly/plugin-record:v2026.342.1751'
-            - '@github.com/opencharly/plugin-spice:v2026.345.0420'
+            - '@github.com/opencharly/plugin-spice:v2026.345.0642'
             - '@github.com/opencharly/plugin-generate-podcast/candy/plugin-generate-podcast:v2026.339.2256'
             # The KDE desktop line, restored after umbrella#1295 retired it and the operator's
             # 2026-11-26 decision kept building on it — plus the new pod that carries the full CDP

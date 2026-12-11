@@ -79,7 +79,7 @@ reader decides what each one means.
     count that moves names the command that prints it instead of copying it.
 16. **The shape and the budget** of the page's standard hold: `skill-standard.md`,
     `agents-md-standard.md`, `readme-standard.md`; `wc -l` gives the budget.
-17. **One owner per fact.** A closed set (the coordination verbs, the brand tagline, a rule's
+17. **One owner per fact.** A closed set (HOP's verbs, the brand tagline, a rule's
     id list) is stated by its owner; every other page points to it rather than repeating it.
 18. **Commands are written to be safe as read.** A git path argument whose text is not fixed is
     in the literal pathspec form (`/charly-internals:git-workflow`); a page that presents

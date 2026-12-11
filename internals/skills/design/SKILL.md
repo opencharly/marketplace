@@ -84,8 +84,9 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    cites that path's row and its `guideline` D-id; a new instance of a listed path (a second
    hypervisor, `a new driver row`, D-DRV-1) edits no ledger and needs no sign-off. A path the
    ledger does not list is a `design/` change: step 10 and rule 4's sign-off.
-6. **Implement**, then read the same map back against the diff before the push. It goes under
-   the body's `## Rulebook compliance`. The validator checks the map from the design itself: C3 in
+6. **Implement**, then read the same map back against the diff before the push. The map is part
+   of the issue's `PLAN` (`/charly-internals:coordination`), and the PR description's
+   `## Rulebook compliance` carries it as it reads against the diff. The validator checks the map from the design itself: C3 in
    `AGENTS.md` states the obligation, and `.agents/agents/pr-validator.md` states its procedure —
    this skill does not restate them.
 7. **Run the design check** when the diff touches a surface it reads:
@@ -116,8 +117,8 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
     2. Make it its own cutover in DESIGN A.6's order (an RFC first when the call is contested) —
        `DESIGN.cue`, examples and negatives, prose, a `design/dulling-admission.tsv` row for a new
        entry path, the design check — its plan conformance block `Design change — <reason>`.
-    3. Ask the keeper for the sign-off at once (`/charly-internals:coordination`) and cite its
-       comment link in the body; work that does not depend on it continues.
+    3. Ask the keeper for the approval at once (`/charly-internals:coordination`, the keeper's approval)
+       and cite its link in the description; work that does not depend on it continues.
     4. Once it lands, implement it by step 8.
 
 **Which text decides**

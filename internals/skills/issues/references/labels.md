@@ -12,7 +12,7 @@ it, and `labels.sh validate` enforces the invariants without the network.
 
 Each value is a yes/no test a reviewer can reproduce from the issue text. There are no
 severity, priority, size, status, session or owner labels: urgency and state are the issue
-text, its open or closed state, its assignee and its coordination comments.
+text, its open or closed state, its assignee and its HOP messages.
 
 ## `category:` — the capability the remedy changes or exercises
 

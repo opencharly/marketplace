@@ -3,11 +3,14 @@
 # Verdicts and merge states — recognise, then act
 
 The org-wide `charly/pr-validator` workflow runs on every pull request. Its required check is
-`validate / validate`; on a PASS the same workflow arms GitHub's native auto-merge (squash),
-and the squash commit carries the PR title and body; `tag-on-merge` then tags it. No
-agent posts a commit status, and no agent merges.
+`validate / validate`; its validator posts HOP's verdicts — `## PASS` or `## BLOCK`
+`From: pr-validator`, `To:` the author, naming the `Head:` (HOP.md section 5) — and, when no
+verdict was produced, an `## RCA` notice. On a `PASS` the same workflow arms GitHub's native
+auto-merge (squash), whose squash commit carries the PR title and the description up to its
+trailer block; `tag-on-merge` then tags it. No agent posts a commit status, and no agent merges.
+A verdict counts only when the gate's account posted it (HOP.md section 11).
 
-**Read the check run, not a comment's headline, and read the siblings.** Everything on the head:
+**Read the check run, not a message's verb alone, and read the siblings.** Everything on the head:
 
 ```sh
 node scripts/gh/cli.ts status <owner>/<repo>#<n>
@@ -19,18 +22,18 @@ gh api "repos/<owner>/<repo>/commits/<head>/check-runs?filter=all&per_page=100" 
 
 | State | How to recognise it | The ONE action |
 |---|---|---|
-| **PASS** | the newest `validate / validate` run succeeded; a `## Review — PASS` comment | Nothing; keep watching until `MERGED` |
-| **BLOCK** | the newest run failed; a `## Review — BLOCK` comment with a `### Blocks` list | Read the whole comment and every new comment; RCA with the missed control; fix EVERY finding in one commit; rewrite the body; push once |
-| **INCONCLUSIVE** | the check is red and the comment is headed `validator INCONCLUSIVE`; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is a stale review engine on the runner; a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (the keeper's question 6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
+| **PASS** | the newest `validate / validate` run succeeded; a `## PASS` naming this head | Nothing; keep watching until `MERGED` |
+| **BLOCK** | the newest run failed; a `## BLOCK` naming this head, its numbered findings addressed `To:` you | Read it and every new message; RCA with the missed control; fix EVERY finding in one commit; `ANSWER` it (below); push once |
+| **INCONCLUSIVE** | the check is red and the gate's message for this head is an `## RCA` notice; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is a stale review engine on the runner; a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (the keeper's question 6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
 | **Queued** | the check is pending and no run has started | Wait. The validator has its own runner pool; a queued run is delayed, never lost, and cannot be re-run while queued |
 | **Poisoned** | the newest run succeeded and an OLDER run of the same name on this head did not (failed, cancelled, timed out) | Re-run that older run (below). Never re-dispatch a new run on the same head |
-| **Superseded PASS** | the newest verdict is BLOCK (its check run failed) and an EARLIER comment on the thread carries `## Review — PASS`; the watcher marks it `superseded-pass=yes` | The later BLOCK governs: read it in full, fix or rebut in ONE new commit with the body re-keyed. Never re-run to recover the old PASS — its armed request cannot land a head whose required check is red |
+| **Superseded PASS** | the newest verdict is `BLOCK` (its check run failed) and an EARLIER `PASS` is on the thread; the watcher marks it `superseded-pass=yes` | The later `BLOCK` governs (HOP.md rule 13): fix or refute in ONE new commit and its `ANSWER`, the description re-keyed. Never re-run to recover the old `PASS` — its armed request cannot land a head whose required check is red |
 | **Armed and silent** | PASS, auto-merge armed, merge state clean, every check green, and no merge ten minutes later (the watcher's `LANDING`) | ONE empty re-trigger commit (below) with the body re-keyed to it. If it stalls again on the new head, that is the keeper's (question 6) |
 | **Not armed** | PASS, and the pull request shows no auto-merge | Read the run: a red sibling check makes the arming step skip. Fix the sibling; then one empty re-trigger commit |
 | **`BEHIND`** | merge state `behind`; an armed PR waits forever and nothing turns red | `references/behind.md` |
 | **`DIRTY`** | merge state `dirty`: it conflicts with its base, so GitHub runs no workflow on it | `references/behind.md`, resolving the conflict in the local merge |
 | **A sibling check is red** | the watcher's `CHECKS` | Read the failing run in full; fix it, or RCA it when it is not your change's |
-| **Closed at the limit** | the PR closed after its count of blocking verdicts reached the repo's limit | Continue in a successor (`/charly-internals:coordination`, takeover reference) |
+| **Closed at the limit** | the PR closed after its count of blocking verdicts reached the repo's limit | Continue in a successor naming its predecessor; your `ANSWER` on the closed PR links it (HOP.md rule 15) |
 
 ## A PASS superseded by a later BLOCK
 
@@ -49,16 +52,21 @@ newest verdict.
 1. Read everything: `gh api 'repos/<o>/<r>/issues/<n>/comments?per_page=100'`,
    `…/pulls/<n>/reviews?per_page=100`, `…/pulls/<n>/comments?per_page=100`, and the comments of
    every issue the PR closes. The default page is 30 comments: paginate.
-2. Answer coordination first (`node scripts/gh/cli.ts inbox`).
+2. Answer everything addressed to you first (`node scripts/gh/cli.ts due`).
 3. RCA each finding (`/charly-internals:root-cause-analyzer`): the missed control is why your
    own gate and self-audit did not catch it, and the fix goes into that control too.
-4. Fix every finding, or rebut it on the thread with evidence. None is filed away, none is
-   left for the next round.
-5. Put everything the verdict asks for in place — a sign-off, each body change — before the
-   push.
-6. One new commit, the body rewritten for its head, one push. Post the RCA summary as the
-   round's comment: a `STATUS` on the PR with no `To:` line, because it addresses the record,
-   not a session.
+4. Fix every finding, or refute it with evidence. None is filed away, none is left for the next
+   round.
+5. Put everything the verdict asks for in place — an approval, each description change — before
+   the push.
+6. One new commit, the description rewritten for its head, one push, and the round's `ANSWER`:
+
+   ```sh
+   node scripts/gh/cli.ts comment ANSWER <owner>/<repo>#<n> --to pr-validator --head <new sha> --body-file answer.md
+   ```
+
+   One numbered line per finding — `fixed at <commit>`, or refuted with the evidence — and the
+   missed control the RCA named.
 
 ## A body-only fix
 
@@ -78,7 +86,7 @@ gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/rerun
   names the PR's branch — and a second run of the same name on one head is how a PR is
   poisoned. Prefer the re-run.
 - An empty commit also starts a run, on a new head: `git -C <worktree> commit --allow-empty -F
-  <message-file>`, with the two trailers and the tier of the commit before it. Its tree is the
+  <message-file>`, with the `Confidence:` of the commit before it (the hook writes the rest). Its tree is the
   tree already gated, so the evidence stands; every head reference in the body is re-keyed to
   the new head before the push.
 - When the newest run PASSED and you only corrected a sentence, no run is owed: the body as it

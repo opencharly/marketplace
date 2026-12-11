@@ -37,7 +37,8 @@ missing, say which and stop.
 ## What you return
 
 The skill's record, verbatim in its format — every command with its output and exit code — and
-nothing summarised:
+nothing summarised. It is the body of HOP's `RCA` message; the session that started you posts
+it:
 
 ```
 ROOT CAUSE ANALYSIS
