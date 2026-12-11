@@ -37,7 +37,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # A FORK PR runs untrusted code and never lands on the fleet: the runners are long-lived
+    # and keep state between jobs.
+    runs-on: ${{ (github.event.pull_request.head.repo.fork == true) && 'ubuntu-latest' || (vars.CI_RUNNER_LABEL || 'opencharly-ubuntu') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -136,7 +138,7 @@ jobs:
   deploy:
     needs: build
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'opencharly-ubuntu' }}
     permissions:
       pages: write
       id-token: write

@@ -130,7 +130,7 @@ normalize_report() {
 eval_counters() {
   local wf="$1" logs="$2" status="$3" lines
   lines="$(grep -E '^[[:space:]]*(BUMPED|SKILLS|FILES|ADDED|REMOVED|MODIFIED)=' "$wf" \
-            | sed -e "s#/tmp/refresh\.log#$logs/refresh.log#g")"
+            | sed -e "s#\$RUNNER_TEMP/refresh\.log#$logs/refresh.log#g")"
   (
     STATUS="$status"
     export STATUS
@@ -314,7 +314,7 @@ extract_body_block() {
   awk '
     { lines[NR] = $0 }
     /^[[:space:]]*\{[[:space:]]*$/ { start = NR }
-    /\} > \/tmp\/pr-body\.md/ { if (start) { for (i = start; i <= NR; i++) print lines[i]; exit } }
+    /\} > \"\$RUNNER_TEMP\/pr-body\.md\"/ { if (start) { for (i = start; i <= NR; i++) print lines[i]; exit } }
   ' "$1"
 }
 
@@ -326,7 +326,7 @@ check_published_body() {
   block="$(mktemp "$WORK/body.XXXXXX.sh")"
   extract_body_block "$wf" > "$block"
   if [ ! -s "$block" ]; then
-    bad "[$label] the workflow has no body-assembly block (no '} > /tmp/pr-body.md')"
+    bad "[$label] the workflow has no body-assembly block (no '} > \$RUNNER_TEMP/pr-body.md')"
     return 1
   fi
 
@@ -346,12 +346,12 @@ check_published_body() {
     bad "[$label] the shipped elision script scripts/refresh-elide.sh is missing"
   fi
 
-  sed -e "s#/tmp/refresh\.log#$logs/refresh.log#g" \
-      -e "s#/tmp/generate\.log#$logs/generate.log#g" \
-      -e "s#/tmp/consumer-currency\.log#$logs/consumer-currency.log#g" \
-      -e "s#/tmp/elide-block\.txt#$logs/elide-block.txt#g" \
-      -e "s#/tmp/elide-notice\.txt#$logs/elide-notice.txt#g" \
-      -e "s#} > /tmp/pr-body\.md#} > $logs/pr-body.md#" \
+  sed -e "s#\$RUNNER_TEMP/refresh\.log#$logs/refresh.log#g" \
+      -e "s#\$RUNNER_TEMP/generate\.log#$logs/generate.log#g" \
+      -e "s#\$RUNNER_TEMP/consumer-currency\.log#$logs/consumer-currency.log#g" \
+      -e "s#\$RUNNER_TEMP/elide-block\.txt#$logs/elide-block.txt#g" \
+      -e "s#\$RUNNER_TEMP/elide-notice\.txt#$logs/elide-notice.txt#g" \
+      -e "s#} > \"\$RUNNER_TEMP/pr-body\.md\"#} > $logs/pr-body.md#" \
       "$block" > "$block.run"
 
   # The body block reads this repo's own deploy.yml by a RELATIVE path, so it runs in a

@@ -212,7 +212,7 @@ if [ $? -ne 0 ]; then bad "could not extract the consumer-currency step from ref
   else bad "the consumer-currency step writes no job summary"; fi
 
   # The PR body must paste the report — the report's second home.
-  if grep -q "cat /tmp/consumer-currency.log" "$WF"; then
+  if grep -q "cat \"\$RUNNER_TEMP/consumer-currency.log\"" "$WF"; then
     ok "the refresh PR body pastes the consumer-currency report"
   else bad "the refresh PR body does not paste the consumer-currency report"; fi
 
