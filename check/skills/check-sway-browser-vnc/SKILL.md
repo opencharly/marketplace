@@ -11,11 +11,7 @@ description: |-
 `check-sway-browser-vnc-pod` is the canonical **disposable** pod bed for the
 live-container test verbs (cdp / wl / vnc / dbus / mcp / record) on the Sway
 stack. It deploys the **shipping image directly**
-— there is no separate check image. It sits alongside the other `check-*` smoke
-beds (`check-pod` — the combined image/layer/pod/deploy-target mechanism bed —
-and `check-local`) — all `disposable: true` deploys, top-level entries in their
-project's `charly.yml` (this bed and `check-pod` in `box/fedora`; `check-local`
-in main).
+— there is no separate check image.
 
 ## Bed (a `disposable: true` deploy)
 

@@ -49,7 +49,7 @@ charly-marketplace:
             # and `plugin`), which carry this pin's corrected `spec/schema/*.cue` trigger instead
             # of the carrier's stale `sdk/schema/*.cue` (`go-quality`'s trigger is identical at
             # both sources, so its row does not move).
-            - '@github.com/opencharly/charly:v2026.344.0026'
+            - '@github.com/opencharly/charly:v2026.345.0502'
             # --- the post-migration source set at this end of the list (opencharly/opencharly#600).
             #
             # ONE rule, stated here once for the whole set: a skill reachable ONLY through
@@ -96,7 +96,7 @@ charly-marketplace:
             # root), and the authored body's EOF byte is normalized so the source and its
             # projection agree byte for byte. The projection of this pin therefore changes
             # in this commit.
-            - '@github.com/opencharly/plugin-marketplace:v2026.341.0322'
+            - '@github.com/opencharly/plugin-marketplace:v2026.345.0528'
             - '@github.com/opencharly/plugin-deploy-vm:v2026.341.1728'
             # The UMBRELLA's OWN general-guidance skills (opencharly/opencharly#600,
             # AGENTS.md Part II #5): `agents`, `cutover-policy`, `root-cause-analyzer` have
@@ -193,7 +193,7 @@ charly-marketplace:
             # (opencharly/opencharly#1675); it moves `internals/skills/issues/*`,
             # `internals/skills/session/SKILL.md`, the `pr-validator` agent and
             # `internals/skills/design/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.344.0039'
+            - '@github.com/opencharly/opencharly:v2026.345.0532'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
@@ -224,8 +224,8 @@ charly-marketplace:
             # arrived through the closure), and the authority is keyed by (repo, tag),
             # so the subpath of a ref does not matter here.
             - '@github.com/opencharly/plugin-box:v2026.342.1529'
-            - '@github.com/opencharly/plugin-migrate:v2026.342.1613'
-            - '@github.com/opencharly/plugin-docs:v2026.341.0355'
+            - '@github.com/opencharly/plugin-migrate:v2026.345.0532'
+            - '@github.com/opencharly/plugin-docs:v2026.345.0532'
             - '@github.com/opencharly/plugin-secrets:v2026.342.1731'
             - '@github.com/opencharly/plugin-settings:v2026.341.1609'
             - '@github.com/opencharly/plugin-mcp:v2026.343.0241'
@@ -235,7 +235,7 @@ charly-marketplace:
             # `--stage-parallelism` (opencharly/plugin-box#66 renamed the flag; the old tag
             # still published the pre-rename prose). The projection of this pin therefore
             # changes in this commit.
-            - '@github.com/opencharly/layer-charly-check:v2026.342.0211'
+            - '@github.com/opencharly/layer-charly-check:v2026.345.0533'
             # The Strata POD's split (opencharly/opencharly#1174): `layer-strata` now carries only
             # the ENGINE LAYER (`candy/strata`) and the `strata-layer` skill beside it, and the POD
             # — the image, the bed and the BOX SKILL — is `pod-strata`. Both are named here, and
@@ -247,11 +247,11 @@ charly-marketplace:
             - '@github.com/opencharly/layer-strata:v2026.338.0930'
             - '@github.com/opencharly/pod-strata:v2026.340.1246'
             - '@github.com/opencharly/plugin-strata/candy/plugin-strata:v2026.342.1845'
-            - '@github.com/opencharly/plugin-wl/candy/plugin-wl:v2026.338.0920'
+            - '@github.com/opencharly/plugin-wl/candy/plugin-wl:v2026.345.0426'
             - '@github.com/opencharly/plugin-quickshell/candy/plugin-quickshell:v2026.342.1751'
             # Serving-plugin command skills (2026-09-17 coverage campaign).
             - '@github.com/opencharly/plugin-cache/candy/plugin-cache:v2026.341.1812'
-            - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.342.0133'
+            - '@github.com/opencharly/plugin-pod/candy/plugin-pod:v2026.345.0500'
             - '@github.com/opencharly/plugin-review/candy/plugin-review:v2026.342.1659'
             - '@github.com/opencharly/plugin-agent/candy/plugin-agent:v2026.341.1442'
             - '@github.com/opencharly/plugin-candy/candy/plugin-candy:v2026.343.2159'
@@ -446,7 +446,7 @@ charly-marketplace:
             - '@github.com/opencharly/plugin-tmux:v2026.341.1415'
             - '@github.com/opencharly/plugin-udev:v2026.338.1010'
             - '@github.com/opencharly/plugin-cmd:v2026.341.1720'
-            - '@github.com/opencharly/plugin-fleet:v2026.341.1246'
+            - '@github.com/opencharly/plugin-fleet:v2026.345.0518'
             - '@github.com/opencharly/plugin-ssh:v2026.341.1312'
             - '@github.com/opencharly/plugin-deploy-pod:v2026.344.0039'
             - '@github.com/opencharly/plugin-vm:v2026.343.2053'
@@ -463,7 +463,7 @@ charly-marketplace:
             # accidental path is gone and these become what they should always have been:
             # a direct pin at the tag each repo's own merge minted.
             - '@github.com/opencharly/plugin-record:v2026.342.1751'
-            - '@github.com/opencharly/plugin-spice:v2026.338.0842'
+            - '@github.com/opencharly/plugin-spice:v2026.345.0420'
             - '@github.com/opencharly/plugin-generate-podcast/candy/plugin-generate-podcast:v2026.339.2256'
             # The KDE desktop line, restored after umbrella#1295 retired it and the operator's
             # 2026-11-26 decision kept building on it — plus the new pod that carries the full CDP
