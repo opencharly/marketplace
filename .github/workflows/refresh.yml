@@ -496,19 +496,23 @@ jobs:
             echo "  \`N/A\`, no CUE/schema/generated-code change."
             echo "- **Hard cutover:** one atomic commit; the refs are replaced, not appended to."
             echo
-            echo "---"
-            echo
             echo "## Attribution"
             echo
             echo "This body is emitted by the fixed, model-free \`git status --porcelain -uall\` +"
             echo "\`printf/echo\` block in \`.github/workflows/refresh.yml\` (visible in this workflow's"
             echo "committed source), with the generator's log elided by \`scripts/refresh-elide.sh\`"
             echo "(visible in this repo's committed source, and covered by \`scripts/refresh_elide_test.sh\`)."
-            echo "The runtime identity is the GitHub Actions runner itself; the session line names"
+            echo "The runtime identity is the GitHub Actions runner itself; the trailer block names"
             echo "this workflow and its run, so the PR traces to the run that wrote it."
             echo
-            echo "*Agent: \`refresh\` · GitHub Actions session \`${GITHUB_RUN_ID}\`*"
-            echo "*Assisted-by: GitHub Actions ubuntu-latest (fully tested and validated)*"
+            echo "---"
+            echo
+            echo "All comments on this pull request should use [HOP](https://github.com/opencharly/opencharly/blob/main/HOP.md)."
+            echo
+            echo "From: refresh"
+            echo "Harness: GitHub Actions ubuntu-latest"
+            echo "Session: ${GITHUB_RUN_ID}"
+            echo "Confidence: fully tested and validated"
           } > /tmp/pr-body.md
 
           # GitHub rejects a PR body over 65536 BYTES ("GraphQL: Body is too long") and that
