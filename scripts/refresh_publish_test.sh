@@ -203,6 +203,23 @@ for wf in "$WF" "$(dirname "$WF")/deploy.yml"; do
   else bad "$(basename "$wf"): no job-level CHARLY_PLUGIN_ONLY: \"1\""; fi
 done
 
+# ---- the bot token is minted in the org's form: the node24 release of the action, its
+# client-id input, scoped to this repository; a failed mint fails the job, so there is no
+# continue-on-error and no second token path.
+if grep -qE '^        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3\.4\.0, node24$' "$WF"; then
+  ok "the mint step pins create-github-app-token v3.4.0 (node24)"
+else bad "the mint step does not pin create-github-app-token v3.4.0 (node24)"; fi
+for want in "          client-id: \${{ secrets.CHARLY_AUTO_MERGE_APP_ID }}" \
+            "          repositories: \${{ github.event.repository.name }}" \
+            "          GH_TOKEN: \${{ steps.bot-token.outputs.token }}"; do
+  if grep -qxF "$want" "$WF"; then ok "refresh.yml carries: ${want#"${want%%[! ]*}"}"
+  else bad "refresh.yml lacks: ${want#"${want%%[! ]*}"}"; fi
+done
+for gone in 'app-id:' 'continue-on-error' 'CHARLY_BOT_TOKEN' 'bot-token-pat'; do
+  if grep -qF "$gone" "$WF"; then bad "refresh.yml still carries '$gone'"
+  else ok "refresh.yml carries no '$gone'"; fi
+done
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "PASS — refresh publication block assertions passed"; exit 0; fi
 echo "FAIL — $FAILS assertion(s) failed"; exit 1
