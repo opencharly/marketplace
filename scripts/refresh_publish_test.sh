@@ -171,6 +171,26 @@ else
   bad "the assembled body states a count of the refs list: $(tr '\n' ';' <<<"$EMITTED_CLAIMS")"
 fi
 
+# ---- the description follows HOP's pull request template (opencharly/marketplace#749): its
+# sections in order, an ## Issue that implements the standing refresh issue, and none of the
+# headings the template replaced. Read from the assembled body, the artifact the validator judges.
+ALL="$WORK/emitted-all.txt"
+want="## Issue|## Changes|## Verification|## Rulebook compliance|## Change classification|## Filed issues"
+order="$(grep -nxE "$want" "$ALL" | cut -d: -f2 | tr '\n' '|')"
+if [ "$order" = "$want|" ]; then
+  ok "the body carries HOP's sections in the template's order"
+else bad "the body's sections are '$order', want '$want|'"; fi
+if grep -q '^Implements opencharly/marketplace#749' "$ALL"; then
+  ok "## Issue implements the standing refresh issue"
+else bad "## Issue does not implement opencharly/marketplace#749"; fi
+old="$(grep -nxE '## Summary of changes|## How C11-tested.*|## Attribution tier|## Harness rulebook compliance|## Change class|## Attribution' "$ALL" || true)"
+if [ -z "$old" ]; then
+  ok "no heading the template replaced is emitted"
+else bad "headings the template replaced are emitted: $(tr '\n' ';' <<<"$old")"; fi
+grep -q '^### Plan conformance$' "$ALL" && grep -q '^No DESIGN-governed surface — ' "$ALL" \
+  && ok "the plan conformance is the one-line no-governed-surface form" \
+  || bad "the plan conformance one-line form is missing"
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "PASS — refresh publication block assertions passed"; exit 0; fi
 echo "FAIL — $FAILS assertion(s) failed"; exit 1
