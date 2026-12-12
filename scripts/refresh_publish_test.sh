@@ -191,6 +191,18 @@ grep -q '^### Plan conformance$' "$ALL" && grep -q '^No DESIGN-governed surface 
   && ok "the plan conformance is the one-line no-governed-surface form" \
   || bad "the plan conformance one-line form is missing"
 
+# ---- the plan conformance names the winner of opencharly/marketplace#749's latest SPIKE in its
+# own words, and both jobs that run the pinned charly resolve as if unpackaged, so a fleet
+# host's packaged plugins are never consulted and charly's dev-build warning cannot fire.
+grep -q '^\*\*Winning candidate:\*\* (c) — `CHARLY_PLUGIN_ONLY=1` on the jobs that run the pinned charly' "$ALL" \
+  && ok "the winning candidate is the SPIKE's (c), in its own words" \
+  || bad "the winning candidate is not #749's SPIKE winner (c)"
+for wf in "$WF" "$(dirname "$WF")/deploy.yml"; do
+  if grep -qE '^    env:$' "$wf" && grep -qE '^      CHARLY_PLUGIN_ONLY: "1"$' "$wf"; then
+    ok "$(basename "$wf"): the job resolves plugins as if unpackaged (CHARLY_PLUGIN_ONLY=1)"
+  else bad "$(basename "$wf"): no job-level CHARLY_PLUGIN_ONLY: \"1\""; fi
+done
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "PASS — refresh publication block assertions passed"; exit 0; fi
 echo "FAIL — $FAILS assertion(s) failed"; exit 1

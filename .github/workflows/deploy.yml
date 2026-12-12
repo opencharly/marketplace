@@ -40,6 +40,13 @@ jobs:
     # A FORK PR runs untrusted code and never lands on the fleet: the runners are long-lived
     # and keep state between jobs.
     runs-on: ${{ (github.event.pull_request.head.repo.fork == true) && 'ubuntu-latest' || (vars.CI_RUNNER_LABEL || 'opencharly-ubuntu') }}
+    # The pinned charly is built from source into .ci/charly/bin, so charly treats it as a
+    # dev build and skips a fleet host's packaged plugins in /usr/lib/charly/plugins, with a
+    # warning. CHARLY_PLUGIN_ONLY=1 is charly's supported way to resolve as if unpackaged: the
+    # generation never consults the host's installed package, and nothing is skipped to warn
+    # about (opencharly/marketplace#749).
+    env:
+      CHARLY_PLUGIN_ONLY: "1"
     steps:
       - uses: actions/checkout@v7
         with:
