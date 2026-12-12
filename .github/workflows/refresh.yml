@@ -39,6 +39,13 @@ jobs:
   refresh:
     # The runners on one fleet host share /tmp: every file this job makes is under $RUNNER_TEMP.
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'opencharly-ubuntu' }}
+    # The pinned charly is built from source into .ci/charly/bin, so charly treats it as a
+    # dev build and skips a fleet host's packaged plugins in /usr/lib/charly/plugins, with a
+    # warning. CHARLY_PLUGIN_ONLY=1 is charly's supported way to resolve as if unpackaged: the
+    # generation never consults the host's installed package, and nothing is skipped to warn
+    # about (opencharly/marketplace#749).
+    env:
+      CHARLY_PLUGIN_ONLY: "1"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -484,7 +491,8 @@ jobs:
             echo
             echo "### Plan conformance"
             echo
-            echo "**Winning candidate:** (a) — the daily refresh as one share of opencharly/marketplace#749's PLAN."
+            echo "**Winning candidate:** (c) — \`CHARLY_PLUGIN_ONLY=1\` on the jobs that run the pinned charly, on top of"
+            echo "(a), the description block emits HOP's sections. This run is one share of opencharly/marketplace#749's PLAN."
             echo
             echo "No DESIGN-governed surface — a refs-list refresh and its regenerated corpus touch no field,"
             echo "shape, kind, verb, capability or mechanism."
