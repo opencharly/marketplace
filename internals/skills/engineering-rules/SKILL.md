@@ -81,7 +81,7 @@ to add something, copy something, wait for something, or reach around a tool.
 
 3. **Check the diff for what it should have removed**: dead code, an alias, a shim, a `TODO`, a
    stale comment, a dual path (`/charly-internals:cutover-policy` owns the cutover itself).
-4. **Write the ratchet line** under the PR body's `## Summary`: what got better and how it was
+4. **Write the ratchet line** under the PR description's `## Changes`: what got better and how it was
    measured — a duplicate deleted, a mechanism folded into an existing one, a workaround
    removed, a false statement corrected, a lesson written into its skill. "Nothing got simpler"
    is honest only for a new capability whose questions 1 and 2 the body answers.

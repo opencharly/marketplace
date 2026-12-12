@@ -31,6 +31,7 @@ no strip step at all.
 |----------|-------|
 | Install files | `task:`, `charly.yml` |
 | Depends | `ffmpeg` |
+| Need | `gpu: {nvidia: {}}` — every deployment that composes the toolkit needs an NVIDIA GPU, and the grant gives a deployment only what its stack needs (D-HW-1, D-CAP-6): the CDI device on a pod, passthrough on a VM |
 
 ## Environment Variables
 

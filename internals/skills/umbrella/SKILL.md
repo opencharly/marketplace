@@ -125,6 +125,8 @@ housekeeping run, not a session's close-out.
 | `ff` reports a path it could not stage | Another git command took the index lock mid-pass | Ask currency (`charly task pins --param MODE=currency`); re-run the pass alone |
 | A bed builds old source after a merge | A merged gitlink does not move the checkout | `git -C <worktree> submodule update --checkout -- ':(literal)<path>'` |
 | Local `main` cannot fast-forward | It diverged | Stop and RCA; never reset it |
+| `check-toolchain`: `new drift (not in the baseline)` | A module or toolchain file names a release other than `toolchain.cue`'s | Behind the manifest: move it forward by a pull request to its own repository, producer first, and the pin waits for that merge (AGENTS.md, "Forward-only toolchains and dependencies"). Ahead of it: the manifest is behind — `charly task toolchain --param MODE=advance` first. Never add the row |
+| `check-toolchain`: `stale baseline row` | The module moved to the current release | Delete exactly the rows it names, by hand, in the same change (a repinning PR included); `--write-baseline` writes the census once and never absorbs drift. The baseline only counts down |
 
 ## References
 

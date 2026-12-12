@@ -16,7 +16,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 ## Rules that never bend
 
 1. **A cutover is one pull request and one commit on `main` — in each repo it touches**,
-   landed producer first when it spans several. A cutover larger than one pull request is split
+   landed down AGENTS.md *The change chain* by CalVer tag when it spans several. One larger is split
    into issues, one per coherent slice, each a complete cutover of what it names and each landed
    as one pull request per repo. A surface is never carved into halves, and an approved plan is
    implemented as written.
@@ -24,7 +24,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    mechanism, with code, tests, schemas, generated artifacts and docs moving together.
 3. **Delete; never deprecate.** No reader that accepts both old and new forms, no shim or alias
    re-exporting a removed name, no silent rewrite of old configuration at load, no dual path, no
-   marker for a later clean-up — save the one cross-repo reader rule 8 names.
+   marker for a later clean-up, and no exception across repositories (rule 8).
 4. **Transitional code may exist while you implement, and is deleted BEFORE the acceptance
    run.** A gate that ran with an old path still present proved a state that does not ship.
 5. **The acceptance gate runs at the end, on the final committed code.** Runs along the way are
@@ -35,8 +35,8 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    messages, help text, fixtures, skills, docs (`/charly-internals:evidence`, sweeps).
 8. **Content that moves between repos exists somewhere at every commit**: the new home is
    merged before the removal merges; within one repo both land in one pull request. A form one
-   repo writes and another reads moves alike: the reader landing first reads both until the
-   writer's release, and the step dropping the old form is filed (rule 3's one dual reader).
+   repo writes and another reads moves down the change chain: the writer's new form lands and is
+   tagged, and the reader adopts that tag and reads only the new form, in one change.
 9. **A cutover is whole for what its issue names** — one coherent slice, never a surface carved
    into halves; work too large for one pull request is split into issues (rule 1).
 10. **Size, time and context never justify a half or a broken state.** Splitting is the
