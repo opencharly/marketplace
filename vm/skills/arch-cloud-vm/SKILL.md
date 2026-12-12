@@ -43,7 +43,7 @@ Disposability is **not** a field on the VM entity — the `check-arch-vm` deploy
 
 ## Disposable verification target
 
-This is the repo's canonical verification target. The `check-arch-vm` deploy carries `disposable: true`, which means `charly check run check-arch-vm` runs the full R10 sequence (build → create → check live → fresh rebuild → tear down) unattended — no user confirmation. The hook reminders in `.claude/hooks/` reference disposability specifically; this VM is what Claude is expected to verify against.
+This is the repo's canonical verification target. The `check-arch-vm` deploy carries `disposable: true`, which means `charly check run check-arch-vm` runs the full C11 sequence (build → create → check live → fresh rebuild → tear down) unattended — no user confirmation. The hook reminders in `.claude/hooks/` reference disposability specifically; this VM is what Claude is expected to verify against.
 
 If you're implementing something that touches VM config, libvirt rendering, cloud-init, SPICE, or any VM-adjacent behavior, the expected verification loop is:
 
@@ -51,7 +51,7 @@ If you're implementing something that touches VM config, libvirt rendering, clou
 charly update arch       # (destroy + build + create + start)
 #  ... exploratory testing ...
 # commit the source-level fix
-charly update arch       # fresh-rebuild re-verification (R10)
+charly update arch       # fresh-rebuild re-verification (C11)
 # paste BOTH outputs into the conversation
 ```
 

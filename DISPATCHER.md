@@ -112,7 +112,7 @@
 | `charly volume` / list a deployment's volumes / reset a volume / wipe sidecar state / podman volume | `/charly-pod-verbs:volume` |
 | qdrant server / vector search / the qdrant candy (`candy/qdrant`) / the qdrant pod / the `qdrant:` check verb / `charly qdrant` CLI / REST 6333 / gRPC 6334 / QDRANT__SERVICE__API_KEY | `/charly-qdrant:qdrant` |
 | `charly qdrant` CLI (collections / points / snapshots / health / version) / the `qdrant:` check verb / the check-qdrant-pod bed / the qdrant box | `/charly-qdrant:qdrant-cli` |
-| `charly review` / review a PR / PR verdict | `/charly-review:review` |
+| `charly review` / review a PR / PR verdict / diagnose a gate verdict — a PASS, a BLOCK or an INCONCLUSIVE — from its run's log | `/charly-review:review` |
 | the `ffmpeg` candy / FFmpeg with libx264 or libx265 in an image / an `ffmpeg-free` conflict on Fedora | `/charly-selkies:ffmpeg` |
 | pod-kde-nested / kde-nested / kde-nested-session / nested KDE Plasma session / KWin nested in a Wayland compositor / KDE_NESTED_HOST_DISPLAY / KDE_NESTED_BUS | `/charly-selkies:kde-nested` |
 | pod-kde-vnc-cdp / the kde-vnc-cdp image / a KDE Plasma desktop over VNC that also serves Chrome DevTools Protocol (9222) and chrome-devtools-mcp (9224) / driving a VNC-visible KDE browser by CDP (cdp: verb, browser-open, chrome-restart, BROWSER_CDP_URL) or watching it over VNC (vnc: screenshot + OCR) | `/charly-selkies:kde-vnc-cdp` |

@@ -867,6 +867,7 @@
       "files": [
         "SKILL.md",
         "references/labels.md",
+        "references/optional-axes.md",
         "references/work-orders.md"
       ]
     },
