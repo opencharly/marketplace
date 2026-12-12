@@ -164,39 +164,26 @@ jobs:
       # approve pull requests" is off across this org, deliberately — the same switch also
       # lets a workflow APPROVE pull requests, which would let automation bypass review.
       #
-      # The org already solves this class of problem for its bot writes to a protected main
-      # (bootstrap-repo-main, sync-forks): mint a GitHub App token, with a PAT fallback.
-      # Same pattern, same secrets.
+      # The org mints the charly-auto-merge App's token for its bot writes, in this form:
+      # scoped to this repository and to the permissions the step uses — `gh pr create` and
+      # its readback need `pull-requests: write` and `contents: read`; the branch itself is
+      # pushed with the checkout's GITHUB_TOKEN. A failed mint fails the job.
       - name: Create bot token (GitHub App)
-        id: bot-token-app
+        id: bot-token
         if: steps.bump.outputs.changed == 'true' && steps.skip.outputs.skip == 'false'
-        continue-on-error: true
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0, node24
         with:
-          app-id: ${{ secrets.CHARLY_AUTO_MERGE_APP_ID }}
+          client-id: ${{ secrets.CHARLY_AUTO_MERGE_APP_ID }}
           private-key: ${{ secrets.CHARLY_AUTO_MERGE_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-
-      - name: Use PAT bot token
-        id: bot-token-pat
-        if: steps.bump.outputs.changed == 'true' && steps.skip.outputs.skip == 'false'
-        run: echo "token=${{ secrets.CHARLY_BOT_TOKEN }}" >> "$GITHUB_OUTPUT"
-
-      - name: Require bot token
-        if: steps.bump.outputs.changed == 'true' && steps.skip.outputs.skip == 'false'
-        env:
-          APP_TOKEN: ${{ steps.bot-token-app.outputs.token }}
-          PAT_TOKEN: ${{ steps.bot-token-pat.outputs.token }}
-        run: |
-          if [ -z "$APP_TOKEN" ] && [ -z "$PAT_TOKEN" ]; then
-            echo "::error::No bot token configured: set org secrets CHARLY_AUTO_MERGE_APP_ID + CHARLY_AUTO_MERGE_PRIVATE_KEY (GitHub App) or CHARLY_BOT_TOKEN (PAT)."
-            exit 2
-          fi
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: read
+          permission-pull-requests: write
 
       - name: Open the refresh PR
         if: steps.bump.outputs.changed == 'true' && steps.skip.outputs.skip == 'false'
         env:
-          GH_TOKEN: ${{ steps.bot-token-app.outputs.token || steps.bot-token-pat.outputs.token }}
+          GH_TOKEN: ${{ steps.bot-token.outputs.token }}
           CHARLY_BIN: ${{ steps.charly.outputs.binary }}
         run: |
           # `-uall` is LOAD-BEARING, both for the file list and the count. Plain
