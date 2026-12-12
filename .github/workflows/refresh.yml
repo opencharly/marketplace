@@ -142,7 +142,7 @@ jobs:
       # body while the build check is still running.
       #
       # So the gate is RUN in the PR step, on the tree this PR commits, and its OWN
-      # output is pasted into the body as item 4.
+      # output is pasted into the body as item 3.
       #
       # WHY IT IS NOT A STEP OF ITS OWN. The run stages exactly ONCE (the repo's
       # R-ONE-STAGE invariant: one implementation of a step, not several). A second
@@ -266,7 +266,7 @@ jobs:
           # reproduced is not published.
           #
           # FAIL CLOSED, and fail LOUD: the gate's own output is written to a log the body
-          # pastes (item 4), and a DRIFT aborts the step before the body is written, so no
+          # pastes (item 3), and a DRIFT aborts the step before the body is written, so no
           # PR can claim a gate result it does not have. `|| drift_rc=$?` and NOT a bare
           # call: under the step's `bash -e` a bare call would abort AT the gate, and the
           # gate's output — redirected to a file — would never reach the CI log.
@@ -306,7 +306,12 @@ jobs:
           bash scripts/refresh-elide.sh "$RUNNER_TEMP/generate.log" "$RUNNER_TEMP/elide-block.txt" "$RUNNER_TEMP/elide-notice.txt"
 
           {
-            echo "## Summary of changes"
+            echo "## Issue"
+            echo
+            echo "Implements opencharly/marketplace#749: this run is one share of its PLAN, the daily refresh"
+            echo "the \`refresh\` workflow authors."
+            echo
+            echo "## Changes"
             echo
             echo "Automated refresh: every \`@github\` pin in \`candy/charly-marketplace/charly.yml\`"
             echo "advanced to its repo's newest tag IN THE PIN'S OWN SCHEME, with the regenerated corpus in the same commit."
@@ -345,36 +350,14 @@ jobs:
             echo
             echo "</details>"
             echo
-            echo "## Consumer currency"
+            echo "## Verification"
             echo
-            echo "Each recorded consumer's recorded corpus pin, read over the public API and judged"
-            echo "against this repo's merged main. REPORTED, never failed: a consumer that is behind"
-            echo "is an advance available now, in that consumer's own repo."
-            echo
-            echo '```'
-            cat "$RUNNER_TEMP/consumer-currency.log"
-            echo '```'
-            echo
-            echo "## Change class"
-            echo
-            echo "**cross-repo (consumer leg)** — refs-list pins plus the corpus they generate. No workflow,"
-            echo "no script, no Go."
-            echo
-            echo "**Breaking change + rollback:** the published corpus is a projection of the refs list, so"
-            echo "this refresh carries whatever the owning repos tagged — including any skill ENTITY added or"
-            echo "removed by a pin that changed its own candy manifest (the file list above names each, with"
-            echo "\`A\`/\`D\`/modified status). Where a pin is a pure tag advance of unchanged content, the"
-            echo "projection is byte-identical; where the owning repo changed a manifest, the projection"
-            echo "changes with it. Rollback is a plain revert of this PR."
-            echo
-            echo "## How C11-tested — exact gate, commands, and pasted output"
-            echo
-            echo "- **The gate:** this repo's \`marketplace\` workflow, whose drift gate fails closed if the"
+            echo "- Gate: this repo's \`marketplace\` workflow, whose drift gate fails closed if the"
             echo "  committed corpus does not match the refs list. It runs on this PR — and it RAN in this"
-            echo "  job, on the tree this PR commits, so its own result is pasted below (item 4)."
+            echo "  job, on the tree this PR commits, so its own result is pasted below (item 3)."
             echo "- **Eval beds run:** \`N/A (pin refresh)\`."
             echo "- **Fresh rebuild:** the binary was built from the pinned charly checkout in this run."
-            echo "- **Did the CHANGED code path execute live?** **Yes** — generation ran at the new pins and"
+            echo "- Changed path ran live: yes — generation ran at the new pins and"
             echo "  resolved every advanced ref over the network."
             echo
             echo '*1. Gate output — the refs resolution this run performed:*'
@@ -408,11 +391,6 @@ jobs:
             echo '```'
             cat "$RUNNER_TEMP/elide-notice.txt"
             echo
-            echo '*3. Docs-only evidence:*'
-            echo '```'
-            echo "N/A — pins plus regenerated artifacts."
-            echo '```'
-            echo
             echo "**The drift gate.** This repo's drift gate is \`scripts/drift-gate.sh\` — ONE implementation,"
             echo "run by the \`marketplace\` workflow (\`deploy.yml\`) on every PR and by this refresh job on"
             echo "the tree this PR commits. It FAILS CLOSED if the committed corpus does not match the refs"
@@ -430,7 +408,7 @@ jobs:
             printf '%s\n' "$GATE_SCRIPT"
             echo '```'
             echo
-            echo '*4. The drift gate — RUN in this job, on the tree this PR commits. Its own output:*'
+            echo '*3. The drift gate — RUN in this job, on the tree this PR commits. Its own output:*'
             echo '```'
             # FAIL LOUD, the same way the gate step above does: if the run did not write the
             # log, the body must not claim a gate result it does not have.
@@ -442,13 +420,21 @@ jobs:
             fi
             echo '```'
             echo
-            echo "## Attribution tier"
+            echo "The tier is \`fully tested and validated\`: regeneration ran in CI at the new pins (output"
+            echo "pasted above), and the repo's fail-closed drift gate RAN in this job on the tree this PR"
+            echo "commits, with its own output pasted above as item 3. The same gate re-runs on this PR."
             echo
-            echo "**fully tested and validated** — regeneration ran in CI at the new pins (output pasted"
-            echo "above), and the repo's fail-closed drift gate RAN in this job on the tree this PR"
-            echo "commits, with its own output pasted above as item 4. The same gate re-runs on this PR."
+            echo "### Consumer currency"
             echo
-            echo "## Harness rulebook compliance"
+            echo "Each recorded consumer's recorded corpus pin, read over the public API and judged"
+            echo "against this repo's merged main. REPORTED, never failed: a consumer that is behind"
+            echo "is an advance available now, in that consumer's own repo."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/consumer-currency.log"
+            echo '```'
+            echo
+            echo "## Rulebook compliance"
             echo
             echo "- **C0 skills:** the owning skill for generation is \`/charly-internals:marketplace\`; the"
             echo "  refs list is the ONE input and is edited only by the resolver, never by hand."
@@ -488,8 +474,7 @@ jobs:
             echo "  is built from the CI-time tag in this run."
             echo "- **C11 disposable + coverage:** \`N/A — no deploy/bed\`; this is a refs-list pin refresh"
             echo "  plus its regenerated corpus, gated by the fail-closed drift gate (deploy.yml)."
-            echo "- **C3 conform to DESIGN:** \`N/A — a refs-list refresh and its regenerated corpus touch"
-            echo "  no DESIGN requirement (no field, shape, kind, verb, capability or mechanism)\`."
+            echo "- **C3 conform to DESIGN:** the plan conformance below: no DESIGN-governed surface."
             echo "- **C2 spike before implementing:** \`N/A — a refs-list refresh fixes and implements no"
             echo "  behaviour: it moves pins to tags their owning repos already merged.\`"
             echo "- **RDD / ADE / SDD:** RDD — the pins are resolved from the owning repos' MERGED tags"
@@ -497,9 +482,32 @@ jobs:
             echo "  \`N/A\`, no CUE/schema/generated-code change."
             echo "- **Hard cutover:** one atomic commit; the refs are replaced, not appended to."
             echo
-            echo "## Attribution"
+            echo "### Plan conformance"
             echo
-            echo "This body is emitted by the fixed, model-free \`git status --porcelain -uall\` +"
+            echo "**Winning candidate:** (a) — the daily refresh as one share of opencharly/marketplace#749's PLAN."
+            echo
+            echo "No DESIGN-governed surface — a refs-list refresh and its regenerated corpus touch no field,"
+            echo "shape, kind, verb, capability or mechanism."
+            echo
+            echo "## Change classification"
+            echo
+            echo "- Change class: cross-repo (consumer leg) — refs-list pins plus the corpus they generate."
+            echo "  No workflow, no script, no Go."
+            echo "- Landing order: none of its own; it republishes tags its sources already merged."
+            echo
+            echo "The published corpus is a projection of the refs list, so"
+            echo "this refresh carries whatever the owning repos tagged — including any skill ENTITY added or"
+            echo "removed by a pin that changed its own candy manifest (the file list above names each, with"
+            echo "\`A\`/\`D\`/modified status). Where a pin is a pure tag advance of unchanged content, the"
+            echo "projection is byte-identical; where the owning repo changed a manifest, the projection"
+            echo "changes with it. Rollback is a plain revert of this PR."
+            echo
+            echo "## Filed issues"
+            echo
+            echo "None: a refresh run files no issue. A finding about this workflow goes on"
+            echo "opencharly/marketplace#749."
+            echo
+            echo "**Author.** This body is emitted by the fixed, model-free \`git status --porcelain -uall\` +"
             echo "\`printf/echo\` block in \`.github/workflows/refresh.yml\` (visible in this workflow's"
             echo "committed source), with the generator's log elided by \`scripts/refresh-elide.sh\`"
             echo "(visible in this repo's committed source, and covered by \`scripts/refresh_elide_test.sh\`)."
