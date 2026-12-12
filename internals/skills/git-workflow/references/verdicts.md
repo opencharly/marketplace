@@ -22,7 +22,7 @@ gh api "repos/<owner>/<repo>/commits/<head>/check-runs?filter=all&per_page=100" 
 
 | State | How to recognise it | The ONE action |
 |---|---|---|
-| **PASS** | the newest `validate / validate` run succeeded; a `## PASS` naming this head | Nothing; keep watching until `MERGED` |
+| **PASS** | the newest `validate / validate` run succeeded; a `## PASS` naming this head | Fix every non-blocking note the PASS makes about a claim in the description before the landing step: the merge queue's `merge_group` run reviews the same description again and can BLOCK on it. Then keep watching until `MERGED` |
 | **BLOCK** | the newest run failed; a `## BLOCK` naming this head, its numbered findings addressed `To:` you | Read it and every new message; RCA with the missed control; fix EVERY finding in one commit; `ANSWER` it (below); push once |
 | **INCONCLUSIVE** | the check is red and the gate's message for this head is an `## RCA` notice; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is a stale review engine on the runner; a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (the keeper's question 6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
 | **Queued** | the check is pending and no run has started | Wait. The validator has its own runner pool; a queued run is delayed, never lost, and cannot be re-run while queued |

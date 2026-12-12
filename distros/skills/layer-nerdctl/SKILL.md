@@ -82,7 +82,7 @@ specific deploy needs the publish side, set it deliberately in
 
 ## Engine capability
 
-The `engine: containerd` word is served by `opencharly/plugin-nerdctl`
+The `engine: containerd` word is served by `opencharly/plugin-containerd`
 (out-of-process) or compiled in; every engine op delegates to
 `container.InvokeEngineOp("containerd", …)` in the spec module. `containerd` is
 the engine WORD; `nerdctl` is the CLI BINARY that drives it — the spec-owned

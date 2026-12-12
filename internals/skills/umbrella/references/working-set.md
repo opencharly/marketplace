@@ -4,7 +4,8 @@
 
 ## The clone is a working set
 
-The umbrella is a view over the org: every repo is a submodule at the root, owned elsewhere.
+The umbrella is a view over the org: each repo it pins is a submodule at the root, owned
+elsewhere (which repos it pins is ORG.md's census).
 The pins live in the umbrella's index and are audited from it, so a checkout is needed only
 for the repos you build against or edit.
 

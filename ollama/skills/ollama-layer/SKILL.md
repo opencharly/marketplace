@@ -18,7 +18,7 @@ description: |-
 |----------|-------|
 | Dependencies | `supervisord` |
 | Ports | 11434 |
-| Volumes | `models` -> `~/.ollama` — declared here with `sharing: shared` (D-VOL-1); the deploy places `type` + `host` only (D-VOL-2) |
+| Volumes | mount point `models` -> `~/.ollama` with `lease: shared`, named `ollama-models` by this candy's `default:` (D-VOL-1, D-VOL-2); the local document places it |
 | Aliases | `ollama` -> `ollama` |
 | Service | `ollama` (supervisord) — a charly-owned wrapper that runs `ollama serve` and rides the default-model pull |
 | Install | the packaged `ollama` via `distro:` where the distro ships one (Arch and its derivatives), else a `download:` + `extract:` plan step gated on `unless_exists:` |
@@ -47,14 +47,12 @@ it to `0` (Ollama's VRAM-derived choice), `8192`, or any explicit value in its e
 
 ## Disposable bed model cache
 
-`check-cachyos-ollama-pod` backs the `models` volume with the host bind (the volume itself is the layer's declared `sharing: shared` store)
-`~/.cache/charly/check-models/ollama`, not a named volume. Disposable pod beds
-tear down with `charly remove <name> --purge`, which removes named volumes; a
-named model store would be downloaded again on every run and the bed would test
-a cold pull instead of cache reuse. The `ollama-cache-retained` check asserts
-that `/home/user/.ollama` is that bind and that the first model named in
-`OLLAMA_PULL_MODELS` is present and pullable; the mountinfo arm is the retention
-discriminator, the pull arm is a bounded liveness check. The inference check reads
+`check-cachyos-ollama-pod` mounts the shared `ollama-models` store the candy's
+`default:` names. Removing a deployment removes only its inner volume nodes (D-VOL-5), so the
+store outlives the bed and a later run tests cache reuse, not a cold pull. The
+`ollama-cache-retained` check asserts that `~/.ollama` is mounted from `…/volume/ollama-models`
+and that the first model named in `OLLAMA_PULL_MODELS` is present and pullable; the mountinfo
+arm is the retention discriminator, the pull arm is a bounded liveness check. The inference check reads
 the same first model from `OLLAMA_PULL_MODELS` so neither check restates the list.
 
 ## Default models (`OLLAMA_PULL_MODELS`)

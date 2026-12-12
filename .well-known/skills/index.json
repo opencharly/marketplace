@@ -736,6 +736,7 @@
         "SKILL.md",
         "references/audit-and-fixes.md",
         "references/checklists.md",
+        "references/cold-read.md",
         "references/modernize-and-dead-code.md",
         "references/mutation-and-gates.md",
         "references/source-maps.md",
@@ -867,6 +868,7 @@
       "files": [
         "SKILL.md",
         "references/labels.md",
+        "references/optional-axes.md",
         "references/work-orders.md"
       ]
     },

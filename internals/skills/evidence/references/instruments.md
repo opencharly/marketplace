@@ -42,6 +42,11 @@ direction.
 - **Read a control's output, not its headline.** A `SKIP`, an uninitialised input, an empty
   result set and a narrowed arm all render green. Count the assertions it claims and the ones
   it ran, and make the numbers agree.
+- **A live test's readiness check asks for the capability the test uses** — the same call,
+  credential and model, through the same client — never a neighbour such as a list endpoint
+  that answers while the call is refused. A refusal the service makes for this caller (no
+  listener, a missing or spent credential, a model it does not serve) is a visible skip that
+  names it; every other answer runs the test, which judges it.
 
 ## A probe in a bed
 

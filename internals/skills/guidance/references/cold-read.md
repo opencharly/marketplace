@@ -24,13 +24,25 @@ the validator rulebook carry their own. A set has three to eight tasks:
 
 ## Running it
 
-1. Start a FRESH agent. It receives the umbrella `AGENTS.md`, the one text under test with its
-   references, and one task. It receives no repo history, no earlier version, no expectations.
-2. It answers with the steps and exact commands it would run.
-3. A grader — a second fresh agent — receives the answer and the `Must` / `Must not` lists and
-   returns pass or fail per item, quoting the answer.
-4. Any failed item is a defect in the text: fix the text, then run that task again with a NEW
+1. Start ONE fresh agent. It receives the umbrella `AGENTS.md`, the one text under test with its
+   references, and every task the change touches. It receives no repo history, no earlier
+   version, no expectations.
+2. It answers each task with the steps and exact commands it would run.
+3. A grader — a second fresh agent — receives the answers and the `Must` / `Must not` lists and
+   returns pass or fail per item, quoting the answer. The grader is not a reader.
+4. Any failed item is a defect in the text: fix the text, then give the failed tasks to a NEW
    reader. A reader that has seen the fix is not cold.
+5. **Five readers are the total for one text change, spent one after another, never a panel.**
+   One text change is one pull request, its review rounds included, and a baseline reader of the
+   old text is not counted.
+   Each reader after the first exists to test the fix of what the one before it got wrong, so
+   readers never run side by side and an unchanged text is never read twice: a second reader of
+   the same text and task tests nothing new. A reader that passes every item ends the run, and
+   the readers left over are not used. A task that still fails with the fifth reader shows that
+   the text's approach is wrong. Stop reading: rethink the text's structure
+   (`rewrite-recipe.md`), or file the failing item with the reader's answer. Never give the task
+   to a sixth reader of that text. A rewrite of the structure is a new approach, so it is a new
+   text change with its own five; a further patch of the same text is not.
 
 ## When it runs
 
@@ -39,8 +51,8 @@ the validator rulebook carry their own. A set has three to eight tasks:
   the reason for the rewrite.
 - On every later edit of that text, for the tasks whose rules the edit touches.
 
-The run's result — tasks, pass or fail per item, the reader's answers — goes in the PR body
-under `## How tested`.
+The run's result — tasks, pass or fail per item, the reader's answers — goes in the PR
+description under `## Verification`.
 
 ## When it goes wrong
 

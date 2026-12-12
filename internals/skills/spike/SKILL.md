@@ -20,7 +20,11 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
 2. **Every plausible candidate is spiked** — the obvious fix, the structural fix, the fix at the
    producer, the fix at the consumer, the mechanism a sibling already uses. A candidate that is itself a
    workaround (a sleep, a retry, a serialization) is not plausible: C5 excludes it. A round
-   of one is legal only when the body says why no other candidate exists.
+   of one is legal only when the body says why no other candidate exists. **Each spike tries
+   something different**: another candidate, or the same one on a changed instrument. The same
+   candidate on the same instrument gives the same outcome, so running it again decides nothing
+   and is never posted as a `SPIKE`; a result you doubt is settled by proving the instrument
+   could observe (procedure, step 4), not by repeating it.
 3. **On the real instrument**: a live `disposable: true` bed, or the real generator, emitted
    artifact or engine where the behaviour lives. A doc or a code reading is not a spike; when
    the failure is environmental — egress, a proxy, a toolchain, a cache — a local mock is a
@@ -59,15 +63,16 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
    output before that run's result means anything. A run that shows no change without the marker
    is confounded (a stale binary, or a fix in the function the failing path never enters), never
    a refutation.
-5. **Pick the winner.** If several work: fewer moving parts, the canonical mechanism, the
-   producer side — and say why. If none works: stop, redo the RCA.
+5. **Pick the winner.** Each candidate carries a label — `(a)`, `(b)`, … — from the round's
+   first `SPIKE` on. If several work: fewer moving parts, the canonical mechanism, the producer
+   side — and say why. If none works: stop, redo the RCA.
 6. **Discard the spike code and beds.**
 7. **Run the plan conformance pass** on the winner (rule 7).
 8. **Post the round as `SPIKE` messages** on the issue, as each candidate is decided — a refuted
    one too — each naming the `RCA` it tests and saying whether it supports or refutes it by HOP.md
    rule 2's three conditions (it reproduces without the candidate, it does not with it under the
    same conditions, the candidate changes only what the `RCA` names). The supporting one is what
-   the `PLAN` names and the PR description's `## Verification` links:
+   the `PLAN` names; the validator reads the round from the issue the description names:
 
    ```sh
    node scripts/gh/cli.ts comment SPIKE <owner>/<repo>#<n> --body-file spike.md --confidence "<tier>"
@@ -75,13 +80,20 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
 
    ```
    Supports | Refutes the RCA <link>.
-   Candidate: <what changed, and only that>
+   Candidate: (<label>) <what changed, and only that>
    Without it: <the instrument, commands, output, exit code — the problem reproduces>
    With it: <the same run — the problem is gone>
+   **Winner:** (<label>) — <why it wins>      (the supporting SPIKE only)
    ```
 
+   The plan conformance map's `**Winning candidate:**` names the same label; `pr-check` compares
+   the two.
+
+   The first line is the outcome: `comment` refuses a `SPIKE` whose first line begins with
+   neither `Supports` nor `Refutes`, and only one that begins with `Supports` admits a `PLAN`.
    An issue filed with a spike already done carries it in its `## Spike` section, which counts
-   as the filer's `SPIKE`.
+   as the filer's `SPIKE` by the same first line: a section that only reproduces the failure
+   admits no `PLAN`.
 
 **The same round on other instruments**
 
@@ -114,6 +126,7 @@ the text names failing as written and running as corrected.
 |---|---|---|
 | "The fix is obvious, no need to spike" | One candidate | It costs one spike-equivalent: write the failing test |
 | Only the candidate you prefer was spiked | The round is incomplete | Spike every plausible one |
+| A candidate is run again, unchanged, in the hope of another outcome | A repeat posed as a spike | Change the candidate or the instrument; if neither can change, spike the next candidate or redo the RCA |
 | No candidate works | The cause is wrong | Redo the RCA from its failure signatures |
 | Two repos' gates are each red only through the other's tag | A mutual import cycle, presented as an exemption | Spike each side against the other's BRANCH ref in a throwaway checkout: the carriers that fall name the ordered pair and prove the fix; then break the cycle (see `/charly-internals:cutover-policy`) — a red gate is never landed by attribution |
 | The spike passed, so its code is being committed | Spike code is shipping | Discard it; implement fresh; C11 still runs |

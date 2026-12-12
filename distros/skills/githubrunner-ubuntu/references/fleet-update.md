@@ -87,7 +87,7 @@ comes back on the old recipe while the update reports success.
    the four runners online **with the label set restored** by the registration; the guest's
    runner `.env` carries the cache lines the recipe writes
    (`GOMODCACHE=/home/ubuntu/.cache/charly/go/mod` and
-   `RUNNER_TOOL_CACHE=/home/ubuntu/.cache/charly/tool`, one tool cache shared by all four
-   listeners); and the job-completed hook answers inside the guest — a transient
+   `GOPROXY=https://proxy.golang.org|direct`, and no `RUNNER_TOOL_CACHE`: each listener keeps its own
+   tool cache); and the job-completed hook answers inside the guest — a transient
    `actions.runner.*` unit charged through `systemd-run` prints
    `file pages 64 MiB -> 0 MiB`.
