@@ -30,7 +30,7 @@ gate is red for an infrastructure reason and cannot judge its own repair.
    configuration. The org supplies them, each by ONE owner: the `tag-on-merge` caller is the
    canonical THIN caller of the dotgithub reusable
    (`opencharly/.github/.github/workflows/tag-on-merge.yml@main`), installed by the bootstrap in a
-   new repo and kept canonical by the reconciler against every existing one; the settings come
+   new repo and by a pull request carrying the template in an existing one; the settings come
    from `org-ruleset.sh`; the labels from the label sync. A per-repo copy, a per-scope exception
    or a hand edit is a defect fixed at the tool, never a decision made again for one repo; when
    two repos must differ, the rule itself changes, once.
@@ -47,6 +47,9 @@ gate is red for an infrastructure reason and cannot judge its own repair.
    repository runs the org's action-runtime pin control, which requires the full SHA; a lint
    finding about `unpinned-uses` is a reason to decide the repo's policy, never to hard-pin a
    change as a drive-by (`references/org-gate.md`, "Action versioning").
+   A repo's CI lints every shell script it ships, not only its workflows: a workflow lint
+   (jactionlint with shellcheck) reads the `run:` blocks and never a script file, so its
+   scripts take their own step with the same pinned shellcheck at `-S warning`.
    **A job on the fleet runs on a long-lived machine that several runners share**, so it
    carries what a throwaway hosted runner never needed:
    - a job `pull_request` reaches keeps fork code off the fleet:
@@ -75,9 +78,11 @@ gate is red for an infrastructure reason and cannot judge its own repair.
 4. **Bootstrap `main`**:
    `gh workflow run bootstrap-repo-main.yml --repo opencharly/.github -f repos=<name>`.
    It creates `main` at the seed, installs the canonical thin `tag-on-merge` caller of the
-   dotgithub reusable and provisions the labels. The reconciler sweep
-   (`reconcile-tag-on-merge-callers.yml`, `mode=apply`) is what installs the same caller in an
-   existing repo that lacks one and replaces a stale copy; never hand-add or hand-edit the file.
+   dotgithub reusable and provisions the labels. An existing repo that lacks the caller, or
+   carries a stale copy, gets the template (`opencharly/.github`'s
+   `.github/workflows/tag-on-merge-dispatcher.yml`) verbatim as `.github/workflows/tag-on-merge.yml`
+   by a pull request; the reconciler (`reconcile-tag-on-merge-callers.yml`) only reports each copy
+   against the template. Never hand-write or hand-edit the file.
 5. **Set the settings the bootstrap cannot**: the default branch by hand, every other per-repo
    setting from `org-ruleset.sh`'s `repo_settings()` table (auto-merge, branch deletion, no
    update-branch, the squash title and body):
@@ -108,47 +113,20 @@ A fork follows `references/org-gate.md`, "Onboarding a fork".
 
 ### When the gate cannot judge its own repair
 
-The validator's OWN inputs are outside every pull request's control: the workflow that runs it,
-the runner-config it checks out, and the `charly` release it pins. When one of them is the broken
-input, every run is verdict-less — including the run on the repair — and no ordinary landing
-path exists. This is the gate-fix channel; the rule is `AGENTS.md` "Commit, push, land".
-
-**The runner-config is `opencharly/action-review`, checked out at `vars.REVIEW_CONFIG_REF || 'main'`
-into `runner-config/`, and loaded by the engine the gate runs (the latest published release, or an
-emergency repo-scoped `CHARLY_VERSION` override).** A config the
-engine cannot load (a retired node under a newer schema, a malformed file) stops the engine
-before any diff is read: the run log carries `loading charly.yml:`, no terminal class and no
-verdict, and the gate classifies it `config-load` — INFRASTRUCTURE, excluded from
-`AI_REVIEW_AUTO_CLOSE_AFTER`, never a finding about the pull request.
-
-**The repair, in order:**
-
-1. **Pin around it.** Set `vars.REVIEW_CONFIG_REF` to a branch or tag that loads, so reviews run
-   again while the repair is in flight; or, when the fault is the engine release itself, set a
-   **repo-scoped** `CHARLY_VERSION` (the emergency override; empty means the latest release) to
-   the last release that reads the config. Both are keeper-controlled, reversible, and need no
-   merge; never set `CHARLY_VERSION` at org scope.
-2. **Repair at the owner.** `action-review/charly.yml` is repaired in its own repository, under
-   the schema the engine the gate runs reads — not under whatever the author's binary accepts.
-3. **Land the gate's own workflow change by the keeper's channel.** A change to `pr-validator.yml`
-   is T4: a keeper sign-off on the pull request, and the keeper performs the merge (T13's
-   posture). No agent merges, no `--admin`, no bypass.
-4. **Re-run, then unpin.** REST re-run each blocked pull request's failed run (`gh api -X POST
-   repos/<o>/<r>/actions/runs/<id>/rerun`), then unset the variable so `main` is the steady state
-   again.
-
-**A schema cutover's consumer census includes every config the org RUNS, not only the ones the
-compose loads.** The validator checks out `action-review` by name rather than composing it, so a
-census built from the compose misses it: the census enumerates the gate's runner-config, the label
-workflows' configs, and every other document a workflow reads at a ref.
+When the validator's own input is the broken one — the workflow that runs it, the runner-config
+it checks out (`opencharly/action-review` at `vars.REVIEW_CONFIG_REF`, empty meaning `main`), or
+the `charly` release it runs — every run is verdict-less, the repair's own included. The rule and
+its order are `AGENTS.md`'s "When the gate cannot judge its own repair"; the invariants and the
+bootstrap commands are that section of `references/org-gate.md`. A runner-config is repaired in
+`action-review` under the schema the gate's engine reads, never under the author's binary.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
 | "Cannot create ref due to creations being restricted" | `main` was pushed or initialised directly | Steps 3 and 4 |
-| A repo merges and never gets a tag | It has no canonical `tag-on-merge` caller, or its copy is stale | Run `reconcile-tag-on-merge-callers.yml` in `mode=apply` (it installs an absent caller and replaces a stale copy); for a new repo, the bootstrap workflow installs it. Never hand-add or hand-edit the file |
-| Every repo's `tag-on-merge` run is `startup_failure` and merged PRs stop getting tags | The installed caller grants less than a job of the reusable declares, or names the reusable differently — the copy is stale against the template | The template in `opencharly/.github` is the owner: fix the shape there first, then run the reconciler `mode=apply` in `targets` and `forks` scopes; never hand-edit a repo's copy |
+| A repo merges and never gets a tag | It has no canonical `tag-on-merge` caller, or its copy is stale | The reconciler's report names it; add the template by a pull request to that repo (procedure step 4); for a new repo, the bootstrap installs it. Never hand-write or hand-edit the file |
+| Every repo's `tag-on-merge` run is `startup_failure` and merged PRs stop getting tags | The installed caller grants less than a job of the reusable declares, or names the reusable differently — the copy is stale against the template | The template in `opencharly/.github` is the owner: fix the shape there first, then replace each copy the reconciler reports in its `targets` and `forks` scopes by a pull request carrying the new template; never hand-edit a repo's copy |
 | No `validate / validate` on a new repo's pull requests | The repository settings are missing | Step 5 |
 | An approved pull request shows a failed check | Auto-merge is disabled in the repo | Step 5 |
 | `verify`: the new path is `unpinned` | `git submodule add` writes no branch | Step 7's second command, in the same commit |
@@ -156,7 +134,7 @@ workflows' configs, and every other document a workflow reads at a ref.
 | A repo ships its own issue template | It overrides the org form | Delete it, or give it exactly the org form's fields |
 | Every pull request in the org shows no `validate / validate`, and the validator run is `startup_failure` | The caller grants less than a job of the reusable declares; GitHub compares declarations, not API usage | Restore the caller's grant, then reduce both surfaces together |
 | Every pull request's `validate / validate` is `INCONCLUSIVE` and the run log carries `loading charly.yml:` | The runner-config does not load under the engine the gate runs | "When the gate cannot judge its own repair": pin around it with `REVIEW_CONFIG_REF` (or the repo-scoped emergency `CHARLY_VERSION`), repair `action-review/charly.yml`, re-run the failed runs, then unpin |
-| Every pull request's `validate / validate` is `INCONCLUSIVE` and the log carries `welded plugin …: go build … exit status 1` / `go.mod requires go >=`, while the on-PATH charly equals the resolved tag | `Ensure charly` returned on the version match before fetching the release's plugin bundle, so the engine host-built the plugin with the job's Go | "When the gate cannot judge its own repair": the match path must always fetch the release bundle (and a bundle without `plugin-review` is INFRA), add the `ensure-charly` control, bootstrap with the repo-scoped emergency `CHARLY_VERSION`, merge, delete |
+| Every pull request's `validate / validate` is `INCONCLUSIVE` and the log carries `welded plugin …: go build … exit status 1` / `go.mod requires go >=` | The engine host-built a plugin with the job's Go, so `Ensure charly` did not supply the release's plugin bundle | "When the gate cannot judge its own repair": `Ensure charly` must always fetch the release binary and bundle (a bundle without `plugin-review` is INFRA), the `ensure-charly` control must fail on the broken text, bootstrap with the repo-scoped emergency `CHARLY_VERSION`, merge, delete |
 | A merge has no tag minutes later | The tag job runs on `pull_request: closed (merged)`; a missed trigger is caught by the scheduled sweep over the last 24h | Not a finding inside the sweep window; file it after that |
 
 ## References

@@ -8,10 +8,15 @@ of HOP's timers comes due, and its exit is the wake.
 
 ## The watch set
 
-HOP.md rule 11: every open issue and pull request you posted a HOP message on, and every pull
-request you author. `watch --owned` derives it again at every arm — so the list follows the
-threads — and adds the issues your pull requests implement; `due` prints it. To watch a thread,
-post on it. To read a thread in full: `gh issue view <n> --repo <owner>/<repo> --comments` (a pull
+HOP.md rule 11: the work you have in flight — every open issue you own (`claimed`), every pull
+request you author (`pr`) and the open issues it implements (`closes`), and every thread where
+an answer is outstanding: one you owe to an `ASK`, `BLOCK` or `RELEASE` addressed `To:` you
+(`owed`), or one you await to your own `ASK` or `RELEASE` (`awaited`). An issue you only filed
+or posted on, with nothing outstanding, is not in it. `watch --owned` derives it again at every
+arm, so the list follows the threads; `due` prints it, each item with its reasons. An empty set
+is not a wait: `watch --owned` refuses it, and you take the next item or are done. The set is read from GitHub's search index, which lags a thread created
+moments before, so the watch reads it again before every poll: an owned thread missing from the
+set read earlier — created moments before the arm, or yours only since — wakes it as `JOINED`. A thread outside the set is never watched to see what happens: when you need its state, read it once with `status <item>`. To read a thread in full: `gh issue view <n> --repo <owner>/<repo> --comments` (a pull
 request: `gh pr view`).
 
 ## The loop
@@ -29,9 +34,12 @@ request: `gh pr view`).
 
 The armed record is the watcher's state, and every reader resolves ONE path to it: the user
 runtime directory (`GH_WATCH_RUNTIME_DIR`, then `XDG_RUNTIME_DIR`, then `/run/user/<uid>`, then
-the system temp dir). One watcher per session: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'`
-shows exactly one. A bed or a long command is not a watch item — it is its own managed
-background job; a file, log or stream is the harness's monitor.
+the system temp dir). The two controls that ask whether anything owned is unwatched, `session
+stop` and `due --check --agent <slug>` (the one the Watch rule names), read it through one check,
+so they give one answer: an owned item no live watcher holds is `UNWATCHED`. One watcher per
+session: `pgrep -fa '^node .*scripts/gh/cli\.ts watch'` shows exactly one. A bed or a long
+command is not a watch item — it is its own managed background job; a file, log or stream is the
+harness's monitor.
 
 ## What each wake drives
 
@@ -49,6 +57,7 @@ background job; a file, log or stream is the harness's monitor.
 | `ASK` | Answer it within T — `ANSWER --to <asker>`, or the verb it calls for |
 | `RELEASE` | An issue is offered to you: `CLAIM` it, or `ANSWER --to <owner>` to decline, within T |
 | `CLAIMABLE` | Your `ASK` to a quiet owner went unanswered for T (2T for another agent's): a `CLAIM` is valid now |
+| `JOINED` | An owned thread was missing from the set read at arm: read it in full — it may already hold a verdict — then re-arm |
 | `LAPSED` | Your `RELEASE` went unanswered for T: the issue is unowned; nothing to post |
 | `COMMENT` | Read the message and its thread in full before any other work; it obliges you only if it is addressed `To:` you |
 | `LANDING` | A `PASS` that does not merge: on a merge-queue repository enqueue it; otherwise one empty re-trigger commit, the description re-keyed to it |

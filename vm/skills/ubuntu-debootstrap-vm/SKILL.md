@@ -44,7 +44,7 @@ without an import. The embedded vocabulary carries BOTH distro configs, so
 
 `check-ubuntu-debootstrap-vm` is a `disposable: true` deploy
 (`vm: {from: ubuntu-debootstrap, disposable: true}`), so
-`charly -C box/ubuntu check run check-ubuntu-debootstrap-vm` runs the full R10 sequence
+`charly -C box/ubuntu check run check-ubuntu-debootstrap-vm` runs the full C11 sequence
 unattended (the equivalent `charly update check-ubuntu-debootstrap-vm` rebuild also works,
 since the deploy is folded into the Deploy map).
 

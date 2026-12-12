@@ -5,7 +5,7 @@ description: |-
   substrate that runs the Blacksmith-shaped CI of opencharly/openclaw-enterprise on hosts
   `no` and `qo`, with a rootful Docker daemon pinned to the version the CI asserts, a
   co-tenant-safe daemon/socket split for several runners on one host, a docker
-  store GC, and the disposable `check-githubrunner-ubuntu-vm` R10 bed.
+  store GC, and the disposable `check-githubrunner-ubuntu-vm` C11 bed.
   MUST be invoked before editing `githubrunner-ubuntu`, its cloud-init recipe, or
   its bed — and before troubleshooting a CI job that fails on a runner.
 ---
@@ -116,7 +116,7 @@ such VM per host with four runners each, rebuilt ONE host at a time, whichever h
 drained first so no job is interrupted. The step-by-step procedure, the exact drain/restore calls
 and the verification the fleet uses: `references/fleet-update.md`.
 
-## R10 gate
+## C11 gate
 
 ```bash
 charly check run check-githubrunner-ubuntu-vm

@@ -73,21 +73,19 @@ live proof.
 
 ## Changing what the validator enforces
 
-The validator reads its rulebook from the `AI_REVIEW_PROMPT` org variable; the committed copy is
-`opencharly/action-review`'s `rulebook/rulebook.md`, and the umbrella pins it. A change lands in
-this order:
+The validator's rulebook is `opencharly/action-review`'s `rulebook/rulebook.md`: the gate checks
+that repository out at `vars.REVIEW_CONFIG_REF` (empty means `main`) and its `Load the org
+rulebook` step exports the file as the engine's `AI_REVIEW_PROMPT`, so a merge there is in force
+on the next review. The umbrella pins it. A change lands in this order:
 
-1. The `action-review` PR, with a keeper sign-off (security machinery), merges and is tagged.
-2. `AI_REVIEW_PROMPT` is set to that `rulebook/rulebook.md` as merged, by the keeper or with
-   the keeper's authorization; read the previous value first and keep it for a rollback.
-3. The umbrella's next pin PR (`charly task pins --param MODE=ff --param SCOPE=action-review` →
+1. The `action-review` PR, with a keeper sign-off (security machinery), merges and is tagged; the
+   next review runs with it.
+2. The umbrella's next pin PR (`charly task pins --param MODE=ff --param SCOPE=action-review` →
    `init` → `verify`, landed by PR) moves the `action-review` pin onto it.
 
-Where the variable stands is read, not remembered: compare
-`gh variable get AI_REVIEW_PROMPT --org opencharly` with the pinned
-`action-review/rulebook/rulebook.md`. Equal to the pinned rulebook is current; equal to
-`action-review`'s `main` means step 3 is due; equal to the previous pin's rulebook means step 2
-is due; any other value is a hand edit or a rulebook no merge produced — an anomaly to RCA (C1).
+The keeper serves another revision without a merge by setting `REVIEW_CONFIG_REF` to that branch
+or tag. Which rulebook a review used is read from its run: the load step prints
+`rulebook=runner-config/rulebook/rulebook.md bytes=<n> ref=<commit>`.
 
 The umbrella `AGENTS.md` names every check id of that rulebook in "What the validator checks",
 and every rule section in its coverage table. A change that adds, renames or removes a check id
@@ -99,13 +97,13 @@ checks that they name the same ids.
 The required check is never repaired by weakening it. Three invariants decide the repair:
 
 1. **The gate is the released engine and its released plugin bundle.** `Ensure charly`
-   resolves the pinned release and ALWAYS supplies its
-   `charly-plugins-linux-amd64.tar.gz` — including when the on-PATH charly already equals
-   the pin — exports `CHARLY_PLUGIN_DIR`, and refuses a bundle without `plugin-review` as
-   INFRA (`incomplete-bundle`). The fleet's charly is deploy-installed (`charly_install:
-   auto`) and can equal the pin, so a match is the NORMAL case, not an exemption from the
-   bundle. It never builds a plugin on a runner, so no runner's Go toolchain or module egress
-   is an input to a verdict.
+   resolves the pinned release, fetches its digest-verified binary and its
+   `charly-plugins-linux-amd64.tar.gz` into the job's own directory, puts that binary first
+   on `PATH`, exports `CHARLY_PLUGIN_DIR`, and refuses a bundle without `plugin-review` as
+   INFRA (`incomplete-bundle`). A charly installed on the runner is never run, whatever its
+   version: it is a host build, whose freshness guard refuses a checkout newer than itself
+   and whose plugin set is not the release's. The gate never builds a plugin on a runner, so
+   no runner's Go toolchain or module egress is an input to a verdict.
 2. **An infrastructure cause is INFRA, not a verdict.** `engine-build` (the welded plugin
    could not be built), `config-load` (the gate's own config could not load) and the asset
    classes set `inconclusive_infra=true` and are excluded from
@@ -128,8 +126,8 @@ The required check is never repaired by weakening it. Three invariants decide th
 
 The repair PR carries a control that runs in an ordinary workflow (`workflow-checks`), so it
 is proven even though the required gate cannot judge it: `scripts/ensure-charly_test.sh`
-extracts the shipped `Ensure charly` text and asserts the match invariants, which FAIL when the
-bundle is not supplied; `scripts/config-load-class_test.sh` covers the INFRA classes with a
+extracts the shipped `Ensure charly` text and runs it against fixtures, asserting that the
+release's binary and bundle are fetched and an installed charly is never executed; `scripts/config-load-class_test.sh` covers the INFRA classes with a
 mutation control. The keeper signs the exact head before the run expected to produce a verdict
 (T4), and the run's own log carries the proof: the bundle fetch, `CHARLY_PLUGIN_DIR`, and a
 verdict.
@@ -168,12 +166,20 @@ VCS, github.com, which the runners reach. Workflows that fetch modules declare i
 runner `.env` carries it for the jobs that declare none. The egress itself is keeper
 infrastructure.
 
+## The fleet's Go caches
+
+Every `actions/setup-go` step states its cache decision: `cache: false` on a fleet job,
+`cache: ${{ runner.environment == 'github-hosted' }}` on a hosted one. A fleet machine's runners
+share one persistent Go cache, so a restore untars an archive over files other jobs read, and two
+restores at once leave modules half-extracted. The org's Go gate (`plugin-go.yml`) carries the
+decision; `.github`'s `scripts/setup-go-cache_test.sh` checks it.
+
 ## Onboarding a fork
 
 1. Add no repo ruleset and no validator workflow. Run `scripts/org-ruleset.sh apply`: ruleset B
    picks the fork up.
-2. Install the tag-on-merge caller: dispatch `reconcile-tag-on-merge-callers.yml` with
-   `scope=forks`.
+2. Add the tag-on-merge caller by a pull request carrying the template verbatim (the skill's
+   procedure step 4); the reconciler's `scope=forks` report then shows it canonical.
 3. Confirm the settings `apply` asserts.
 4. Land one canary pull request: exactly one `validate / validate` run on its head, auto-merge
    armed, the merge, and the tag on the fork's default branch.

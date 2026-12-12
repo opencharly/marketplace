@@ -381,7 +381,7 @@ mid-mount. Enable it once per host that runs charly encrypted volumes.
 ## Integration with Runtime
 
 - **`charly shell`/`charly start` (direct mode)**: resolves volume backing from charly.yml, verifies encrypted volumes are mounted, appends `-v <plain>:<container-path>` flags. `charly start` mounts encrypted volumes inline via systemd-run scopes before starting the container
-- **`charly config` (quadlet mode)**: generates quadlet file with `ExecStartPre=charly config mount <image>` for encrypted services. ExecStartPre creates scope units internally — these are independent of the container service. Whether that unit is started at boot depends on the configured secret backend (see below)
+- **`charly config` (quadlet mode)**: generates quadlet file with `ExecStartPre=charly config mount <image>` for encrypted services. ExecStartPre creates scope units internally — these are independent of the container service. A second `ExecStartPre=mountpoint -q "<plain dir>"` per encrypted directory follows it, so the unit fails to start when `config mount` mounted nothing (a `charly` that does not see the volume exits 0 with nothing mounted) instead of starting on the plaintext directory. The unit also carries `CHARLY_PROJECT_DIR`, `CHARLY_DATA_HOME` and `CHARLY_RUNTIME_DIR`, so its `config mount` reads the same project and roots as `charly config`. Whether that unit is started at boot depends on the configured secret backend (see below)
 - **`charly remove --purge`**: removes named volumes
 - **Data provisioning**: `charly config --seed` (default) provisions data from data candies into bind-backed directories after mounting encrypted volumes. Works for both bind and encrypted volume types
 
@@ -401,7 +401,7 @@ out-of-the-box arrangement with nothing to configure.
 
 **The gate is the backend name, and the reason is policy rather than capability.**
 `emitInstallSection` (`sdk/deploykit/quadlet.go`) writes `WantedBy=default.target`
-unless `EncryptedMounts && !KeyringBackend`, and `cfg.KeyringBackend` is fed by
+unless `len(EncryptedDirs) > 0 && !KeyringBackend`, and `cfg.KeyringBackend` is fed by
 `secretBackendIsKeyring()` (`candy/plugin-deploy-pod/secrets_resolve.go`), which
 tests membership of `{"keyring", "auto", ""}`. That is the branch to read if you
 want to know why a deploy skipped boot.
@@ -528,6 +528,21 @@ This guards against a real data-loss shape: a quadlet missing the `ExecStartPre=
 
 Helper: `CipherPopulatedPlainEmpty(cipherDir, plainDir)` returns true only when both conditions hold. Returns false on any os.ReadDir error (the surrounding error path will surface those — this helper is purely a discrimination hint). Source: `sdk/deploykit/enc_probe.go`. Tested by `sdk/deploykit/enc_probe_test.go:TestCipherPopulatedPlainEmpty` (5 sub-cases: dangerous, metadata-only, plain-non-empty, missing-cipher, missing-plain).
 
+## Encrypted `mount:` entries
+
+A deployment's `mount:` map takes an encrypted volume directly: an entry with `type: encrypted` and a guest `path` is backed by a gocryptfs cipher directory, with its plaintext at `$CHARLY_RUNTIME_DIR/volume/<name>`.
+
+```yaml
+mount:
+  vault:
+    path: /vault
+    type: encrypted
+```
+
+The block is the deployment's `mount:` map; the rest of the deployment is authored as `/charly-core:deploy` describes.
+
+The mount map is authored in the project, so the encrypted-volume plan reads the MERGED project and per-host deploy tree: `charly config`, `charly start`, `charly stop --unmount` and `charly config mount|unmount|status|passwd` all see the entry, and a plan error is returned rather than read as "nothing encrypted". An entry named in both this map and the per-host `volume:` list is refused.
+
 ## Volume Backing Override
 
 When a volume is configured as `type: encrypted` in charly.yml, it overrides the default named volume. The Docker/Podman named volume is not created -- the gocryptfs mount is used instead.
@@ -557,9 +572,9 @@ Plain bind mounts do not use encrypted storage commands. They are direct host di
 
 **Source files:**
 
-- `sdk/deploykit/enc_probe.go` — the enc PROBE + PLAN surface, kit-resident so both the CLI leaves and a plugin caller share one implementation. `EncPlanFor`/`EncPlanForConfig` build the per-volume plan (resolved cipher/plain dirs + init/mounted flags + scope-unit name); `LoadEncryptedVolume` loads the encrypted-volume set from the per-host config; `EncStatus` is a pure probe+print; the path/probe helpers `ResolveEncVolumeDir`/`IsEncryptedMounted`/`IsEncryptedInitialized`/`CipherPopulatedPlainEmpty` back `VerifyBindMounts`; `FuseAllowOtherEnabled` is the `/etc/fuse.conf` preflight; `AskPassword` is the `systemd-ask-password` prompt
+- `sdk/deploykit/enc_probe.go` — the enc PROBE + PLAN surface, kit-resident so both the CLI leaves and a plugin caller share one implementation. `EncPlanFor`/`EncPlanForConfig` build the per-volume plan (resolved cipher/plain dirs + init/mounted flags + scope-unit name); `EncryptedBindDirs` lists the plaintext directories the unit gates with `mountpoint -q`; `EncStatus` is a pure probe+print; the path/probe helpers `ResolveEncVolumeDir`/`IsEncryptedMounted`/`IsEncryptedInitialized`/`CipherPopulatedPlainEmpty` back `VerifyBindMounts`; `FuseAllowOtherEnabled` is the `/etc/fuse.conf` preflight; `AskPassword` is the `systemd-ask-password` prompt
 - `sdk/deploykit/enc_passphrase.go` — the passphrase-resolution ORCHESTRATION, taking its credential store as an injected `CredentialAccess` rather than by name. `ResolveEncPassphrase` (env var → store → auto-generate or prompt), `ResolveEncPassphraseForMount` + its testable `…WithResolver` core (the `usesWaitingBackend` split), `EncNotStoredError`, `RetryUnavailable` (the bounded `source=unavailable` poll) and its two knobs `EncMountDeadline` / `EncMountPollPeriod`
-- `candy/plugin-pod/enc_cmd.go` — the enc SHIM + deploy-model (C16a, relocated from the DELETED `charly/enc.go`, K-wave 2). `pluginEncMount`/`pluginEncUnmount`/`encPasswd`/`ensureEncryptedMounts` are thin shims that HOST-PRELIFT the per-volume plan (`encPlanFor`: resolved cipher/plain dirs + init/mounted flags + scope-unit name) and the passphrase, then `encExecViaPlugin` resolves verb:enc and Invokes OpExecute. Keeps (deploy-model): `encMount`'s all-mounted short-circuit, `encStatus` (pure probe+print), the path/probe helpers (`encryptedPlainDir`/`isEncryptedMounted`/`isEncryptedInitialized`/`cipherPopulatedPlainEmpty` — the mandatorily-core `ResolveVolumeBacking` + `verifyBindMounts` consume them), `loadEncryptedVolume` (loader), `resolveEncPassphraseForMount` (bounded retry for `source=unavailable` via `retryUnavailable`), `awaitKeyringUnlockViaPlugin` (the `source=locked` waiter — delegates the event-driven DBus wait to `verb:credential await-unlock`, out-of-process in candy/plugin-secrets, so charly's core links no godbus)
+- `candy/plugin-pod/enc_cmd.go` — the enc SHIM + deploy-model (C16a, relocated from the DELETED `charly/enc.go`, K-wave 2). `pluginEncMount`/`pluginEncUnmount`/`pluginEncPasswd` are thin shims that HOST-PRELIFT the per-volume plan (`encPlanFor`: resolved cipher/plain dirs + init/mounted flags + scope-unit name) and the passphrase, then `encExecViaPlugin` resolves verb:enc and Invokes OpExecute. Keeps (deploy-model): `encMount`'s all-mounted short-circuit, `encStatus` (pure probe+print), the path/probe helpers (`encryptedPlainDir`/`isEncryptedMounted`/`isEncryptedInitialized`/`cipherPopulatedPlainEmpty` — the mandatorily-core `ResolveVolumeBacking` + `verifyBindMounts` consume them), `loadEncDeployConfig` (the merged project and per-host tree the plan reads, through the deploy-plugins-connect seam), `resolveEncPassphraseForMount` (bounded retry for `source=unavailable` via `retryUnavailable`), `awaitKeyringUnlockViaPlugin` (the `source=locked` waiter — delegates the event-driven DBus wait to `verb:credential await-unlock`, out-of-process in candy/plugin-secrets, so charly's core links no godbus)
 - `candy/plugin-enc/enc.go` — the ENCRYPTED-VOLUME (gocryptfs) MECHANICS plugin (C16a, verb:enc, compiled-in): the gocryptfs / `systemd-run --scope --unit=charly-enc-<dir>-<volume>` / fusermount3 / `gocryptfs -init` / `gocryptfs -passwd` / extpass SHELLING (`mountVolumes`/`unmountVolumes`/`ensureVolumes`/`passwdVolumes`/`runGocryptfsScope`/`encExtpassArgs`), driven by the host-prelifted `spec.EncExecInput`. `-allow_other` for rootless keep-id + the stale-scope retry live here. Wire types: CUE-sourced at `spec/schema/enc.cue`, generated into `spec/spec/cue_types_gen.go` (`#EncExecInput`/`#EncVolumePlan`/`#EncExecReply`, shared by the shim + the plugin); the plain `EncMethod*` string-selector constants stay hand-written in `spec/spec/enc_consts.go` (never a JSON/YAML shape for `gengotypes` to generate)
 - `candy/plugin-secrets/keyring_unlock_wait.go` — `awaitUnlock` (the externalized event-driven DBus signal wait for `source=locked`), `awaitUnlockLoop`, `awaitUnlockBackstopOnly`, `isCollectionUnlockedSignal` (the collection-unlocked signal filter), `awaitSignalBackstop` (30s), `awaitProgressLogInterval` (1h)
 - `charly/credential_plugin.go` — the CORE adapter (THINned 213→109, K-wave 2 cone CONTESTED): `DefaultCredentialStore` (→ the `credentialResolver` interface), `ResolveCredential` (the `"unavailable"`-vs-`"default"` source distinction), `pluginCredentialStore.call`/`callCtx`/`resolve` (the VNC-password resolve path). The former `pluginCredentialStore.awaitUnlock` + `credentialAwaiter` interface + `resolveSecretBackend`/`resetDefaultCredentialStore`/`CredentialStore` interface are DELETED (zero production callers — the keyring-unlock wait lives plugin-side in candy/plugin-pod's `pluginAwaitKeyringUnlock`, driven via `deploykit.ResolveEncPassphraseForMount`).

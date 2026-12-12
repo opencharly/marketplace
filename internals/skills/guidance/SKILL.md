@@ -97,7 +97,7 @@ reader-facing page follows `references/review.md`.
 | The same rule appears in two files | Each incident was written where the author stood | Keep it in the owner the table in step 1 names; make the other a pointer |
 | A skill keeps growing | Evidence, history and tool reference are being stored as guidance | Classify each paragraph with `references/rewrite-recipe.md`; keep rules and procedures only |
 | A text and the code disagree | One of them is wrong | Establish which holds the intent; fix that side; file the rest with `basis:outdated` |
-| A cold reader fails a task | The text omits a step or orders it badly | Fix the text, then re-run with a NEW reader |
+| A cold reader fails a task | The text omits a step or orders it badly | Fix the text, then re-run with a NEW reader: one at a time, five in total per text change (`references/cold-read.md`) |
 | A reviewer reads a sentence that is true today as history | The sentence is phrased as a story | Restate it as a present fact with its reason |
 | Two skills both need a topic | The boundary is in the wrong place | One owns it; the other points — or the topic is its own skill |
 | A gate fails on a file you moved, renamed or deleted (the governance register in `opencharly/.github`) | The gate reads guidance by path | Move its rows to the file that states the claim on both main and your tree, in the gate's own repo first; run it with `--root` on both trees before either lands |

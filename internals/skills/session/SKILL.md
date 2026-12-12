@@ -17,9 +17,11 @@ or picking the work back up after an interruption or a compaction.
 
 1. **You are WORKING while a thread you own or posted on holds a step you can take.** A report,
    a summary, a spent budget, "out of scope" and silence are never the end of a task.
-2. **WAITING needs all three**: every open item depends on an external event; the ONE watcher
-   is armed over everything you own; nothing else is actionable — `due` lists no `ASK`, `BLOCK` or
-   `RELEASE` addressed to you, no ready issue of the work order, no close-out step.
+2. **WAITING needs all three**: you have work in flight and every item of it awaits an external
+   event; the ONE watcher is armed over that work; nothing else is actionable — `due` lists no
+   `ASK`, `BLOCK` or `RELEASE` addressed to you, no ready issue of the work order, no close-out
+   step. Never wait for something to happen: with nothing in flight there is nothing to wait
+   for, so take the next item, or you are done.
 3. **STOPPED has two forms only**: done — fully solved, fully upstreamed, closed out — or a
    question for the keeper from the rulebook's closed list, once nothing else is actionable.
 4. **Scope, difficulty and budget are never questions.** First principles, the skills and the
