@@ -49,7 +49,9 @@ charly remove openclaw -e CLEANUP_MODE=full
 
 1. Runs `pre_remove` lifecycle hooks (if defined in image labels)
 2. Stops the container if still running
-3. Removes the quadlet file (quadlet mode) or container (direct mode)
+3. Removes the deployment's unit files (quadlet mode): the container and pod quadlets, each
+   sidecar's, and the volume lease holder unit `charly config` writes for an `exclusive` volume;
+   `--keep-deploy` keeps them. In direct mode it removes the container
 4. Removes the podman secrets the deploy provisioned (`charly-<image>-*`, required, accepted and
    auto-generated ones) — unless another deployment of the SAME image is still in `charly.yml`,
    because podman secret names are image-scoped (`charly-<image>-<slug>`) and that deployment still
@@ -57,8 +59,10 @@ charly remove openclaw -e CLEANUP_MODE=full
    sidecar's container is `charly-<image>-<sidecar>` and the default instance's is `charly-<image>`).
    The credential STORE entry is untouched: it can serve other deployments, so teardown never
    erases a credential (`opencharly/plugin-deploy-pod#64`, `opencharly/pod-openwebui#19`)
-5. Removes the charly.yml entry (unless `--keep-deploy`)
-6. With `--purge`: removes named volumes (`charly-<image>-<name>`)
+5. Unmounts the deployment's encrypted volumes, so none of its plaintext stays readable; the
+   cipher stays, and a later `charly config` mounts it again
+6. Removes the charly.yml entry (unless `--keep-deploy`)
+7. With `--purge`: removes named volumes (`charly-<image>-<name>`)
 
 ## Lifecycle Hooks
 

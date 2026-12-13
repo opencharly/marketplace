@@ -66,7 +66,7 @@
 | `external_builder: mise` / the `mise:` plan-step verb / provisioning the mise dev-tool manager into an image | `/charly-image:mise` |
 | Running a check bed: launching it, a long run, several beds at once, a failure only under load | `/charly-internals:bed-runs` |
 | OCI labels / capabilities contract | `/charly-internals:capabilities` |
-| Any HOP message on an issue or a pull request — RCA, SPIKE, PLAN, CLAIM, RELEASE, DONE, PASS, BLOCK, ASK, ANSWER — a hand-over, a quiet owner, an approval / Arming or re-arming the one watcher (`node scripts/gh/cli.ts watch --owned`) / what is due (`due`) / the header fields, the trailer block and the commit-msg hook | `/charly-internals:coordination` |
+| Any HOP message on an issue or a pull request — RCA, SPIKE, PLAN, CLAIM, RELEASE, DONE, PASS, BLOCK, ASK, ANSWER — a hand-over, a quiet owner, an approval / Arming or re-arming the one watcher (`node scripts/gh/cli.ts watch --owned`) / what is due (`due`) / the header and footer fields, the trailer block and the commit-msg hook | `/charly-internals:coordination` |
 | A hard cutover: a rename, a removal, a reshape, a move between repos | `/charly-internals:cutover-policy` |
 | Delegating to a worker or a team: the brief, ownership, stopping what you started | `/charly-internals:delegation` |
 | Adding or reshaping a field / shape / kind / verb / capability / mechanism — read the governing DESIGN.md row and DESIGN.cue first (C3) / A spike round has named its winning candidate and the first implementation edit has not happened — the C3 plan conformance pass / Editing `DESIGN.md` / `DESIGN.cue` / `design/` / citing a `D-<AREA>-<n>` requirement / `charly task design-check` | `/charly-internals:design` |

@@ -52,7 +52,7 @@ a piece of work is larger than the context you have left.
 3. **Start the worker at the umbrella root**, with its own worktree, and give it its share in
    the issue's `PLAN` (HOP.md rule 5) with the artifact you expect.
 4. **Watch artifacts, not activity.** Its PR and issue are in your watch set; its `Parent:`
-   header names you.
+   footer names you.
 5. **When it reports**: verify the load-bearing claims, read its diff whole, and reconcile any
    ruling of yours that crossed its report in transit — say which stands and which is
    superseded, in one message.

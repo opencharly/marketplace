@@ -12,7 +12,7 @@ request for a verdict on every head (HOP.md rule 12).
 The org's pull request template (`.github/PULL_REQUEST_TEMPLATE.md` in `opencharly/.github`,
 which GitHub fills into every new pull request) is HOP's template (HOP.md section 12) —
 `## Issue`, `## Changes`, `## Verification` — then `## Rulebook compliance`,
-`## Change classification` and `## Filed issues`, the footer line and the trailer block. The
+`## Change classification` and `## Filed issues`, the HOP notice and the trailer block. The
 validator receives the description, the diff, the commit subjects, the threads and the issue
 named in `## Issue` — never a link's target, a run log or a file outside the diff — so every
 claim is backed by output pasted in the description.
@@ -20,9 +20,11 @@ claim is backed by output pasted in the description.
 - **Each trailer on exactly one physical line of at most 72 columns**, never folded: a value
   that wraps ends the block, and git then reads no trailer at all. GitHub word-wraps the
   description it squashes into the commit at 72 columns, so a wider line is split at the merge;
-  `header --trailers`, the `commit-msg` hook and `pr-check` refuse one.
-- **The trailer block is the last paragraph**: nothing follows it, so git reads it as the squash
-  commit's trailers; `header --trailers` writes it, `Assisted-by:` derived.
+  `build`, the `commit-msg` hook and `pr-check` refuse one.
+- **The description is a `PR` message** (HOP.md section 2): `## PR`, a blank line, `From:`, the
+  sections, and the trailer block as its footer, the last paragraph — nothing follows it, so git
+  reads it as the squash commit's trailers. `node scripts/gh/cli.ts build PR --body-file
+  <sections.md>` writes it, `Assisted-by:` derived.
 
 - **The head is known before the push**: `git rev-parse HEAD`. Write the body from the
   committed tree, name that head, then push.
@@ -91,13 +93,14 @@ Each line is a class of BLOCK the validator returns and the author can see first
 
 12. **Run `pr-check`** on the body and the committed tree, and fix every finding it prints: it
     decides the facts above a script can decide — the sections and the lines a section must
-    carry (`- Gate:`, `- Changed path ran live:`, `- Change class:`), the plan conformance map and
+    carry (`- Gate:`, `- Changed path ran live:`, `- Change class:`, and `- Breaking change:`
+    under a `!` subject), HOP's notice before the trailer block, the plan conformance map and
     its citations, the trailer block and its tier, a pasted `diff --stat`, the issue's path
     and the SPIKE's winner, an unanswered `BLOCK`, a `PLAN`'s `Depends on:` lines — and the
     gate reads the same command's result:
 
     ```sh
-    node scripts/gh/cli.ts pr-check --body-file <body.md> --repo <owner>/<repo> --issue <owner>/<repo>#<n> --worktree <worktree>   # before the first push
+    node scripts/gh/cli.ts pr-check --body-file <body.md> --repo <owner>/<repo> --issue <owner>/<repo>#<n> --worktree <worktree> --title "<subject>"   # before the first push
     node scripts/gh/cli.ts pr-check <owner>/<repo>#<pr> --body-file <body.md>                                                      # before every later push
     ```
 

@@ -16,8 +16,8 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 
 ## Rules that never bend
 
-1. **DESIGN first, code second; every edited line is a touch** (AGENTS.md C3): a construct a
-   change edits takes DESIGN's form, landed before that change — never re-spelled, never debt.
+1. **DESIGN first, code second; every edited line is a touch** (AGENTS.md C3): a construct a change
+   edits takes DESIGN's form under its own issue, found or filed, landed first — never debt.
 2. **A change never moves code, config or documentation further from DESIGN.**
 3. **The design is never edited to fit an implementation.** Functionality DESIGN lacks is added
    by an amendment from procedure step 10 — generic, a row of an existing mechanism, its own
@@ -36,9 +36,9 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    retired shape, such as a hand-written `check-*` deployment (DESIGN §16.7) or a retired field.
 8. **Only code the change does not edit is design debt (`basis:debt`)**: filed, never widened, and
    blocking only when the change's own gate is red because of it (C1); a needed feature never is.
-9. **When a grep shows `DESIGN.md` and `DESIGN.cue` contradicting each other, neither wins**: it
-   is a design defect, fixed by its own signed cutover (rules 3 and 4). Where DESIGN names the
-   shape (as §16.7 does for `check-*`), the case is step 8, with no keeper question.
+9. **`DESIGN.md` and `DESIGN.cue` contradicting each other blocks every change that touches it**:
+   neither wins, it is never debt; a design cutover fixes it (step 10, items 2 and 3; C3). A tree
+   that lacks a shape DESIGN does state is no contradiction: step 8, with no keeper question.
 10. **A contract word set is reused only through a construct the design permits.** A plugin
     schema that needs a closed word set the contract owns cites a public definition of the
     contract (`schema.#X`). It never selects an optional field (`schema.#Placement.pull_policy`),
@@ -87,7 +87,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    of the issue's `PLAN` (`/charly-internals:coordination`); the description's `## Rulebook
    compliance` carries it as it reads against the diff. The validator checks it from the design
    itself: C3 in `AGENTS.md` states the obligation, `.agents/agents/pr-validator.md` its procedure.
-7. **Run the design check** when the diff touches a surface it reads:
+7. **Run the design check** when the diff touches a surface it reads; paste its output and rc:
 
    ```sh
    ./charly/bin/charly task design-check      # or: bash scripts/design-check.sh

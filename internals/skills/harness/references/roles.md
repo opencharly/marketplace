@@ -26,8 +26,8 @@ common fallback, and the way a worker loads a skill.
 | Question for the keeper, with choices | the harness's question tool | — | — | — | the `question` tool |
 | Plan | plan mode, as a draft | — | — | — | — |
 | Managed background command | a background shell command; its completion wakes the session | the same | the same | the `hop_watch` tool, in process | `.pi/extensions/watch.ts` runs it and delivers its line as a user turn |
-| Session id for the header | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | `PI_SESSION_ID` (exported to the bash tool; also the session manager) |
-| Header and trailer writer | `node scripts/gh/cli.ts comment` / `header` | the same | the same | the `hop_message` / `hop_header` tools | `node scripts/gh/cli.ts comment` / `header` (the pi branch reads `PI_SESSION_ID`/`PI_MODEL`) |
+| Session id for the footer | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | `PI_SESSION_ID` (exported to the bash tool; also the session manager) |
+| Header, footer and trailer writer | `node scripts/gh/cli.ts comment` / `build` / `header` | the same | the same | the `hop_message` / `hop_build` / `hop_header` tools | `node scripts/gh/cli.ts comment` / `build` / `header` (the pi branch reads `PI_SESSION_ID`/`PI_MODEL`) |
 | Commit trailers | the `commit-msg` git hook (`./charly/bin/charly task hooks`) | the same | the same | the same | the same |
 | Session-start control | the `SessionStart` hook → `session start` | — | — | — | — |
 | Stop control | the `Stop` hook → `session stop` | — | — | — | — |
