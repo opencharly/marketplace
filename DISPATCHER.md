@@ -127,5 +127,5 @@
 | CachyOS images / `cachyos*` / `charly-cachyos` workstation profile / `box/cachyos` submodule | `/charly-vm:cachyos-bootstrap-vm` |
 | Debian images / `debian*` / `box/debian` submodule | `/charly-vm:debian-debootstrap-vm` |
 | Ubuntu images / `ubuntu*` / `box/ubuntu` submodule | `/charly-vm:ubuntu-debootstrap-vm` |
-| `charly update` / `charly vm *` / VM entities in `vm.yml` or `vm:` / Managed `~/.config/charly/ssh_config` fragment / `charly vm create` writes Host stanza | `/charly-vm:vm` |
+| `charly update` / `charly vm *` / VM entities in `vm.yml` or `vm:` / Managed `ssh_config` fragment in the configuration root / `charly vm create` writes Host stanza | `/charly-vm:vm` |
 <!-- END GENERATED SKILL DISPATCHER -->

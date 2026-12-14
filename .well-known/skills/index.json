@@ -338,7 +338,8 @@
     {
       "name": "cloud-init-renderer",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/guest-boot.md"
       ]
     },
     {
