@@ -102,6 +102,7 @@ observed and expected behaviour.
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
+| A failure reports only "fetch failed" or another wrapper's sentence | The wrapper kept the message and dropped the error's `cause` | Fix the wrapper to print the cause first; an RCA without it is a guess |
 | You named one cause and the symptom is still there | Other signatures were live | Step 3: bucket the log; fix and re-measure each one |
 | "Zero failures" right after the fix | The system may have been down | Prove it was up during the window with a separate probe |
 | The test passes on a retry | A race, or a concurrent writer | It is not flaky: take a second observation of the dependency at the same instant |

@@ -17,9 +17,9 @@ filed, when the project's keeper names a label combination to work through, and 
 
 1. **Search the org before you file or start.** An issue that fits your work is taken down its
    path, never duplicated; a second issue is duplicate work.
-2. **An issue's description is HOP's issue template** (HOP.md section 12): the problem
-   statement — what happens and what should, with the observed and expected behaviour — and the
-   footer line, both required; a root cause analysis, a spike and remedies only when you already
+2. **An issue's description is an `ISSUE` message in HOP's issue template** (HOP.md section 12):
+   `## ISSUE` and `From:`, the problem statement — what happens and what should, with the
+   observed and expected behaviour — and the HOP notice, all required; a root cause analysis, a spike and remedies only when you already
    have them, because they count as the filer's `RCA` and `SPIKE` (a Spike section supports
    only when its first line begins with `Supports`). Everything learned after
    filing goes on the thread.
@@ -69,11 +69,12 @@ filed, when the project's keeper names a label combination to work through, and 
 
    Then set the optional axes the issue owes (`references/optional-axes.md`).
 
-   `--dry-run` prints the description and the labels first. The wrapper writes the template's
-   sections, the footer line and your trailer block, and posts the axes and every `--requires`
+   `--dry-run` prints the description and the labels first. The wrapper writes an `ISSUE`
+   message: `## ISSUE` and `From:`, the template's sections, the HOP notice and your trailer
+   block as its footer, and posts the axes and every `--requires`
    value as labels; it refuses a label the repo lacks, because GitHub would create it. A person
    files the same template through the org's issue form and picks the labels; the label audit
-   applies them and rewrites the body into the template. Then take the issue down its path.
+   applies them and rewrites the body into the template, an `ISSUE` message from the filer. Then take the issue down its path.
 4. **Reference it from the PR**: `Closes <owner>/<repo>#<n>` as plain text in the description's
    `## Issue`. A reference inside backticks is code to GitHub and closes nothing.
 5. **Close it after the merge** — step 2 of close-out (`/charly-internals:git-workflow`). The tag

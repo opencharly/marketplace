@@ -52,7 +52,8 @@ and whenever you must decide where a new fact belongs.
    | what a thing is and where to go next | its `README.md` | a person who has never opened the source |
    | what to say about charly, and which word names whom or what | the umbrella `GUIDANCE.md` | whoever explains charly |
    | how to use the product | the docs site sources | a user |
-   | what must be true of the architecture | `DESIGN.md` / `DESIGN.cue` | a designer |
+   | the wireframe and schema of the architecture, never how it is implemented | `DESIGN.md` / `DESIGN.cue` | a designer |
+   | how a module is built: code rules, generators, gates, tooling | the rulebook or the owning skill | an agent doing it |
    | why something changed, what it replaced, the incident | the PR body | a historian |
    | what a tool's flags and outputs are | the tool's `--help` | whoever runs it |
 
@@ -65,7 +66,7 @@ and whenever you must decide where a new fact belongs.
    artefact").
 4. **Scan the added lines.** Before a push that adds or rewrites prose, read the lines the diff
    ADDS for the vocabulary history and identifiers leave behind — a history word and an issue or
-   PR number are D-CODE-4 findings there, and a phrase carried through a rewrite is an added line
+   PR number are present-state findings there, and a phrase carried through a rewrite is an added line
    like any other. A scan whose own pattern line is in the diff hits itself: drop that line first,
    and read whatever else it prints:
 

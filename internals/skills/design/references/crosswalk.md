@@ -10,12 +10,10 @@ document, and this file copies neither.
 
 | C-rule (`AGENTS.md`) | DESIGN law / requirement | The shared obligation |
 |---|---|---|
-| C4 — no duplication | D-LAW-1 (one concept, one name, one form), D-CODE-3 | one implementation and one spelling per concept; extract on the second occurrence |
-| C5 — no workarounds | D-LAW-5 (fail loud at the source), D-CODE-1 | no sleep, retry, hidden default, degrade path or suppressed error |
-| C6 — delete legacy completely | D-LAW-2 (nothing dead), D-CODE-2 | a replaced mechanism is deleted in the change that replaces it |
-| C9 — live or skip | D-CODE-5 | a live boundary is tested against the real service, or skipped visibly |
-| SDD — CUE before code | D-LAW-4 (schema first), D-SCH-1, DESIGN §10 and §13 | every shape is one CUE definition, and Go is generated from it |
+| C4 — no duplication | D-LAW-1 (one concept, one name, one form) | one implementation and one spelling per concept; extract on the second occurrence |
+| C5 — no workarounds | D-LAW-5 (fail loud at the source) | no sleep, retry, hidden default, degrade path or suppressed error |
+| C6 — delete legacy completely | D-LAW-2 (nothing dead) | a replaced mechanism is deleted in the change that replaces it |
+| SDD — CUE before code | D-LAW-4 (schema first), D-SCH-1, DESIGN §10 | every shape is one CUE definition |
 | Clean Architecture — core is a plugin host | D-LAW-3, D-LAW-8, DESIGN §3.1 | concrete kinds, verbs and capabilities live in plugins, as rows of a mechanism |
-| Repo classes and naming | DESIGN §24 (D-REPO-1..3) | a repository is a unit of ownership and release, and one concept's plugin lives in one repository |
-| Present state only | D-CODE-4 | comments and docs describe the present code; history lives in the PR body, which the squash commit on `main` carries |
+| Repo classes and naming | D-LAW-10, DESIGN §24 (D-REPO-1..3) | a repository is a unit of ownership and release, and one word's plugin lives in `plugin-<word>` |
 | C8 — prove behaviour | D-PAT-4 | every rule is enforced by the schema with a negative case, or indexed in DESIGN §12.4 with its proof |

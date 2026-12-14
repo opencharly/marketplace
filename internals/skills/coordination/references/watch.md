@@ -56,11 +56,11 @@ harness's monitor.
 | `MERGE … BEHIND` / `DIRTY` | Take the base in as ONE local act: merge, re-gate, re-key the description, push once |
 | `MERGE … auto-merge DISARMED` | Read the pull request and its checks: something removed the arm |
 | `CHECKS` | Read the failing run in full; fix it, or RCA it if it is not your change's |
-| `ASK` | Answer it within T — `ANSWER --to <asker>`, or the verb it calls for |
-| `RELEASE` | An issue is offered to you: `CLAIM` it, or `ANSWER --to <owner>` to decline, within T |
-| `CLAIMABLE` | Your `ASK` to a quiet owner went unanswered for T (2T for another agent's): a `CLAIM` is valid now |
+| `ASK` | Answer it within Time — `ANSWER --to <asker>`, or the verb it calls for |
+| `RELEASE` | An issue is offered to you: `CLAIM` it, or `ANSWER --to <owner>` to decline, within Time |
+| `CLAIMABLE` | Your `ASK takeover <utc>` to a quiet owner went unanswered until its stated time: your `CLAIM` is valid now |
 | `JOINED` | An owned thread was missing from the set read at arm: read it in full — it may already hold a verdict — then re-arm |
-| `LAPSED` | Your `RELEASE` went unanswered for T: the issue is unowned; nothing to post |
+| `LAPSED` | Your `RELEASE` went unanswered for Time: the issue is unowned; nothing to post |
 | `COMMENT` | Read the message and its thread in full before any other work; it obliges you only if it is addressed `To:` you |
 | `LANDING` | A `PASS` that does not merge: on a merge-queue repository enqueue it; otherwise one empty re-trigger commit, the description re-keyed to it |
 | `TIMEOUT` | Your own deadline passed: act on it |
