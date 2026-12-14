@@ -464,7 +464,6 @@ charly-marketplace:
             # a direct pin at the tag each repo's own merge minted.
             - '@github.com/opencharly/plugin-record:v2026.346.1156'
             - '@github.com/opencharly/plugin-spice:v2026.346.1157'
-            - '@github.com/opencharly/plugin-generate-podcast/candy/plugin-generate-podcast:v2026.346.0942'
             # The KDE desktop line, restored after umbrella#1295 retired it and the operator's
             # 2026-11-26 decision kept building on it — plus the new pod that carries the full CDP
             # surface. `kde-nested`'s skill rides pod-kde-vnc's closure (its session candy requires
