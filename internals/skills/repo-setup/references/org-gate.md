@@ -23,6 +23,24 @@
 - `verify` fails, naming the repo, when a fork is missing from ruleset B or a repo lacks the
   settings.
 
+## The checks before the model
+
+The required workflow runs a repository's deterministic checks first; no model reads a change one
+of them refuses. `ci/classes.yml` (read from `main`, never from the pull request) puts a
+repository in exactly one class:
+
+| Class | Repositories | Checks |
+|---|---|---|
+| plugin, package | `plugin-`, `charly-`, `pkg-` | `go`, `config` |
+| config-only | `layer-`, `pod-`, `distro-`, `vm-`, `box-`, `cloud-` | `config` |
+| core, product | the names the file lists, as in `ORG.md` | `go`, `config` |
+| fork | GitHub's fork flag | none: a fork runs its upstream's workflows |
+
+`go` is build, vet, gofmt and test of every Go module outside `testdata/`. `config` is
+`charly box validate`, then the `ci` task where `charly.yml` declares one. A check runs where its
+subject exists. Every repository also runs the retired-name sweep, the description contract and
+its declared golangci-lint.
+
 ## The landing chain
 
 1. A pull request is opened or pushed → the required workflow runs in the target repo, calls
@@ -38,9 +56,7 @@
    `candy/<repo>/v0.<YYYYDDD>.<HHMM>` (`plugin-gh`'s module is at the root, so it does not). Each
    run tags every untagged merge of the last 24 hours (`SWEEP_WINDOW_HOURS`), so a merge-queue
    batch is tagged by its one run, and a merge without a tag after its run finished is a finding.
-4. The org's stalled-merge detector comments on a pull request that is armed and not merging;
-   the comment names the remedy, and the author's watcher wakes on it.
-5. In a repository that carries the `merge queue` ruleset, the armed request puts the PR in the
+4. In a repository that carries the `merge queue` ruleset, the armed request puts the PR in the
    queue, which runs the required workflow on its own head (a `merge_group` run): the deterministic
    checks on the merged tree, then `certify`, which calls no model and passes only when the latest
    verdict is the gate's `PASS` for the head and the description. A queue entry is its own concurrency subject: the required workflow's group is
@@ -52,24 +68,15 @@
 ## A caller may not grant less than a job of the reusable declares
 
 GitHub compares the reusable's **declared** permissions with the caller's grant when the run
-starts, never the API calls its jobs make. A called job declaring one scope above what the calling
-job grants fails the WHOLE run at startup: zero jobs, no `validate / validate`, and nothing in the
-org can merge. The caller's grant is therefore a floor, and the reusable's job declarations set it.
+starts, never the API calls its jobs make. One scope above the grant fails the WHOLE run at
+startup: zero jobs, no `validate / validate`, and nothing in the org can merge. The ruleset reads
+the required workflow from `main`, so a pull request that lowers a grant is still judged by the
+old caller, and only the next pull request finds out.
 
-The failure is invisible before it is total, for one structural reason: the ruleset reads the
-required workflow from `main`, so a pull request that changes the caller is still judged by the
-caller already on `main`. A grant lowered below a declaration reaches `main` unexercised, and only
-the next pull request anywhere finds out.
-
-`opencharly/.github` `scripts/check-caller-permissions.py` holds it pre-merge: it resolves every
-same-repo `uses:` and fails when a called job, or the top-level block it inherits, declares a scope
-above the calling job's grant. `workflow-checks` runs it and its `--self-test`. Lower a grant and
-the reusable's matching declaration in the SAME change, so the check is never the only thing
-standing between `main` and a dead gate.
-
-When the gate is already down, the way back is not a permission grant: restore the caller's grant
-first (it is the state that ran green before), and reduce both surfaces afterwards with their own
-live proof.
+`scripts/check-caller-permissions.py` in `opencharly/.github` holds it before the merge, run by
+`workflow-checks`. Lower a grant and the reusable's matching declaration in the same change. When
+the gate is already down, restore the caller's grant first, then reduce both surfaces with their
+own live proof.
 
 ## Changing what the validator enforces
 
@@ -193,10 +200,3 @@ decision; `.github`'s `scripts/setup-go-cache_test.sh` checks it.
 | a vendored upstream on a non-`main` default branch | `pixelflux` | consumed as a pin, not a landing target |
 | an artifact-branch sink | `omarchy-eval-artifacts` | a branch that receives published output |
 | an archived repo | — | read-only: GitHub accepts no push and no pull request |
-
-## Labels
-
-The taxonomy, the issue form, the sync and audit workflows and their tests live in
-`opencharly/.github`; a repository ships no label configuration. The bootstrap provisions the
-labels, and the daily audit reports a missing axis, two values on one axis, and unknown or
-retired labels. The label rules themselves: `/charly-internals:issues`.

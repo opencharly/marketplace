@@ -38,27 +38,24 @@ gate is red for an infrastructure reason and cannot judge its own repair.
 7. **In the umbrella, the gitlink and its branch land in one commit.**
 8. **A repo ships a README to the standard, and an `AGENTS.md` only for rules of its own**
    (`/charly-internals:guidance`).
-9. **A repo's own CI selects the org runner variable, never a hardcoded label.** Every
-   `runs-on` in a repo's own workflow is `${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}`, so the
-   job runs on the org's fleet when that variable is set and falls back to a hosted runner when
-   it is not; a hardcoded fleet label loses the fallback. A native-ARM job keeps its own GitHub
-   ARM runner, because the fleet is x86. An action's version pin is a policy too: a
-   major-version tag is the future-proof default (it follows the action's own fixes) unless the
-   repository runs the org's action-runtime pin control, which requires the full SHA; a lint
-   finding about `unpinned-uses` is a reason to decide the repo's policy, never to hard-pin a
-   change as a drive-by (`references/org-gate.md`, "Action versioning").
-   A repo's CI lints every shell script it ships, not only its workflows: a workflow lint
-   (jactionlint with shellcheck) reads the `run:` blocks and never a script file, so its
-   scripts take their own step with the same pinned shellcheck at `-S warning`.
-   **A job on the fleet runs on a long-lived machine that several runners share**, so it
-   carries what a throwaway hosted runner never needed:
+9. **The org decides a repository's pull-request checks; a repository adds no pull-request CI of
+   its own.** `ci/classes.yml` in `opencharly/.github` classes a repository by its name, and the
+   required validator runs that class's checks before the model (`references/org-gate.md`, "The
+   checks before the model"); a name no class matches fails the gate. A repository's one addition
+   is the `ci` task its `charly.yml` declares, which the `config` check runs.
+   **A job in a workflow a repository does carry** — a release, an image build, a step the gate
+   does not run — runs on a long-lived fleet machine that several runners share:
+   - `runs-on` is `${{ vars.CI_RUNNER_LABEL || 'ubuntu-latest' }}`, never a hardcoded label; a
+     native-ARM job keeps a GitHub ARM runner, because the fleet is x86;
    - a job `pull_request` reaches keeps fork code off the fleet:
      `${{ (github.event.pull_request.head.repo.fork == true) && 'ubuntu-latest' || (vars.CI_RUNNER_LABEL || 'ubuntu-latest') }}`;
-   - every scratch path is under `$RUNNER_TEMP`, never a fixed `/tmp` path another job also writes;
-   - a toolchain the hosted image carried is set up by the job (the fleet ships no Go);
-   - a step that searches the workflow file for a line anchors the pattern to that line
-     (`^    runs-on: …`), because an unanchored fixed string also matches the step's own command
-     and can never fail.
+   - every scratch path is under `$RUNNER_TEMP`, never a fixed `/tmp` path another job writes;
+   - the job sets up the toolchain it needs (the fleet ships no Go);
+   - a step that searches the workflow file anchors the pattern to that line (`^    runs-on: …`),
+     because an unanchored fixed string also matches the step's own command;
+   - an action's version pin is a decided policy (`references/org-gate.md`, "Action
+     versioning"), and a shipped shell script takes its own `shellcheck -S warning` step, because
+     a workflow lint reads only the `run:` blocks.
 10. **Extracting per-repo CI into a shared callee starts by enumerating every caller's
     dispatch inputs.** A capability one caller exposes through `workflow_dispatch` — a repair
     flag, a release override — is not boilerplate: the callee declares it as a `workflow_call`
@@ -127,6 +124,7 @@ bootstrap commands are that section of `references/org-gate.md`. A runner-config
 | "Cannot create ref due to creations being restricted" | `main` was pushed or initialised directly | Steps 3 and 4 |
 | A repo merges and never gets a tag | It has no canonical `tag-on-merge` caller, or its copy is stale | The reconciler's report names it; add the template by a pull request to that repo (procedure step 4); for a new repo, the bootstrap installs it. Never hand-write or hand-edit the file |
 | Every repo's `tag-on-merge` run is `startup_failure` and merged PRs stop getting tags | The installed caller grants less than a job of the reusable declares, or names the reusable differently — the copy is stale against the template | The template in `opencharly/.github` is the owner: fix the shape there first, then replace each copy the reconciler reports in its `targets` and `forks` scopes by a pull request carrying the new template; never hand-edit a repo's copy |
+| The gate fails naming a repository that belongs to no class | Its name matches no prefix or list of `ci/classes.yml` | Rename it to its class, or add it to a named list in `opencharly/.github` when `ORG.md` lists it as core or product |
 | No `validate / validate` on a new repo's pull requests | The repository settings are missing | Step 5 |
 | An approved pull request shows a failed check | Auto-merge is disabled in the repo | Step 5 |
 | `verify`: the new path is `unpinned` | `git submodule add` writes no branch | Step 7's second command, in the same commit |
@@ -142,6 +140,6 @@ bootstrap commands are that section of `references/org-gate.md`. A runner-config
 
 ## References
 
-- `references/org-gate.md` — what the org configures by itself: the rulesets, the landing
-  chain, forks, what stays outside the gate, when the gate cannot judge its own repair, action
+- `references/org-gate.md` — what the org configures by itself: the rulesets, the checks
+  before the model, the landing chain, forks, what stays outside the gate, when the gate cannot judge its own repair, action
   versioning, and the fleet's module egress.

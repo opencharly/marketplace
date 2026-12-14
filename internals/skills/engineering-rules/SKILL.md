@@ -41,7 +41,7 @@ to add something, copy something, wait for something, or reach around a tool.
    and says how in the PR body. "It works" is not done.
 9. **A rule that does not pay for itself is a defect.** RCA it and fix it in the open; never
    route around it.
-10. **Secure the boundary, not the toolset.** People and agents get the full `charly` CLI inside
+10. **Secure the boundary, not the toolset.** Every mind gets the full `charly` CLI inside
     rootless containers, isolated VMs, encrypted volumes and disposable targets; a wrong
     disposable candybox is rebuilt from its recipe, never patched in place.
 

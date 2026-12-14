@@ -16,8 +16,9 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 
 ## Rules that never bend
 
-1. **DESIGN first, code second; every edited line is a touch** (AGENTS.md C3): a construct a change
-   edits takes DESIGN's form under its own issue, found or filed, landed first — never debt.
+1. **DESIGN on `main` first, code second** (AGENTS.md C3): every change is checked against `DESIGN.md`
+   on `main`; a DESIGN change merges before any code that needs it is written or planned on it; all
+   new code and every construct a change edits take the latest DESIGN's form — never debt.
 2. **A change never moves code, config or documentation further from DESIGN.**
 3. **The design is never edited to fit an implementation.** Functionality DESIGN lacks is added
    by an amendment from procedure step 10 — generic, a row of an existing mechanism, its own
@@ -86,10 +87,8 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    cites that path's row and its `guideline` D-id; a new instance of a listed path (a second
    hypervisor, `a new driver row`, D-DRV-1) edits no ledger and needs no sign-off. A path the
    ledger does not list is a `design/` change: step 10 and rule 4's sign-off.
-6. **Implement**, then read the same map back against the diff before the push. The map is part
-   of the issue's `PLAN` (`/charly-internals:coordination`); the description's `## Rulebook
-   compliance` carries it as it reads against the diff. The validator checks it from the design
-   itself: C3 in `AGENTS.md` states the obligation, `.agents/agents/pr-validator.md` its procedure.
+6. **Implement**, then read the map in the issue's `PLAN` back against the diff before the push;
+   the description's `## Rulebook compliance` carries it as it reads against the diff.
 7. **Run the design check** when the diff touches a surface it reads; paste its output and rc:
 
    ```sh
@@ -109,9 +108,8 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
       before the next one moves (`/charly-internals:git-workflow`, producer-first order).
    5. Resume the work that needed it, on the shape DESIGN gives. Work that does not depend on
       the feature continues meanwhile; nothing is authored in the old shape in between.
-9. **A capability's retirement sweeps its schema fields.** Find the fields only its reader used;
-   a reader-less field is dead schema: deleted with its vocabulary and regenerated types, its
-   authored values dropped by a migrate row, with a test that the retired field is rejected.
+9. **A capability's retirement sweeps its schema fields**: a field only its reader used is deleted
+   with its vocabulary and types, a migrate row drops its values, a test rejects it.
 10. **Functionality the work needs and DESIGN lacks** becomes an amendment, before any code:
     1. Name the mechanism (§1.1) it extends and the patterns it builds on; shape it for every
        instance it will serve, not the one at hand, and judge it by P1–P4 (step 2).
@@ -140,15 +138,14 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 | The work needs a feature DESIGN specifies and the code lacks | The tree is behind the design | Procedure step 8; never a stand-in, never "out of scope" |
 | A comment, skill or bed shows a shape DESIGN retires | Older evidence | Follow DESIGN; fix the text or file it (`/charly-internals:issues`) |
 | No requirement governs the planned change | The plan reaches for a new mechanism | Find the existing mechanism's row; redesign to it |
-| The plan only works if DESIGN changes | DESIGN lacks the functionality | Step 10: the generic amendment, its own signed cutover, landed first; never a one-off, never inside the implementation PR |
+| The plan only works if DESIGN changes | DESIGN lacks the functionality | Step 10: the generic amendment (`type:decision`, `basis:request`), its own signed cutover, landed first; never a one-off, never inside the implementation PR |
+| Code is planned, claimed or written on a DESIGN change still in review | The open amendment was read as if it were `main` | Stop: plan on `DESIGN.md` on `main`, and start the code only after the amendment merges |
 | The body linter refuses the map | A disposition outside the two, a debt row with no issue, or a missing winning candidate | Fix the map; file the debt and list it under `## Filed issues` |
 | The diff edits `DESIGN.md` and the map claims conformance | One change cannot both edit the design and conform to it | Split: the design change is its own signed-off cutover |
 | The design check fails on prose against schema | A disagreement inside the design | A design defect: a question for the keeper, then its own cutover |
-| The pre-push gate cannot read a pinned module | The module's commit is not in the local store | `/charly-internals:umbrella`: materialize the paths it names |
 | A toolchain upgrade, a rename or another mechanical edit forces a change to a construct that diverges from DESIGN | The edit is a touch, and the construct's DESIGN form is not implemented yet | Procedure step 8 first: implement the construct to DESIGN, producer-first, merged; the change that needed the edit waits for it — or, when DESIGN's form needs the new toolchain, both land in one leg (AGENTS.md *The change chain*). Never re-spell the old form, never file it as debt |
 | A reviewer finds code that contradicts a D-id you did not touch | Design debt | File it `basis:debt` — a filed deferral, not a live contradiction (`/charly-internals:issues`) |
 | A DESIGN-cited defect is observed with a wrong output | A live defect, not debt | `basis:behavior`; the D-id is named in the issue's text |
-| The change itself must amend DESIGN | A design decision | `type:decision` + `basis:request`, its own signed-off cutover |
 
 ## References
 
