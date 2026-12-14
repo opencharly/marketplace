@@ -1,6 +1,6 @@
 # OpenCharly Marketplace
 
-Claude Code, Codex, and pi plugins for OpenCharly — the Agentic DevOps Factory for you and your hive.
+Skills, agents and plugins for OpenCharly, for every supported agent harness — the hive coding tool for you and your agents.
 
 This repository IS the marketplace: plugin families live at the repo root
 (`<family>/skills/…`, `<family>/agents/…`, per-family manifests), alongside the harness

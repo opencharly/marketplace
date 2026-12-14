@@ -16,7 +16,7 @@ charly-marketplace:
             # referenced here … resolved to unknown candy" — described the pre-cutover SUBPATH
             # form's refusal and an older candy-resolution failure. Both are answered: the
             # subpath form stays refused by design, and the repo-root ref is now admitted.
-            - '@github.com/opencharly/pod-charly-hooks:v2026.341.1801'
+            - '@github.com/opencharly/pod-charly-hooks:v2026.348.1030'
             # layer-charly owns the `charly` skill (family tools). It had NO direct pin here,
             # so that skill was published from whatever tag a SIBLING pin's closure happened
             # to name — the hazard this list's own rule names ("a source reachable ONLY
