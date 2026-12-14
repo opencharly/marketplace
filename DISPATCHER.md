@@ -66,7 +66,7 @@
 | `external_builder: mise` / the `mise:` plan-step verb / provisioning the mise dev-tool manager into an image | `/charly-image:mise` |
 | Running a check bed: launching it, a long run, several beds at once, a failure only under load | `/charly-internals:bed-runs` |
 | OCI labels / capabilities contract | `/charly-internals:capabilities` |
-| Any HOP message on an issue or a pull request — RCA, SPIKE, PLAN, CLAIM, RELEASE, DONE, PASS, BLOCK, ASK, ANSWER — a hand-over, a quiet owner, an approval / Arming or re-arming the one watcher (`node scripts/gh/cli.ts watch --owned`) / what is due (`due`) / the header fields, the trailer block and the commit-msg hook | `/charly-internals:coordination` |
+| Any HOP message on an issue or a pull request — RCA, SPIKE, PLAN, CLAIM, RELEASE, DONE, PASS, BLOCK, ASK, ANSWER — a hand-over, a quiet owner, an approval / Arming or re-arming the one watcher (`node scripts/gh/cli.ts watch --owned`) / what is due (`due`) / the header and footer fields, the trailer block and the commit-msg hook | `/charly-internals:coordination` |
 | A hard cutover: a rename, a removal, a reshape, a move between repos | `/charly-internals:cutover-policy` |
 | Delegating to a worker or a team: the brief, ownership, stopping what you started | `/charly-internals:delegation` |
 | Adding or reshaping a field / shape / kind / verb / capability / mechanism — read the governing DESIGN.md row and DESIGN.cue first (C3) / A spike round has named its winning candidate and the first implementation edit has not happened — the C3 plan conformance pass / Editing `DESIGN.md` / `DESIGN.cue` / `design/` / citing a `D-<AREA>-<n>` requirement / `charly task design-check` | `/charly-internals:design` |
@@ -87,7 +87,7 @@
 | Authoring a plugin (a candy with a `plugin:` block) / builtin vs out-of-tree plugin / per-plugin `.cue` schema (single source → `gengotypes` for dev + schema-over-`Describe` RPC at runtime) / the plugin SDK (`github.com/opencharly/sdk`, the proxy-resolved contract module — no submodule) / `sdk/**` / a compiled-in plugin candy (`compiled_plugins:`) or host-coupled kit candy / an external plugin module / Editing `spec/schema/*.cue` / `charly task cue-gen` / `cue exp gengotypes` / generated `cue_types_gen.go` / Schema Driven Design (SDD) / a schema spike | `/charly-internals:plugin` |
 | A new repository in the org, its settings and its gate / a subrepo `AGENTS.md` | `/charly-internals:repo-setup` |
 | C1 — any unexpected failure, error, warning, anomaly, or doc-vs-reality divergence, before any remediation | `/charly-internals:root-cause-analyzer` |
-| Starting, resuming or ending a session: the factory loop's states, when a session may wait or stop, how to ask the keeper, command hygiene, memory / A gate refuses an action the plan needs: RCA it and ask the keeper for the permission | `/charly-internals:session` |
+| Starting, resuming or ending a session: the work loop's states, when a session may wait or stop, how to ask the keeper, command hygiene, memory / A gate refuses an action the plan needs: RCA it and ask the keeper for the permission | `/charly-internals:session` |
 | An RCA named a cause and a fix is about to be implemented / a plan rests on a high-risk assumption (C2) | `/charly-internals:spike` |
 | Working in the umbrella checkout: worktrees, the working set, pins, a pin wave (`charly task ff` → `init` → `verify`) | `/charly-internals:umbrella` |
 | `charly update` / `charly vm *` / VM entities in `vm.yml` or `vm:` | `/charly-internals:vm-deploy-target` |

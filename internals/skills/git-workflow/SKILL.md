@@ -37,8 +37,8 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 8. **A `BEHIND` branch takes the base in as ONE local act**: merge, re-gate the merged tree,
    re-key the body, push once. Never `gh pr update-branch`, never a rebase. A repository that
    carries the `merge queue` ruleset needs no such act: the queue merges against the current base,
-   and a PASS there also ENQUEUES the PR (`enqueuePullRequest` — auto-merge alone does not enter
-   the queue) so the required checks run on the queue head (a `merge_group` run). On such a
+   and the armed request puts the PR in the queue, where the deterministic checks run on the queue
+   head (a `merge_group` run) and the gate certifies the `PASS` without a model. On such a
    repository the arm job arms the request and the QUEUE performs the merge with its own
    configured method, so the request's reported `mergeMethod` reads `MERGE`; the method that
    governs a squash landing is the queue's configuration, not the request's reported method, and

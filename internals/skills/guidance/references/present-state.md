@@ -60,7 +60,7 @@ A statement the tree contradicts is a violation of this rule, wherever it stands
 ## Where history goes
 
 The PR body: what changed, why, what it replaced, the incident and its evidence, the numbers
-measured. The squash commit on `main` carries it, at its merge tag (D-CODE-4). An issue carries
+measured. The squash commit on `main` carries it, at its merge tag. An issue carries
 the RCA that led to it. Nothing in `git log` is guidance, and nobody is asked to read it to do
 their work.
 

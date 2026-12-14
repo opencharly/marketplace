@@ -18,7 +18,7 @@ gate is red for an infrastructure reason and cannot judge its own repair.
 
 1. **The name carries the class, and the class decides what the repo may hold** (DESIGN §24).
    Bare names are for core and contract repos and appliances only; everything else takes its
-   prefix — `distro-`, `charly-`/`pkg-`, `layer-`, `plugin-`, `pod-`, `vm-`, `box-`, `cloud-` —
+   prefix — `distro-`, `charly-`/`pkg-`, `layer-`, `plugin-`, `pod-`, `vm-`, `box-`, `cloud-`, `assets-` —
    and a product family is a `layer-<family>` repo.
 2. **One owner per behaviour.** Every other repo references the owner; none copies it.
 3. **A repo holds what its name promises, with its skills beside it.** A repo whose only
@@ -138,7 +138,7 @@ bootstrap commands are that section of `references/org-gate.md`. A runner-config
 | Every pull request's `validate / validate` is `INCONCLUSIVE` and the log carries `welded plugin …: go build … exit status 1` / `go.mod requires go >=` | The engine host-built a plugin with the job's Go, so `Ensure charly` did not supply the release's plugin bundle | "When the gate cannot judge its own repair": `Ensure charly` must always fetch the release binary and bundle (a bundle without `plugin-review` is INFRA), the `ensure-charly` control must fail on the broken text, bootstrap with the repo-scoped emergency `CHARLY_VERSION`, merge, delete |
 | shellcheck reports SC2337 on `cmd \| grep -q PATTERN` in a workflow step or a script | Under `pipefail`, `grep -q` exits at the first match, the writer can die of SIGPIPE, and the pipeline then reports the writer's failure for a line that matched | Read the command through `grep -q PATTERN < <(cmd)`, or `grep -q PATTERN <<<"$(cmd)"` for a short output; never `\|\| true` |
 | The lint step fails on every module root with `file requires newer Go version` or `could not import strings`, while the code is unchanged | The linter binary was built with an older Go than the toolchain it lints, so it cannot read that toolchain's standard library | Move the linter pin forward to a release built with that Go — `golangci-lint version` prints the Go it was built with: in the same change as the toolchain pin, or, when the toolchain pin has already moved alone, as the next change. Never move the toolchain back |
-| A merge has no tag minutes later | The tag job runs on `pull_request: closed (merged)`; a missed trigger is caught by the scheduled sweep over the last 24h | Not a finding inside the sweep window; file it after that |
+| A merge has no tag after its `push` tag run finished | The run failed, or the repository has no caller on the branch that merged | Read the run of the `push`: it is red at its own merge; RCA it. A queued run waits for the repository's one tagging run at a time |
 
 ## References
 

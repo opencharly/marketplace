@@ -16,8 +16,8 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 
 ## Rules that never bend
 
-1. **DESIGN first, code second; every edited line is a touch** (AGENTS.md C3): a construct a
-   change edits takes DESIGN's form, landed before that change — never re-spelled, never debt.
+1. **DESIGN first, code second; every edited line is a touch** (AGENTS.md C3): a construct a change
+   edits takes DESIGN's form under its own issue, found or filed, landed first — never debt.
 2. **A change never moves code, config or documentation further from DESIGN.**
 3. **The design is never edited to fit an implementation.** Functionality DESIGN lacks is added
    by an amendment from procedure step 10 — generic, a row of an existing mechanism, its own
@@ -36,16 +36,19 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    retired shape, such as a hand-written `check-*` deployment (DESIGN §16.7) or a retired field.
 8. **Only code the change does not edit is design debt (`basis:debt`)**: filed, never widened, and
    blocking only when the change's own gate is red because of it (C1); a needed feature never is.
-9. **When a grep shows `DESIGN.md` and `DESIGN.cue` contradicting each other, neither wins**: it
-   is a design defect, fixed by its own signed cutover (rules 3 and 4). Where DESIGN names the
-   shape (as §16.7 does for `check-*`), the case is step 8, with no keeper question.
+9. **`DESIGN.md` and `DESIGN.cue` contradicting each other blocks every change that touches it**:
+   neither wins, it is never debt; a design cutover fixes it (step 10, items 2 and 3; C3). A tree
+   that lacks a shape DESIGN does state is no contradiction: step 8, with no keeper question.
 10. **A contract word set is reused only through a construct the design permits.** A plugin
     schema that needs a closed word set the contract owns cites a public definition of the
     contract (`schema.#X`). It never selects an optional field (`schema.#Placement.pull_policy`),
     which leaves the citing field open to any value or closed to the words it should accept, and
-    never uses a public alias of a private table, which D-LAW-1 and D-MOD-2 forbid. A test that
+    never uses a public alias of a private table, which D-LAW-1 forbids. A test that
     accepts the words and refuses a word outside them proves the reuse. Where no public
     definition exists, DESIGN lacks one (procedure step 10), never a reason for a second table.
+11. **DESIGN states the wireframe and the schema only** (D-LAW-9). A sentence that names a package,
+    a library, a code rule, a generator, a script, a gate or a test belongs in the rulebook or a
+    skill; an amendment never adds one. A word it adds is served by `plugin-<word>` (D-LAW-10).
 
 ## The procedure
 
@@ -60,7 +63,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    authored, P4 no foreign concept. A proposal that needs an exception is redesigned.
 3. **Run the plan conformance pass**: one row per planned change — each field, shape, kind, verb, capability,
    mechanism, dependency, config key and emitted artifact — with the requirement that governs it and the
-   sentence it satisfies. Code, tooling included, also takes a row for each of D-CODE-1, D-CODE-4 and D-CODE-5.
+   sentence it satisfies.
 
    ```
    ### Plan conformance
@@ -78,7 +81,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 4. **A row with no governing requirement stops the pass.** Either the change is a row of a
    mechanism the design already has — find it and cite it — or it is redesigned. If neither
    works, DESIGN lacks the functionality: procedure step 10.
-5. **A capability enters by a path `design/dulling-admission.tsv` lists** (DESIGN A.8: one row
+5. **A capability enters by a path `design/dulling-admission.tsv` lists** (design/checks.md A.8: one row
    per path — a kind, a verb, an operation, a driver row, a capability type, a stage). The map
    cites that path's row and its `guideline` D-id; a new instance of a listed path (a second
    hypervisor, `a new driver row`, D-DRV-1) edits no ledger and needs no sign-off. A path the
@@ -87,7 +90,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    of the issue's `PLAN` (`/charly-internals:coordination`); the description's `## Rulebook
    compliance` carries it as it reads against the diff. The validator checks it from the design
    itself: C3 in `AGENTS.md` states the obligation, `.agents/agents/pr-validator.md` its procedure.
-7. **Run the design check** when the diff touches a surface it reads:
+7. **Run the design check** when the diff touches a surface it reads; paste its output and rc:
 
    ```sh
    ./charly/bin/charly task design-check      # or: bash scripts/design-check.sh
@@ -112,7 +115,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 10. **Functionality the work needs and DESIGN lacks** becomes an amendment, before any code:
     1. Name the mechanism (§1.1) it extends and the patterns it builds on; shape it for every
        instance it will serve, not the one at hand, and judge it by P1–P4 (step 2).
-    2. Make it its own cutover in DESIGN A.6's order (an RFC first when the call is contested) —
+    2. Make it its own cutover in design/checks.md A.6's order (an RFC first when the call is contested) —
        `DESIGN.cue`, examples and negatives, prose, a `design/dulling-admission.tsv` row for a new
        entry path, the design check — its plan conformance block `Design change — <reason>`.
     3. Ask the keeper for the approval at once (`/charly-internals:coordination`, the keeper's approval)

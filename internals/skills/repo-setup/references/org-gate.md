@@ -28,22 +28,22 @@
 1. A pull request is opened or pushed → the required workflow runs in the target repo, calls
    the reusable `pr-validator.yml`, and produces `validate / validate`.
 2. On a PASS the same workflow enables native auto-merge, squash.
-3. After the merge the repo's `tag-on-merge` caller invokes the org's reusable workflow, which
-   tags the merge commit `v<YYYY.DDD.HHMM>`. Every repo's squash settings make that commit carry
+3. The merge is a `push` to the default branch, on which the repo's `tag-on-merge` caller invokes
+   the org's reusable workflow, one run per repository at a time. It tags the merge commit `v<YYYY.DDD.HHMM>`. Every repo's squash settings make that commit carry
    the PR title and body (`squash_merge_commit_title=PR_TITLE`, `…_message=PR_BODY`, set by
    `scripts/org-ruleset.sh`); nothing is written to `main` after the merge.
    The Go-module repos — `sdk`, `spec`, `plugin-gh`, root modules with an external Go-module
    consumer — are tagged in Go's form `v0.<YYYYDDD>.<HHMM>`; every other repo gets the plain
    `v<YYYY>.<DDD>.<HHMM>`. A `plugin-` repo whose module is a SUBDIRECTORY additionally gets
-   `candy/<repo>/v0.<YYYYDDD>.<HHMM>` (`plugin-gh`'s module is at the root, so it does not). A
-   trigger that does not fire is caught by the scheduled sweep over the last 24 hours
-   (`SWEEP_WINDOW_HOURS`), so a tag missing inside that window is not a finding; one missing
-   after it is.
+   `candy/<repo>/v0.<YYYYDDD>.<HHMM>` (`plugin-gh`'s module is at the root, so it does not). Each
+   run tags every untagged merge of the last 24 hours (`SWEEP_WINDOW_HOURS`), so a merge-queue
+   batch is tagged by its one run, and a merge without a tag after its run finished is a finding.
 4. The org's stalled-merge detector comments on a pull request that is armed and not merging;
    the comment names the remedy, and the author's watcher wakes on it.
-5. In a repository that carries the `merge queue` ruleset, a PASS is followed by
-   `enqueuePullRequest`; the queue re-runs the required workflow on its own head (a `merge_group`
-   run). A queue entry is its own concurrency subject: the required workflow's group is
+5. In a repository that carries the `merge queue` ruleset, the armed request puts the PR in the
+   queue, which runs the required workflow on its own head (a `merge_group` run): the deterministic
+   checks on the merged tree, then `certify`, which calls no model and passes only when the latest
+   verdict is the gate's `PASS` for the head and the description. A queue entry is its own concurrency subject: the required workflow's group is
    `pr-validator-<repo>-<pull_request number || merge_group head_ref>`, because a `merge_group`
    run carries no pull request — without the fallback every entry in a repository shares the
    empty-number group, each entry's run cancels another's, and GitHub removes the cancelled entry

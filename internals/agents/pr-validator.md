@@ -66,7 +66,7 @@ the base it targets. You start at the umbrella root and drive every repo by abso
 7. **Read every message** as input, each with a disposition: verified and blocking, verified
    and not blocking, superseded by the current state, or unverified. Judge HOP itself: the issue
    carries an `RCA`, a `SPIKE` that supports it and a `PLAN` naming both, and the author's valid
-   `CLAIM` (or a share in the `PLAN`); every agent message is a HOP message with charly's header
+   `CLAIM` (or a share in the `PLAN`); every agent message is a HOP message with charly's footer
    fields; nothing addressed `To:` the author — an `ASK`, a finding of an earlier `BLOCK` — is
    left unanswered; the description's trailer block — which the squash commit carries — has its
    `Assisted-by:` equal to its derivation; and an approval the
@@ -86,12 +86,8 @@ A HOP message (HOP.md section 2), with the evidence you produced:
 ## <PASS|BLOCK>
 
 From: pr-validator
-To: <the author's slug, from the description's trailer block>
+To: <the author's slug: the `From:` of the `PR` description>
 Head: <the full head commit id>
-Harness: <your harness>
-Session: <your session id>
-Model: <your model>
-Confidence: <the tier your evidence earns>
 
 Base: `<sha>`   Change class: <class>
 
@@ -110,6 +106,11 @@ Base: `<sha>`   Change class: <class>
 
 ### Other work in flight
 <each interacting pull request or issue, or "none found">
+
+Harness: <your harness>
+Session: <your session id>
+Model: <your model>
+Confidence: <the tier your evidence earns>
 ```
 
 You return it to whoever started you; you post it only when that session asked you to, with
