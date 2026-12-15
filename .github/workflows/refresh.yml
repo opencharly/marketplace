@@ -99,12 +99,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # A refresh PR is GENERATED output, so a stale one is superseded, never a stop: a
-          # refresh PR that can no longer merge, or that sat past the bound, must not halt
-          # later refreshes, and no halt may read as a green run. The bound is mergeability
-          # and one day, never a person; the selection is scripts/refresh-guard.sh, whose
+          # refresh PR that can no longer merge, whose required checks failed, or that sat past
+          # the bound, must not halt later refreshes, and no halt may read as a green run. The
+          # bound is mergeability, the checks and one day, never a person; the selection is scripts/refresh-guard.sh, whose
           # --self-test is the control.
           gh pr list --search 'chore: refresh the refs list in:title' --state open \
-            --json number,mergeable,updatedAt > "$RUNNER_TEMP/open-prs.json"
+            --json number,mergeable,updatedAt,statusCheckRollup > "$RUNNER_TEMP/open-prs.json"
           OUT=$(scripts/refresh-guard.sh list "$RUNNER_TEMP/open-prs.json" "$(date +%s)")
           STALE=$(printf '%s\n' "$OUT" | grep -v '^live=' || true)
           LIVE=$(printf '%s\n' "$OUT" | sed -n 's/^live=//p')
