@@ -218,7 +218,7 @@ if [ $? -ne 0 ]; then bad "could not extract the consumer-currency step from ref
 
   # Drive the extracted step: a stubbed gh, a fixture root, and a job summary to read.
   SUM="$WORK/summary.md"
-  ( cd "$FIX" && PATH="$BIN:$PATH" GITHUB_STEP_SUMMARY="$SUM" bash "$WORK/step.sh" ) > "$WORK/step.out" 2>&1
+  ( cd "$FIX" && PATH="$BIN:$PATH" GITHUB_STEP_SUMMARY="$SUM" RUNNER_TEMP="$WORK" bash "$WORK/step.sh" ) > "$WORK/step.out" 2>&1
   SRC=$?
   if [ "$SRC" -eq 0 ]; then ok "the workflow step exits 0"; else bad "the workflow step exits $SRC: $(cat "$WORK/step.out")"; fi
   if [ -s "$SUM" ] && grep -q "## Consumer currency" "$SUM"; then
