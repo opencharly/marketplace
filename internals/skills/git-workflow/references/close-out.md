@@ -18,7 +18,7 @@ names how to tell it is done.
 | 6 | **Delete the branch, local and remote** | `./charly/bin/charly task prune --param MODE=prune --param SLUG=<slug>` removes the local branch (a squash merge is not an ancestor, so `git branch -d` refuses it); `git ls-remote --heads origin feat/<slug>` — if it still prints the branch at the merged PR's head (`gh pr view <n> --json headRefOid`), `git push origin --delete feat/<slug>`; then `git fetch --prune` | the same, per repo |
 | 7 | **Fast-forward local `main`** | `git fetch origin --prune --tags`, then `git merge --ff-only origin/main` in the tree that holds `main` | the same, in the umbrella's main checkout |
 | 8 | **Move the consumer's pins**, when a producer landed | repoint the consumer at the new tag (`charly box reconcile`) and land that | a scoped `charly task pins --param MODE=ff --param SCOPE=<repo>` → `init` → `verify`, landed by PR (`/charly-internals:umbrella`) |
-| 9 | **Re-arm the watcher** | `watch --owned` derives the set again; a closed issue leaves it | the same |
+| 9 | **Re-arm the watcher** | `watch --owned` derives the set again; a closed thread with nothing outstanding leaves it | the same |
 
 **Done when** both report nothing:
 

@@ -20,9 +20,9 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    on `main`; a DESIGN change merges before any code that needs it is written or planned on it; all
    new code and every construct a change edits take the latest DESIGN's form — never debt.
 2. **A change never moves code, config or documentation further from DESIGN.**
-3. **The design is never edited to fit an implementation.** Functionality DESIGN lacks is added
-   by an amendment from procedure step 10 — generic, a row of an existing mechanism, its own
-   keeper-signed cutover that lands before the implementation — never inside an implementation PR.
+3. **A pull request carries either a design change or code, never both.** Functionality DESIGN lacks
+   is added by an amendment (step 10), its own keeper-signed cutover that lands before the
+   implementation; a diff that edits `DESIGN.md`, `DESIGN.cue` or `design/` beside any other path is refused.
 4. **Any change to `DESIGN.md`, `DESIGN.cue` or `design/` needs a keeper sign-off**, which the
    body cites by its comment link, and the design-check output on the final tree.
 5. **Every capability is a row of an existing mechanism** (DESIGN §1.1, M1–M8): a new engine,
@@ -115,7 +115,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
        instance it will serve, not the one at hand, and judge it by P1–P4 (step 2).
     2. Make it its own cutover in design/checks.md A.6's order (an RFC first when the call is contested) —
        `DESIGN.cue`, examples and negatives, prose, a `design/dulling-admission.tsv` row for a new
-       entry path, the design check — its plan conformance block `Design change — <reason>`.
+       entry path and check; follow the [amendment checks](references/amendment-checks.md#keep-the-amendment-narrow).
     3. Ask the keeper for the approval at once (`/charly-internals:coordination`, the keeper's approval)
        and cite its link in the description; work that does not depend on it continues.
     4. Once it lands, implement it by step 8.
@@ -141,7 +141,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 | The plan only works if DESIGN changes | DESIGN lacks the functionality | Step 10: the generic amendment (`type:decision`, `basis:request`), its own signed cutover, landed first; never a one-off, never inside the implementation PR |
 | Code is planned, claimed or written on a DESIGN change still in review | The open amendment was read as if it were `main` | Stop: plan on `DESIGN.md` on `main`, and start the code only after the amendment merges |
 | The body linter refuses the map | A disposition outside the two, a debt row with no issue, or a missing winning candidate | Fix the map; file the debt and list it under `## Filed issues` |
-| The diff edits `DESIGN.md` and the map claims conformance | One change cannot both edit the design and conform to it | Split: the design change is its own signed-off cutover |
+| The diff edits `DESIGN.md` and the map claims conformance | One change cannot both edit the design and conform to it | Split: the design change is its own signed-off cutover — `pr-check` refuses the mixed diff |
 | The design check fails on prose against schema | A disagreement inside the design | A design defect: a question for the keeper, then its own cutover |
 | A toolchain upgrade, a rename or another mechanical edit forces a change to a construct that diverges from DESIGN | The edit is a touch, and the construct's DESIGN form is not implemented yet | Procedure step 8 first: implement the construct to DESIGN, producer-first, merged; the change that needed the edit waits for it — or, when DESIGN's form needs the new toolchain, both land in one leg (AGENTS.md *The change chain*). Never re-spell the old form, never file it as debt |
 | A reviewer finds code that contradicts a D-id you did not touch | Design debt | File it `basis:debt` — a filed deferral, not a live contradiction (`/charly-internals:issues`) |

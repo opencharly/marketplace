@@ -40,6 +40,15 @@ Resolution order (first match wins):
 
 `secret_backend` ∈ {`auto` (default; keyring then config), `keyring`, `config`}.
 
+### Required keyring writes
+
+Select `keyring` when a write must not land in plaintext. If Secret Service is
+locked or unreachable, the write returns an error and does not create a
+config-file credential. `auto` is a preference and can fall back to plaintext;
+it is not a storage guarantee. Verify required-backend behavior with a
+disposable keyring and a synthetic value, never a live token.
+
+
 **One collection resolution for every operation:** when the system keyring
 backend is active, `charly`'s read path (`KeyringStore.Get` →
 `keyringGetViaSSClient` → `findItemByAttrsAcrossCollections`) does NOT rely on

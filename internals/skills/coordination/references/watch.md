@@ -8,15 +8,17 @@ of HOP's timers comes due, and its exit is the wake.
 
 ## The watch set
 
-HOP.md rule 11: the work you have in flight — every open issue you own (`claimed`), every pull
-request you author (`pr`) and the open issues it implements (`closes`), and every thread where
-an answer is outstanding: one you owe to an `ASK`, `BLOCK` or `RELEASE` addressed `To:` you
-(`owed`), or one you await to your own `ASK` or `RELEASE` (`awaited`). A `DONE` answers no
-question: an issue closed with an `ASK` to or from you still open stays in the set, read from the
-closed issues that changed in the last 14 days. An issue you only filed or posted on, with nothing
-outstanding, is not in it. `watch --owned` derives it again at every
-arm, so the list follows the threads; `due` prints it, each item with its reasons. An empty set
-is not a wait: `watch --owned` refuses it, and you take the next item or are done. The set is read from GitHub's search index, which lags a thread created
+HOP.md rule 11: every open issue and pull request you sent a message on, until it closes
+(`posted`: a comment you posted, or the description you filed or opened), with the reasons that
+add to it — an issue you own (`claimed`), a pull request you author (`pr`) and the open issues it
+implements (`closes`), and every thread where an answer is outstanding: one you owe to an `ASK`,
+`BLOCK` or `RELEASE` addressed `To:` you (`owed`), or one you await to your own `ASK` or `RELEASE`
+(`awaited`). Closing answers no question: an issue or pull request closed or merged with an `ASK`
+to or from you still open stays in the set, read from the closed threads that changed in the last 14
+days (the gate's notice on a merged pull request excepted). `watch --owned`
+derives it again at every arm, so the list follows the threads; `due` prints it, each item with
+its reasons. An empty set is not a wait: `watch --owned` refuses it, and you take the next item or
+are done. The set is read from GitHub's search index, which lags a thread created
 moments before, so the watch reads it again before every poll: an owned thread missing from the
 set read earlier — created moments before the arm, or yours only since — wakes it as `JOINED`. A thread outside the set is never watched to see what happens: when you need its state, read it once with `status <item>`. To read a thread in full: `gh issue view <n> --repo <owner>/<repo> --comments` (a pull
 request: `gh pr view`).

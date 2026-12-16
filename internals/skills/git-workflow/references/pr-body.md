@@ -56,8 +56,10 @@ Every commit in the pushed range carries the trailers, a base merge you made inc
 
 ## The change class comes from the diff
 
-`git diff --stat $(git merge-base origin/main HEAD)..HEAD` decides it, never the intent. A
-change is documentation-only when every path is prose, a comment-only edit, or a gitlink whose
+`git diff --diff-algorithm=myers --stat $(git merge-base origin/main HEAD)..HEAD` decides it, never
+the intent. Myers is pinned because the gate's facts are GitHub's, which counts with Myers: an
+unpinned count follows the clone's `diff.algorithm` and disagrees with the gate on a large rewrite.
+A change is documentation-only when every path is prose, a comment-only edit, or a gitlink whose
 own range is all documentation. A pin the diff cannot resolve — a commit id inside a
 configuration value — is a configuration change with its own gate. When the diff cannot
 decide, the class is the heavier one. The matrix of class → gate: `/charly-check:check`.

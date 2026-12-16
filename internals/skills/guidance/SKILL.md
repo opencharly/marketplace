@@ -71,9 +71,13 @@ and whenever you must decide where a new fact belongs.
    and read whatever else it prints:
 
    ```sh
-   git diff origin/main...HEAD | grep '^+' | grep -vF 'grep -nEi' | grep -nEi '\b(no longer|now|currently|formerly|previously|used to|before this)\b'
+   git diff origin/main...HEAD | grep '^+' | grep -vF 'grep -nEi' | grep -nEi '\b(no longer|now|currently|formerly|previously|used to|before this|retired|superseded|replaced)\b'
    git diff origin/main...HEAD | grep '^+' | grep -vF "grep -nE '#" | grep -nE '#[0-9]+'
    ```
+
+   The rulebook's *Present state only* states the words; this pattern is the floor of that
+   list, and a history verb it cannot match — a bare past-tense verb, a date, an incident
+   narrative — is the reader's to catch.
 
 5. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
    each with a pointer in the same change (C4, C6). Search by the claim's shortest distinctive

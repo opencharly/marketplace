@@ -338,7 +338,8 @@
     {
       "name": "cloud-init-renderer",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/guest-boot.md"
       ]
     },
     {
@@ -494,6 +495,7 @@
       "name": "design",
       "files": [
         "SKILL.md",
+        "references/amendment-checks.md",
         "references/crosswalk.md"
       ]
     },
@@ -1123,6 +1125,20 @@
       "name": "ollama-layer",
       "files": [
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "openai-dot",
+      "files": [
+        "SKILL.md",
+        "references/buildkit-bubblewrap.md",
+        "references/dot-network-criteria.md",
+        "references/dot-network-fixtures-boundaries.md",
+        "references/dot-network-fixtures-desktop.md",
+        "references/dot-network-fixtures-vm-bridge.md",
+        "references/dot-network-fixtures-vm-routed.md",
+        "references/dot-network-fixtures-vm-tools.md",
+        "references/dot-network-runbook.md"
       ]
     },
     {

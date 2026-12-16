@@ -27,7 +27,9 @@ whenever `node scripts/gh/cli.ts due` lists something.
    a new one (HOP.md rule 1).
 3. **Your slug is the session's, never the checkout's.** Pass `--agent <slug>` and
    `--model "<provider and full model name>"` once; they are recorded against the harness
-   session id, and every command and the `commit-msg` hook resolve them from there. A
+   session id (a harness registered as exposing no author model passes its registered
+   disclosure, `AGENTS.md`, "Charly's profile"), and every command and the `commit-msg`
+   hook resolve them from there. A
    `COORD_AGENT` pinned in a project settings file is every session's default, so the tools
    refuse it as an identity.
 4. **Only `To:` addresses an agent.** A slug in the body obliges no one.
@@ -35,12 +37,11 @@ whenever `node scripts/gh/cli.ts due` lists something.
    within Time, every `BLOCK` with an `ANSWER` and a new head, every `RELEASE` with `CLAIM` or
    `ANSWER`. No acknowledgements and no progress reports: each one wakes every watcher on the
    thread.
-6. **One watcher, armed only to wait, over your work in flight** — the issues you own, your pull
-   requests and the issues they implement, and every thread where you owe or await an answer;
-   never a thread you only filed or posted on. Its exit is the wake; it is re-armed in the same
-   turn while work stays in flight. Never arm it in place of a step you can take, and never over
-   nothing: with nothing in flight, take the next item or stop as done. A hand-rolled poll or a
-   `sleep` is a C5 workaround.
+6. **One watcher, armed only to wait, over every thread you sent a message on** — until each one
+   is closed, and a closed one while an answer is outstanding on it. Its exit is the wake; it is
+   re-armed in the same turn until everything you watch is closed. Never arm it in place of a step
+   you can take, and never over nothing: watching nothing, take the next item or stop as done. A
+   hand-rolled poll or a `sleep` is a C5 workaround.
 7. **An approval is valid by its ACCOUNT, never by its words** (`references/sign-off.md`). An
    agent never answers `To:` itself as the keeper.
 

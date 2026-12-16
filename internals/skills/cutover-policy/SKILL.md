@@ -13,6 +13,11 @@ description: |-
 When a change removes or reshapes something that was usable — and whenever you are tempted to
 split work, keep an old path alive, or decide how much belongs in one pull request.
 
+**The plugin contract is never cut over once it has started**, with the first `spec` release of the
+one method-table service (D-PLUG-9: protocol, host and store tables, plugin repositories' document
+schema). From then nothing an existing plugin uses there is removed or changed: such a plan changes,
+or goes to the keeper. The rules below cover everything else, and the contract before it starts.
+
 ## Rules that never bend
 
 1. **A cutover is one pull request and one commit on `main` — in each repo it touches**,
@@ -37,19 +42,16 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    merged before the removal merges; within one repo both land in one pull request. A form one
    repo writes and another reads moves down the change chain: the writer's new form lands and is
    tagged, and the reader adopts that tag and reads only the new form, in one change.
-9. **A cutover is whole for what its issue names** — one coherent slice, never a surface carved
-   into halves; work too large for one pull request is split into issues (rule 1).
-10. **Size, time and context never justify a half or a broken state.** Splitting is the
-    mechanism for size — into issues, each complete for what it names, each gated on its own —
-    never into a half-phase; compact and continue, or delegate a slice to a worker with fresh
-    context.
+9. **Size, time and context never justify a half or a broken state.** Splitting is the mechanism
+   for size — into issues, each complete for what it names and gated on its own — never into a
+   half-phase; compact and continue, or delegate a slice to a worker with fresh context.
 
 ## The procedure
 
 1. **Plan it as issues, not phases** (rule 1): the hive works them in parallel, each gated on
    its own; the slices together are the phase.
 2. **Spike first** — every candidate for each cause, every high-risk assumption
-   (`/charly-internals:spike`) — then run the plan conformance pass (`/charly-internals:design`).
+   (`/charly-internals:spike`), then the plan conformance pass (`/charly-internals:design`).
 3. **Implement every task in one working tree.**
 4. **Delete the old surface and every transitional path.** For a relocated dispatcher or runner,
    first list the original's behaviour per class — each lifecycle step for each kind of target —
@@ -75,7 +77,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 | A migration entry | one idempotent step in the migration table (`/charly-build:migrate`) that carries old data into the new shape and preserves the user's own keys |
 | A load-time error | an old project gets a hard error naming the field and `charly migrate` |
 | The sweep | no live reference to a deleted name; the one survivor is migration help text that names the old form for a user |
-| Tests | fixtures for the old surface removed, fixtures for the new one added |
+| Tests | fixtures of the old surface removed, except the one the migration is proved against; fixtures for the new one added |
 
 **How work becomes a cutover — ask in this order**
 
@@ -97,8 +99,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
   for a change to genuinely shared state.
 
 **Where the policy does not apply**: a purely additive change, an internal refactor of nothing
-consumers see, a bug fix with no schema or API change, a documentation-only change. C1 and C4
-to C7 still do.
+consumers see, a bug fix with no schema or API change, a docs-only change. C1, C4–C7 still do.
 
 ## A cutover across a MUTUAL repo import
 
@@ -125,9 +126,9 @@ yours.
 5. **Find why the cycle exists at all.** It usually exists for a TEST: repo A imports repo B
    only so one bed can render B's box — and B imports A because that is what its base is. Then
    the cycle is a property of the test, and DESIGN decides it: a reference cycle is invalid
-   (D-VAL-3), and the proof of namespaced references belongs to core's tests (D-VAL-2's proof
-   split names that namespaced half D-VAL-9), not to a consumer repo's bed. Delete the reverse
-   edge and its bed; the cycle is gone and the product keeps the proof it owns.
+   (D-VAL-3), and the proof of namespaced references belongs to the core repository's own
+   tests, which own that half of D-VAL-9, not to a consumer repo's bed. Delete the reverse edge
+   and its bed; the cycle is gone and the product keeps the proof it owns.
 
 **Done when:** one side's `box validate` is green with no branch refs in the shipped tree, and
 the ordered legs that follow cite its tag.
@@ -147,6 +148,5 @@ the ordered legs that follow cite its tag.
 | Working code is reverted to create a stopping point | The worst form of the excuse | Keep it and land it |
 
 ## References
-
 None. The migration table: `/charly-build:migrate`. The change-class gate: `/charly-check:check`.
 Sweeps: `/charly-internals:evidence`. Filing and batching issues: `/charly-internals:issues`.
