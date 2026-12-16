@@ -29,11 +29,11 @@ means every skill invocation is `/charly-<plugin>:<skill>` (e.g. `/charly-core:s
 
 ## Install per harness
 
-The catalogs this repository publishes are for Claude Code / Cursor, Codex / AGENTS and pi. The supported harness set is Claude Code, Codex, OpenCode, pi and the DeepSeek Harness.
+The catalogs this repository publishes are for Claude Code, Codex / AGENTS and pi. The supported harness set is Claude Code, Codex, OpenCode, pi and the DeepSeek Harness.
 
 | Harness | Install |
 |---|---|
-| **Claude Code / Cursor** | `/plugin marketplace add opencharly/marketplace`, then `/plugin install <name>@charly-plugins` (or `claude plugin marketplace add opencharly/marketplace`) — the catalog is `.claude-plugin/marketplace.json`. No `version` fields anywhere: plugins version by the marketplace commit SHA, so every corpus update is picked up on `/plugin marketplace update`. |
+| **Claude Code** | `/plugin marketplace add opencharly/marketplace`, then `/plugin install <name>@charly-plugins` (or `claude plugin marketplace add opencharly/marketplace`) — the catalog is `.claude-plugin/marketplace.json`. No `version` fields anywhere: plugins version by the marketplace commit SHA, so every corpus update is picked up on `/plugin marketplace update`. |
 | **Codex CLI / AGENTS** | Register the catalog with `codex plugin marketplace add opencharly/marketplace`. Install each desired plugin with `codex plugin add <plugin-name>@charly-plugins` (for example, `codex plugin add charly-internals@charly-plugins`). Run `codex plugin list` and verify that each selected entry shows `installed, enabled`. For skills outside the session listing, follow [the marketplace skill](internals/skills/marketplace/SKILL.md). |
 | **pi** | add `"git:github.com/opencharly/marketplace"` to the project's `.pi/settings.json` `packages` — `package.json` declares the `pi` resource (`./*/skills` glob, `pi-package` keyword), installed automatically at startup. |
 
