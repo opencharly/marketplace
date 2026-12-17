@@ -175,6 +175,18 @@ When `charly deploy add vm:<name> <ref>` runs with `--add-candy`, the extra laye
 
 This is the same merge semantics as a `local:` deploy — just with SSH-wrapped execution. See `/charly-internals:install-plan` for the compiler and `/charly-internals:vm-deploy-target` for the execution model.
 
+### A `local:` child compiles against the venue it is applied into
+
+A `local:` node nested inside a `vm:` node applies its candies to that guest, so its plans compile
+against the guest's distro — the `vm:` entity's. A `local:` node's `distro:` sections match nothing
+when the plan carries the operator host's distro, and none of its packages installs, with no
+warning. Every other kind carries its own source or image and compiles against its own reference,
+and so does a `local:` node with no `vm:` ancestor.
+
+`resolveVmEntity` answers the node's own entity; `venueVmEntity` in
+`candy/plugin-fleet/node_resolve.go` answers the `local:` node's venue, and the walk compiles with
+that.
+
 ### VM-relevant `install_opts:` fields
 
 `install_opts:` in the charly.yml entry mirrors the CLI flags on `charly deploy add`. For VM targets, the relevant ones are:
@@ -322,6 +334,12 @@ with `publish: {<endpoint>: {port: N | auto, address}}`, `address` `127.0.0.1` b
 The realized ports are the deployment's `publication` state, never written back into a
 document; `charly status` shows `endpoint → address:port`, and check probes resolve them
 via `${HOST_PORT:N}`.
+
+A deployment's `publish:` comes from three layers, each replacing the one before it per endpoint:
+the project's deployment, the local record, and `--publish`. `charly config` and direct-mode
+`start` realize the result. A check run seeds its own deploy config with the project's
+deployments, so it does not show that a hand deploy realizes a deployment field: a bed that proves
+one also runs `charly config` against an empty deploy config and reads the unit it writes.
 
 ### Peer-to-peer between MEMBERS — how one member reaches another
 
@@ -556,7 +574,7 @@ Routes traffic through Cloudflare's network. Requires the deploy's `dns:` hostna
 ```yaml
 tunnel:
   provider: cloudflare
-  port: 3001
+  public: [3001]        # the guest port of a published endpoint
   tunnel: my-tunnel    # optional, defaults to charly-<image>
 dns: "app.example.com"
 ```
@@ -937,11 +955,11 @@ models-scratch:
 
 `from:` fills an empty volume once: another volume node is cloned, a box name copies that box's content at the mount's guest path. Without `from:`, an empty writable bind or encrypted volume starts as the deployment's own box content at that path. A volume that holds files is never filled over, and a fill that was interrupted is repeated.
 
-A mount point's `pull:` rows fill what is still missing, on a `bind` volume.
+A mount point's `pull:` rows fill what is still missing, after the `from:` fill, on a volume of any backing. `charly config` runs them. A mount point with a `command` row is the exception: all its rows run in the deployment, in order, once its services are up, and only in a deployment that writes the volume. The quadlet unit runs them after each start; `run_mode: direct` runs them when `config` has launched the container and at each `charly start` that launches it. `run_mode: systemd-unit` refuses such a mount.
 
 ### Leases
 
-A writable mount takes its volume's lease before the container starts. A second `exclusive` writer is refused, naming both deployments. A volume node's `lease:` may tighten a mount point's lease, never loosen it.
+A writable mount takes its volume's lease before the container starts. In quadlet and direct mode an `exclusive` lease is held for as long as the container runs: `charly config` and `charly start` of a second writer are refused while it does, naming both deployments. A `charly shell` of a stopped deployment holds it the same way for as long as the shell runs, and the refusal names the shell. A volume node's `lease:` may tighten a mount point's lease, never loosen it.
 
 To list or reset a deployment's engine volumes see `/charly-pod-verbs:volume`; to remove a deployment see `/charly-core:remove`.
 
@@ -960,23 +978,15 @@ charly check live sway-browser-vnc --filter vnc
 
 See `/charly-check:vnc` for full VNC authentication documentation.
 
-## Port Relay Pattern
+## Relaying a loopback-only service
 
-Some services (OpenClaw) bind only to loopback for security. The `port_relay` field in `charly.yml` creates a socat relay from the container's network interface to loopback, making the service accessible externally without weakening its security model.
+Some services (OpenClaw) bind only to loopback for security. The candy requires
+`opencharly/layer-socat` and declares a service whose `exec` is
+`/usr/local/bin/relay-wrapper <port>`, one service per port, which makes the service reachable
+without weakening its security model. The `openclaw-relay` service of the `openclaw` candy is a
+shipped example; see `/charly-infrastructure:socat`.
 
-```yaml
-# candy/openclaw/charly.yml — port_relay is a CANDY field, inline in the candy body
-openclaw:
-  candy:
-    port:
-      - 18789
-    port_relay:
-      - 18789
-```
-
-Requires the `socat` layer as a dependency. The relay runs as a `relay-<port>` service in the configured init system. See `/charly-openclaw:openclaw` for an example.
-
-**Chrome CDP exception:** Chrome DevTools does not use `port_relay`: Chrome 146+ rejects connections with non-localhost Host headers, so a simple socat relay is insufficient. Instead, Chrome uses a `cdp-proxy` Python supervisord service that listens on `0.0.0.0:9222`, forwards to Chrome on `127.0.0.1:9223` with Host header rewriting, and rewrites response URLs (e.g., `webSocketDebuggerUrl`) with Content-Length correction. See `/charly-selkies:chrome` and `/charly-check:cdp` for details.
+**Chrome CDP exception:** Chrome DevTools is not relayed with `socat`: Chrome 146+ rejects connections with non-localhost Host headers, so a simple socat relay is insufficient. Instead, Chrome uses a `cdp-proxy` Python supervisord service that listens on `0.0.0.0:9222`, forwards to Chrome on `127.0.0.1:9223` with Host header rewriting, and rewrites response URLs (e.g., `webSocketDebuggerUrl`) with Content-Length correction. See `/charly-selkies:chrome` and `/charly-check:cdp` for details.
 
 ## Provides Configuration
 

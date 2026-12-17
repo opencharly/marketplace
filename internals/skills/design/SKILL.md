@@ -20,9 +20,9 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    on `main`; a DESIGN change merges before any code that needs it is written or planned on it; all
    new code and every construct a change edits take the latest DESIGN's form — never debt.
 2. **A change never moves code, config or documentation further from DESIGN.**
-3. **The design is never edited to fit an implementation.** Functionality DESIGN lacks is added
-   by an amendment from procedure step 10 — generic, a row of an existing mechanism, its own
-   keeper-signed cutover that lands before the implementation — never inside an implementation PR.
+3. **A pull request carries either a design change or code, never both.** Functionality DESIGN lacks
+   is added by an amendment (step 10), its own keeper-signed cutover that lands before the
+   implementation; a diff that edits `DESIGN.md`, `DESIGN.cue` or `design/` beside any other path is refused.
 4. **Any change to `DESIGN.md`, `DESIGN.cue` or `design/` needs a keeper sign-off**, which the
    body cites by its comment link, and the design-check output on the final tree.
 5. **Every capability is a row of an existing mechanism** (DESIGN §1.1, M1–M8): a new engine,
@@ -37,17 +37,17 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    retired shape, such as a hand-written `check-*` deployment (DESIGN §16.7) or a retired field.
 8. **Only code the change does not edit is design debt (`basis:debt`)**: filed, never widened, and
    blocking only when the change's own gate is red because of it (C1); a needed feature never is.
-9. **`DESIGN.md` and `DESIGN.cue` contradicting each other blocks every change that touches it**:
-   neither wins, it is never debt; a design cutover fixes it (step 10, items 2 and 3; C3). A tree
-   that lacks a shape DESIGN does state is no contradiction: step 8, with no keeper question.
-10. **A contract word set is reused only through a construct the design permits.** A plugin
+   `DESIGN.md` and `DESIGN.cue` contradicting each other are never debt: they block every change
+   that touches them, neither wins, and a design cutover fixes it (step 10, items 2 and 3; C3). A
+   tree that lacks a shape DESIGN does state is no contradiction: step 8, with no keeper question.
+9. **A contract word set is reused only through a construct the design permits.** A plugin
     schema that needs a closed word set the contract owns cites a public definition of the
     contract (`schema.#X`). It never selects an optional field (`schema.#Placement.pull_policy`),
     which leaves the citing field open to any value or closed to the words it should accept, and
     never uses a public alias of a private table, which D-LAW-1 forbids. A test that
     accepts the words and refuses a word outside them proves the reuse. Where no public
     definition exists, DESIGN lacks one (procedure step 10), never a reason for a second table.
-11. **DESIGN states the wireframe and the schema only** (D-LAW-9). A sentence that names a package,
+10. **DESIGN states the wireframe and the schema only** (D-LAW-9). A sentence that names a package,
     a library, a code rule, a generator, a script, a gate or a test belongs in the rulebook or a
     skill; an amendment never adds one. A word it adds is served by `plugin-<word>` (D-LAW-10).
 
@@ -95,6 +95,17 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
    ./charly/bin/charly task design-check      # or: bash scripts/design-check.sh
    ```
 
+   The check also compares the reference kinds `DESIGN.md` states in prose — D-VAL-2's clauses,
+   §14.1's `from:` table and the inline `@ref(...)` examples of S9 — with `DESIGN.cue`'s `@ref`
+   attributes field by field and subject kind by subject kind (`scripts/design-ref-prose.py`): an
+   amendment that changes an `@ref` attribute or a `_deploymentKind` `create` definition updates
+   those prose places in the same change, or the check fails.
+
+   A control that reads a pinned module reads its schema package as the script already gathers it
+   (`schema/*.cue` and `protocol/schema/*.cue` at the pin), never one hand-named file: a table can
+   live in a different schema file at the pin, such as `_role` in `schema/capability.cue`, and the
+   self-test mutates the schema package's `_role` table so the source it reads is proven.
+
 8. **A designed feature the work needs that the code lacks or does differently** (rule 7):
    1. Read its D-ids and its `DESIGN.cue` shapes, and its row in `design/dulling.tsv` for how
       far the tree has come.
@@ -115,7 +126,7 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
        instance it will serve, not the one at hand, and judge it by P1–P4 (step 2).
     2. Make it its own cutover in design/checks.md A.6's order (an RFC first when the call is contested) —
        `DESIGN.cue`, examples and negatives, prose, a `design/dulling-admission.tsv` row for a new
-       entry path, the design check — its plan conformance block `Design change — <reason>`.
+       entry path and check; follow the [amendment checks](references/amendment-checks.md#keep-the-amendment-narrow).
     3. Ask the keeper for the approval at once (`/charly-internals:coordination`, the keeper's approval)
        and cite its link in the description; work that does not depend on it continues.
     4. Once it lands, implement it by step 8.
@@ -141,11 +152,12 @@ doubt, or the work needs a feature the code lacks or DESIGN lacks.
 | The plan only works if DESIGN changes | DESIGN lacks the functionality | Step 10: the generic amendment (`type:decision`, `basis:request`), its own signed cutover, landed first; never a one-off, never inside the implementation PR |
 | Code is planned, claimed or written on a DESIGN change still in review | The open amendment was read as if it were `main` | Stop: plan on `DESIGN.md` on `main`, and start the code only after the amendment merges |
 | The body linter refuses the map | A disposition outside the two, a debt row with no issue, or a missing winning candidate | Fix the map; file the debt and list it under `## Filed issues` |
-| The diff edits `DESIGN.md` and the map claims conformance | One change cannot both edit the design and conform to it | Split: the design change is its own signed-off cutover |
+| The diff edits `DESIGN.md` and the map claims conformance | One change cannot both edit the design and conform to it | Split: the design change is its own signed-off cutover — `pr-check` refuses the mixed diff |
 | The design check fails on prose against schema | A disagreement inside the design | A design defect: a question for the keeper, then its own cutover |
 | A toolchain upgrade, a rename or another mechanical edit forces a change to a construct that diverges from DESIGN | The edit is a touch, and the construct's DESIGN form is not implemented yet | Procedure step 8 first: implement the construct to DESIGN, producer-first, merged; the change that needed the edit waits for it — or, when DESIGN's form needs the new toolchain, both land in one leg (AGENTS.md *The change chain*). Never re-spell the old form, never file it as debt |
 | A reviewer finds code that contradicts a D-id you did not touch | Design debt | File it `basis:debt` — a filed deferral, not a live contradiction (`/charly-internals:issues`) |
 | A DESIGN-cited defect is observed with a wrong output | A live defect, not debt | `basis:behavior`; the D-id is named in the issue's text |
+| A per-image or per-context value is selected from a scan-time aggregate | A boolean or map was computed once without the context the decision is made for | Resolve the value for that context (`os_override`, §16.1); test a matching and a non-matching context, because a nil context resolves the base and hides the wiring |
 
 ## References
 

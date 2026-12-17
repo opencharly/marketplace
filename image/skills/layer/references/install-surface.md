@@ -6,8 +6,9 @@ A candy directory can contain any combination of these:
 
 | Artifact | Runs as | Purpose |
 |---|---|---|
-| `charly.yml` `distro:` map (+ top-level `package:` base) | root | System packages declared declaratively (see `references/fields-and-package.md`) |
-| `charly.yml` `plan:` `run:` steps | per-step `run_as:` | Ordered install operations — the primary extension point (see `references/plan-verbs.md`) |
+| `charly.yml` `package:`, `package_repo:`, and `os_override:` | declared package manager | Signed system/manager package and repository shape; validate runtime support on the installed release (see `references/fields-and-package.md`). |
+| `charly.yml` `file:` | per-entry `owner:` | Files, directories, links and pinned downloads (see `references/plan-verbs.md`) |
+| `charly.yml` `step:` `run:` | per-step `run_as:` | Commands and rendered documents, in order |
 | `pixi.toml` / `pyproject.toml` / `environment.yml` | user (builder stage) | Python/conda packages. Multi-stage build. Only one per candy |
 | `package.json` | user (builder stage) | npm packages — installed globally via `npm install -g` |
 | `Cargo.toml` + `src/` | user (builder stage) | Rust crate — built via `cargo install --path` |
@@ -20,6 +21,11 @@ A candy directory can contain any combination of these:
 ---
 
 ## Dependencies
+
+This workflow fragment illustrates the wrapped node form accepted by some
+releases. It is not an example of the signed candy schema. For that
+schema, use the candy body directly, without the `candy:` wrapper. Check
+the selected release before copying the rest of the fragment.
 
 Candies declare dependencies via `require`. The generator resolves transitively, topologically sorts, and pulls missing dependencies automatically. Circular dependencies are a validation error.
 
@@ -45,6 +51,11 @@ my-app:
 ---
 
 ## Environment Variables
+
+This workflow fragment illustrates the wrapped node form accepted by some
+releases. It is not an example of the signed candy schema. For that
+schema, use the candy body directly, without the `candy:` wrapper. Check
+the selected release before copying the rest of the fragment.
 
 ```yaml
 my-app:

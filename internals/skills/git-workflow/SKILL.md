@@ -134,4 +134,4 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 - `references/verdicts.md` — step 8: each verdict and state, how to recognise it, the one action.
 - `references/behind.md` — rule 8: the base merge, the merged-tree gate, the gitlink check.
 - `references/cross-repo.md` — step 9: producer-first order, pins, tags.
-- `references/close-out.md` — step 10: after the merge, or when a scope is abandoned.
+- `references/close-out.md` — step 10: after the merge.
