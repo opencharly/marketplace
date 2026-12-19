@@ -13,7 +13,14 @@ description: |-
 When a change removes or reshapes something that was usable — and whenever you are tempted to
 split work, keep an old path alive, or decide how much belongs in one pull request.
 
-## Rules that never bend
+**The plugin contract is never cut over once it has started**, with the first `spec` release of the
+one method-table service (D-PLUG-9: protocol, host and store tables, plugin repositories' document
+schema). From then nothing an existing plugin uses there is removed or changed: such a plan changes,
+or goes to the keeper. The sdk's Go API is not on that list: an existing plugin keeps building on its
+own sdk tag, so an sdk rename is an ordinary cutover in sdk's next tag. The rules below cover
+everything else, and the contract before it starts.
+
+## Rules
 
 1. **A cutover is one pull request and one commit on `main` — in each repo it touches**,
    landed down AGENTS.md *The change chain* by CalVer tag when it spans several. One larger is split
@@ -24,7 +31,9 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    mechanism, with code, tests, schemas, generated artifacts and docs moving together.
 3. **Delete; never deprecate.** No reader that accepts both old and new forms, no shim or alias
    re-exporting a removed name, no silent rewrite of old configuration at load, no dual path, no
-   marker for a later clean-up, and no exception across repositories (rule 8).
+   marker for a later clean-up, and no exception across repositories (rule 8). A consumer no
+   change touches keeps building on its older tag; one that adopts the new tag adapts in that
+   change (AGENTS.md *The change chain*).
 4. **Transitional code may exist while you implement, and is deleted BEFORE the acceptance
    run.** A gate that ran with an old path still present proved a state that does not ship.
 5. **The acceptance gate runs at the end, on the final committed code.** Runs along the way are
@@ -37,34 +46,33 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
    merged before the removal merges; within one repo both land in one pull request. A form one
    repo writes and another reads moves down the change chain: the writer's new form lands and is
    tagged, and the reader adopts that tag and reads only the new form, in one change.
-9. **A cutover is whole for what its issue names** — one coherent slice, never a surface carved
-   into halves; work too large for one pull request is split into issues (rule 1).
-10. **Size, time and context never justify a half or a broken state.** Splitting is the
-    mechanism for size — into issues, each complete for what it names, each gated on its own —
-    never into a half-phase; compact and continue, or delegate a slice to a worker with fresh
-    context.
+9. **Size, time and context never justify a half or a broken state.** Splitting is the mechanism
+   for size — into issues, each complete for what it names and gated on its own — never into a
+   half-phase; compact and continue, or delegate a slice to a worker with fresh context.
 
 ## The procedure
 
 1. **Plan it as issues, not phases** (rule 1): the hive works them in parallel, each gated on
    its own; the slices together are the phase.
 2. **Spike first** — every candidate for each cause, every high-risk assumption
-   (`/charly-internals:spike`) — then run the plan conformance pass (`/charly-internals:design`).
+   (`/charly-internals:spike`), then the plan conformance pass (`/charly-internals:design`).
 3. **Implement every task in one working tree.**
 4. **Delete the old surface and every transitional path.** For a relocated dispatcher or runner,
    first list the original's behaviour per class — each lifecycle step for each kind of target —
    and show the relocated code does the same for each: a generic fallback that mishandles one
    special class passes every unit test.
-5. **Sweep the references**, by identifier and by claim, in every repo the name reached. A
+5. **Sweep the references**, by identifier and by claim, in every repo the name reached; a
+   consumer's code that only builds on the older tag is not swept, and adapts in the change that
+   adopts the new tag (rule 3). A
    skill's prose is split across its `SKILL.md` and the `references/` pages beside it, and the
    corpus publishes both, so the sweep's file pattern covers `*/skills/**/*.md` — never
    `SKILL.md` alone — together with `*/agents/*.md`. The sweep is yours and the validator judges
-   it; no script keeps a retired claim retired, because a claim is recognised by what it says,
-   not by its words.
+   it. Judge retired claims by meaning, not spelling. For a provider class, also run the
+   [provider class rename checks](references/provider-class.md).
 6. **Run the acceptance gate once, on the final tree**, with a bed for each special class the
    change touches. If anything fails: fix it in the same tree and run the whole gate again.
 7. **Land it** with a `!` in the subject and the breaking-change answer in the body
-   (`/charly-internals:git-workflow`).
+   ([breaking-change disclosure checks](references/breaking-change-disclosure.md); `/charly-internals:git-workflow`).
 
 **What the pull request contains**
 
@@ -75,7 +83,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 | A migration entry | one idempotent step in the migration table (`/charly-build:migrate`) that carries old data into the new shape and preserves the user's own keys |
 | A load-time error | an old project gets a hard error naming the field and `charly migrate` |
 | The sweep | no live reference to a deleted name; the one survivor is migration help text that names the old form for a user |
-| Tests | fixtures for the old surface removed, fixtures for the new one added |
+| Tests | fixtures of the old surface removed, except the one the migration is proved against; fixtures for the new one added |
 
 **How work becomes a cutover — ask in this order**
 
@@ -84,7 +92,7 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
 | 1 | Does an open cutover's gate or claim fail without it? | It is part of THAT cutover: fix it in its tree |
 | 2 | Is it urgent on its own — a broken gate, a regression on `main`, a security issue? | Its own cutover, now |
 | 3 | Is it a planned wave, or a substantial coherent scope? | Its own cutover |
-| 4 | Otherwise — a small, separable fix | File it (`/charly-internals:issues`); it lands with the filed issues that share its theme and its gate, as one cutover |
+| 4 | Otherwise — a small, separable fix | File it (`/charly-internals:issues`) and list it under the pull request's `## Filed issues`; it lands with the filed issues that share its theme and its gate, as one cutover |
 
 - **Batching** collects many separate small fixes that one gate run proves together. The theme
   bounds a batch, not its size; a backport batches with others to the same release target.
@@ -97,46 +105,13 @@ split work, keep an old path alive, or decide how much belongs in one pull reque
   for a change to genuinely shared state.
 
 **Where the policy does not apply**: a purely additive change, an internal refactor of nothing
-consumers see, a bug fix with no schema or API change, a documentation-only change. C1 and C4
-to C7 still do.
-
-## A cutover across a MUTUAL repo import
-
-**When:** two repos' configs import each other's tags (a consumer pins the distro that pins the
-consumer), so each side's gate is red only through the other's tag — neither can validate green
-first. Measure it before concluding it: the `box validate` errors name only candies reached
-through the other side's tag, and the other side's errors name only candies reached through
-yours.
-
-**Do:** treat the cycle as a SEQUENCING defect and break it, never as a proof exemption.
-1. **Find the real fix content first.** A "reconciled" tree may still be red because the sweep
-   tool's edits were not all committed — `git status` must be clean before any conclusion; the
-   fix that makes the pair resolvable usually already exists, uncommitted, in one side's box
-   files while the tool's output labelled only `charly.yml`.
-2. **Spike each side against the other's branch** (a branch ref in a throwaway checkout, never
-   committed) and see which carriers fall. That names the ordered pair and proves the fix.
-3. **Walk the chain to its producer.** Each remaining old transitive tag is nameable
-   (`grep -rl '<repo>:<old-tag>'` over the cached repos); each namer is a repo that must advance
-   ITS pin — a producer leg of its own, filed or run in order.
-4. **A red gate is never landed by attribution.** A keeper sign-off satisfies a rule that
-   requires one; it cannot waive C11's zero-warnings requirement, and a class the rulebook does
-   not define is not a class. Fix the tree, or restructure the import so one side is green
-   first.
-5. **Find why the cycle exists at all.** It usually exists for a TEST: repo A imports repo B
-   only so one bed can render B's box — and B imports A because that is what its base is. Then
-   the cycle is a property of the test, and DESIGN decides it: a reference cycle is invalid
-   (D-VAL-3), and the proof of namespaced references belongs to core's tests (D-VAL-2's proof
-   split names that namespaced half D-VAL-9), not to a consumer repo's bed. Delete the reverse
-   edge and its bed; the cycle is gone and the product keeps the proof it owns.
-
-**Done when:** one side's `box validate` is green with no branch refs in the shipped tree, and
-the ordered legs that follow cite its tag.
+consumers see, a bug fix with no schema or API change, a docs-only change. C1, C4–C7 still do.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| "Too large for one turn", "needs a fresh session", "split into two plans" | Size used as a reason | Continue: compact, or delegate units to workers (`/charly-internals:delegation`) |
+| "Too large for one turn", "needs a fresh session", "split into two plans" | Size used as a reason | Size is never a reason for a half: finish the cutover, or split it into issues, one per coherent slice, each a complete cutover (AGENTS.md *Hard Cutover by Default*) |
 | "Phase 1 landed, phase 2 pending" | A half-migrated tree | Finish the cutover in the same pull request |
 | An old path is kept "to be safe" | A dual path | Delete it before the acceptance run |
 | A small fix is about to get its own pull request | Ceremony per fix | Question 4: file it into its batch — unless question 1 or 2 applies |
@@ -145,8 +120,14 @@ the ordered legs that follow cite its tag.
 | A finding is called non-blocking to ship faster | The forbidden split | When unsure it is blocking: fix it here |
 | "It is secondary", "optional", "an honest scoping finding" | An excuse wearing honesty | It is in the plan's scope: do it. A real conflict in the plan is a question for the keeper |
 | Working code is reverted to create a stopping point | The worst form of the excuse | Keep it and land it |
+| DESIGN's form for a construct needs a newer toolchain than the repository's | The older toolchain cannot parse or build that form | Move the toolchain and write DESIGN's form in the same leg of that repository, merged and tagged before its consumers adopt it (AGENTS.md *The change chain*); never re-spell the old form in between |
+| A tolerance or inert no-op kept "until its last consumer goes" | A compatibility path (rule 3; D-LAW-1): a consumer on its older tag needs none | Delete it in this cutover: a consumer keeps building on its older tag and adapts when it adopts the new one. One already in the tree is filed debt, retired by the change that touches it |
 
 ## References
 
-None. The migration table: `/charly-build:migrate`. The change-class gate: `/charly-check:check`.
+- `references/mutual-import.md` — a cutover across a mutual repo import, where two repos each pin the other.
+- `references/provider-class.md` — procedure step 5: the rename checks for a provider class.
+- `references/breaking-change-disclosure.md` — procedure step 7: the breaking-change answer when generated Go or an authored wire shape changes.
+
+Elsewhere: the migration table is `/charly-build:migrate`. The change-class gate: `/charly-check:check`.
 Sweeps: `/charly-internals:evidence`. Filing and batching issues: `/charly-internals:issues`.

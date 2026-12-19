@@ -13,7 +13,7 @@ description: |-
 Before you write or touch a skill, an agent definition, a rulebook, a README, a doc or a comment,
 and whenever you must decide where a new fact belongs.
 
-## Rules that never bend
+## Rules
 
 1. **Present state only.** Text describes what IS — the behaviour, the rule, and the reasoning
    behind it — in the present tense, true of the tree it ships in. History has one home: the PR
@@ -35,7 +35,9 @@ and whenever you must decide where a new fact belongs.
 7. **No volatile facts.** Counts, versions, pins and issue numbers go stale; name the command
    that prints them.
 8. **Budgets hold.** A `SKILL.md` has at most 150 lines, a reference 200, a subrepo `AGENTS.md`
-   150. Over budget means split by phase or cut — never waive.
+   150, a cold-read set 3–8 tasks. Over budget means split by phase or cut — never waive.
+   `scripts/check-guidance-facts.mjs` holds the skill budgets in the commit hook and in
+   `charly task verify`, with every `cli.ts` command and flag a text names.
 9. **Guidance is tested by a cold reader**, not by its author rereading it.
 10. **Edit the source, never a projection.** Corpus files, generated doc pages and generated
     tables are rebuilt from their sources.
@@ -71,9 +73,13 @@ and whenever you must decide where a new fact belongs.
    and read whatever else it prints:
 
    ```sh
-   git diff origin/main...HEAD | grep '^+' | grep -vF 'grep -nEi' | grep -nEi '\b(no longer|now|currently|formerly|previously|used to|before this)\b'
+   git diff origin/main...HEAD | grep '^+' | grep -vF 'grep -nEi' | grep -nEi '\b(no longer|now|currently|formerly|previously|used to|before this|retired|superseded|replaced)\b'
    git diff origin/main...HEAD | grep '^+' | grep -vF "grep -nE '#" | grep -nE '#[0-9]+'
    ```
+
+   The rulebook's *Present state only* states the words; this pattern is the floor of that
+   list, and a history verb it cannot match — a bare past-tense verb, a date, an incident
+   narrative — is the reader's to catch.
 
 5. **Sweep the claim.** Grep the org for every other statement of the same fact, and replace
    each with a pointer in the same change (C4, C6). Search by the claim's shortest distinctive
@@ -81,7 +87,7 @@ and whenever you must decide where a new fact belongs.
 6. **Run the review** (`references/review.md`) over every text you changed: its checklist holds
    all four standards, and you run it as a reader, not a script. No script judges prose — a
    check that matches words passes a false sentence that avoids them and blocks a true one that
-   uses them (GUIDANCE.md section 5).
+   uses them (GUIDANCE.md, *Before you publish a page*, its paragraph *Who judges a page*).
 7. **Run the cold-reader tasks** for every text you changed (`references/cold-read.md`).
 8. **Regenerate what projects from it** (`/charly-internals:marketplace` for the skill corpus,
    `/charly-build:docs` for the site), and put the history of the change in the PR body.
@@ -109,7 +115,7 @@ reader-facing page follows `references/review.md`.
 - `references/skill-standard.md` — step 2, for a skill or an agent definition.
 - `references/agents-md-standard.md` — step 2, for a subrepo `AGENTS.md`.
 - `references/readme-standard.md` — step 2, for a README.
-- `references/cold-read.md` — step 6.
+- `references/cold-read.md` — step 7.
 - `references/rewrite-recipe.md` — when rewriting existing guidance.
-- `references/review.md` — step 5, and whenever you review prose someone else, or you, wrote:
+- `references/review.md` — step 6, and whenever you review prose someone else, or you, wrote:
   the cold reader and the reader's checks.

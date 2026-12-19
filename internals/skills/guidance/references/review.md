@@ -83,7 +83,7 @@ reader decides what each one means.
     id list) is stated by its owner; every other page points to it rather than repeating it.
 18. **Commands are written to be safe as read.** A git path argument whose text is not fixed is
     in the literal pathspec form (`/charly-internals:git-workflow`); a page that presents
-    `charly task ff` states that it advances EVERY pin (`/charly-internals:umbrella`).
+    `charly task ff` states that an empty scope advances every pin and a named scope only the repositories it names (`/charly-internals:umbrella`).
 19. **The words are GUIDANCE.md's.** keeper, agent, person; no operator, maintainer, model or
     human for who is involved; a keeper is never assumed to be a person.
 

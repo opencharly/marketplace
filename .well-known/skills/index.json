@@ -338,7 +338,8 @@
     {
       "name": "cloud-init-renderer",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/guest-boot.md"
       ]
     },
     {
@@ -430,7 +431,10 @@
     {
       "name": "cutover-policy",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/breaking-change-disclosure.md",
+        "references/mutual-import.md",
+        "references/provider-class.md"
       ]
     },
     {
@@ -494,7 +498,9 @@
       "name": "design",
       "files": [
         "SKILL.md",
-        "references/crosswalk.md"
+        "references/amendment-checks.md",
+        "references/crosswalk.md",
+        "references/word-sets.md"
       ]
     },
     {
@@ -1126,6 +1132,21 @@
       ]
     },
     {
+      "name": "openai-dot",
+      "files": [
+        "SKILL.md",
+        "references/buildkit-bubblewrap.md",
+        "references/cloud-workspace-recovery.md",
+        "references/dot-network-criteria.md",
+        "references/dot-network-fixtures-boundaries.md",
+        "references/dot-network-fixtures-desktop.md",
+        "references/dot-network-fixtures-vm-bridge.md",
+        "references/dot-network-fixtures-vm-routed.md",
+        "references/dot-network-fixtures-vm-tools.md",
+        "references/dot-network-runbook.md"
+      ]
+    },
+    {
       "name": "openclaw",
       "files": [
         "SKILL.md"
@@ -1315,7 +1336,9 @@
       "name": "repo-setup",
       "files": [
         "SKILL.md",
-        "references/org-gate.md"
+        "references/coverage.md",
+        "references/org-gate.md",
+        "references/retire.md"
       ]
     },
     {
@@ -1417,7 +1440,8 @@
     {
       "name": "spike",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "references/instruments.md"
       ]
     },
     {
@@ -1452,6 +1476,12 @@
     },
     {
       "name": "stop",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "storekit",
       "files": [
         "SKILL.md"
       ]

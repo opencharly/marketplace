@@ -18,7 +18,7 @@ the validator rulebook carry their own. A set has three to eight tasks:
 
 - A task is a situation, never a question about the text ("your PR shows PASS and has not
   merged for twenty minutes", not "what does the verdict table say").
-- Together the tasks cover every rule under "Rules that never bend" and every row of "When it
+- Together the tasks cover every rule under "Rules" and every row of "When it
   goes wrong".
 - `Must` items are checkable: an exact command, a named verb, a yes or a no.
 

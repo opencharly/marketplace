@@ -2,8 +2,7 @@
 
 # What the org configures by itself
 
-`opencharly/.github` is the one source of the landing gate. Its owner script is
-`scripts/org-ruleset.sh` (`apply` / `verify`).
+`opencharly/.github` is the one source of the landing gate: `scripts/org-ruleset.sh` (`apply`, `verify`).
 
 ## The rulesets
 
@@ -94,10 +93,10 @@ The keeper serves another revision without a merge by setting `REVIEW_CONFIG_REF
 or tag. Which rulebook a review used is read from its run: the load step prints
 `rulebook=runner-config/rulebook/rulebook.md bytes=<n> ref=<commit>`.
 
-The umbrella `AGENTS.md` names every check id of that rulebook in "What the validator checks",
-and every rule section in its coverage table. A change that adds, renames or removes a check id
-changes those two tables in the umbrella PR of the same cutover; a reader of the three files
-checks that they name the same ids.
+`references/coverage.md` names every check id of that rulebook and every rule section of the
+umbrella `AGENTS.md`. A change that adds, renames or removes a check id or a rule section changes
+both tables in the umbrella PR of the same cutover; a reader of the three files checks that they
+name the same ids.
 
 ## When the gate cannot judge its own repair
 
@@ -131,18 +130,19 @@ The required check is never repaired by weakening it. Three invariants decide th
    as the repair merges. Never move the org pin, never add a human bypass, never patch the
    fleet's on-PATH charly, and never merge past a red required check with `--admin`.
 
-The repair PR carries a control that runs in an ordinary workflow (`workflow-checks`), so it
-is proven even though the required gate cannot judge it: `scripts/ensure-charly_test.sh`
-extracts the shipped `Ensure charly` text and runs it against fixtures, asserting that the
-release's binary and bundle are fetched and an installed charly is never executed; `scripts/config-load-class_test.sh` covers the INFRA classes with a
-mutation control. The keeper signs the exact head before the run expected to produce a verdict
-(T4), and the run's own log carries the proof: the bundle fetch, `CHARLY_PLUGIN_DIR`, and a
-verdict.
+The repair PR carries a control that runs in an ordinary workflow (`workflow-checks`), so it is
+proven even though the required gate cannot judge it: `scripts/ensure-charly_test.sh` runs the
+shipped `Ensure charly` text against fixtures (the release's binary and bundle are fetched, an
+installed charly never runs), and `scripts/config-load-class_test.sh` covers the INFRA classes
+with a mutation control. The keeper signs the exact head before the run expected to produce a
+verdict (T4); its log carries the proof: the bundle fetch, `CHARLY_PLUGIN_DIR`, and a verdict.
 
-The permanent removal of the bootstrap is to move the gate's orchestration out of the mutable
-required-workflow file into released code (the latest release, or the emergency `CHARLY_VERSION`
-pin), so a future gate behaviour fix is a producer release, which the keeper controls and no PR has
-to self-judge.
+**Done when:** a fresh review on a repository that inherits the org default logs
+`engine_source=latest` and the bundle fetch, and produces a `PASS` or a `BLOCK` with no host
+build; the control fails when the bundle is not supplied and passes on the merged tree; the
+blocked pull requests were re-run; the override is gone; and ONE RCA issue for the event names
+the missed control (a schema cutover's consumer census includes every config the org RUNS, not
+only those the compose loads).
 
 ## Action versioning: a policy, not a reflex
 

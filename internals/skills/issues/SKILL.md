@@ -13,7 +13,7 @@ description: |-
 Before any non-trivial work (the issue comes before the branch), whenever a finding must be
 filed, when the project's keeper names a label combination to work through, and after a merge.
 
-## Rules that never bend
+## Rules
 
 1. **Search the org before you file or start.** An issue that fits your work is taken down its
    path, never duplicated; a second issue is duplicate work.
@@ -92,7 +92,7 @@ A work order — "fix every issue labelled X and Y" — follows `references/work
 | Symptom | Cause | The ONE action |
 |---|---|---|
 | The wrapper refuses: "--observed is required" | The problem statement is incomplete | Reproduce it; write what you observed and what you expected |
-| The API rejects a label | The value is outside the closed set | Read `references/labels.md`; never invent a label |
+| The wrapper refuses a label | Before it files, it checks each value's axis prefix and that the repo has the label | Read `references/labels.md`; never invent a label. A taxonomy label the repo lacks is provisioned by `labels.sh sync` in opencharly/.github |
 | Two categories fit equally | Two co-equal deliverables | Split (`references/labels.md`): file both halves, then close the original naming both, `gh issue close <n> --reason "not planned"` |
 | No axis can be decided | The issue names no file, artifact or requested addition | Add the reproducing step and the artifact, then label |
 | The PR merged and the issue is still open | The closing keyword did not fire | Step 5 |

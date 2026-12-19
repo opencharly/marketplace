@@ -40,6 +40,15 @@ Resolution order (first match wins):
 
 `secret_backend` ∈ {`auto` (default; keyring then config), `keyring`, `config`}.
 
+### Required keyring writes
+
+Select `keyring` when a write must not land in plaintext. If Secret Service is
+locked or unreachable, the write returns an error and does not create a
+config-file credential. `auto` is a preference and can fall back to plaintext;
+it is not a storage guarantee. Verify required-backend behavior with a
+disposable keyring and a synthetic value, never a live token.
+
+
 **One collection resolution for every operation:** when the system keyring
 backend is active, `charly`'s read path (`KeyringStore.Get` →
 `keyringGetViaSSClient` → `findItemByAttrsAcrossCollections`) does NOT rely on
@@ -81,6 +90,7 @@ or the config-file fallback) — never a `.kdbx` file.
 | Get value | `charly secrets get <service> <key>` | Print credential value |
 | Set value | `charly secrets set <service> <key> [value]` | Set credential (prompts if no value) |
 | Generate value | `charly secrets set <service> <key> --generate` | Generate 32-char hex random value |
+| Set from stdin | `charly secrets set --stdin <service> <key>` | Read the value from standard input (bounded, trailing line ending stripped, not echoed) |
 | Delete entry | `charly secrets delete <service> <key>` | Remove an entry |
 | Import | `charly secrets import [--dry-run]` | Copy config.yml + keyring credentials into the active store |
 | Migrate | `charly secrets migrate-secrets [--dry-run]` | MOVE config.yml plaintext into the keyring, strip the plaintext, back up config.yml |
@@ -107,12 +117,15 @@ charly secrets get charly/vnc my-image              # Print value
 charly secrets set charly/vnc my-image              # Prompt for value securely
 charly secrets set charly/vnc my-image mypassword   # Set value inline
 charly secrets set charly/vnc my-image --generate   # Generate and print random value
+printf %s "$VALUE" | charly secrets set --stdin charly/app key  # Read the value from standard input
 charly secrets delete charly/vnc my-image           # Remove entry
 ```
 
 `set`/`delete` operate on the active store (`DefaultCredentialStore()`); `get`
 reads the active store. The `--generate` flag produces 16 random bytes as a
-32-character hex string, printed to stdout.
+32-character hex string, printed to stdout. `--stdin` reads the value from
+standard input (at most 64 KiB; one trailing line ending is stripped), never
+echoes it, and cannot be combined with VALUE or `--generate`.
 
 ### Import
 

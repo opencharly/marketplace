@@ -24,11 +24,11 @@ gh api "repos/<owner>/<repo>/commits/<head>/check-runs?filter=all&per_page=100" 
 |---|---|---|
 | **PASS** | the newest `validate / validate` run succeeded; a `## PASS` naming this head | Keep watching until `MERGED`. The queue calls no model and certifies this `PASS` for the head and the description, so an edit to either needs a new verdict |
 | **BLOCK** | the newest run failed; a `## BLOCK` naming this head, its numbered findings addressed `To:` you | Read it and every new message; RCA with the missed control; fix EVERY finding in one commit; `ANSWER` it (below); push once |
-| **INCONCLUSIVE** | the check is red and the gate's message for this head is an `## RCA` notice; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is a stale review engine on the runner; a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (the keeper's question 6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
+| **INCONCLUSIVE** | the check is red and the gate's message for this head is an `## RCA` notice; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is the review engine of the release the gate ran (its log names it, `engine_source=latest tag=…`); a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (K6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
 | **Queued** | the check is pending and no run has started | Wait. The validator has its own runner pool; a queued run is delayed, never lost, and cannot be re-run while queued |
 | **Poisoned** | the newest run succeeded and an OLDER run of the same name on this head did not (failed, cancelled, timed out) | Re-run that older run (below). Never re-dispatch a new run on the same head |
 | **Superseded PASS** | the newest verdict is `BLOCK` (its check run failed) and an EARLIER `PASS` is on the thread; the watcher marks it `superseded-pass=yes` | The later `BLOCK` governs (HOP.md rule 13): fix or refute in ONE new commit and its `ANSWER`, the description re-keyed. Never re-run to recover the old `PASS` — its armed request cannot land a head whose required check is red |
-| **Armed and silent** | PASS, auto-merge armed, merge state clean, every check green, and no merge ten minutes later (the watcher's `LANDING`) | ONE empty re-trigger commit (below) with the body re-keyed to it. If it stalls again on the new head, that is the keeper's (question 6) |
+| **Armed and silent** | PASS, auto-merge armed, merge state clean, every check green, and no merge ten minutes later (the watcher's `LANDING`) | ONE empty re-trigger commit (below) with the body re-keyed to it. If it stalls again on the new head, that is the keeper's (K6) |
 | **Not armed** | PASS, and the pull request shows no auto-merge | Read the run: a red sibling check makes the arming step skip. Fix the sibling; then one empty re-trigger commit |
 | **`BEHIND`** | merge state `behind`; an armed PR waits forever and nothing turns red | `references/behind.md` |
 | **`DIRTY`** | merge state `dirty`: it conflicts with its base, so GitHub runs no workflow on it | `references/behind.md`, resolving the conflict in the local merge |
@@ -89,8 +89,10 @@ gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/rerun
   <message-file>`, with the `Confidence:` of the commit before it (the hook writes the rest). Its tree is the
   tree already gated, so the evidence stands; every head reference in the body is re-keyed to
   the new head before the push.
-- When the newest run PASSED and you only corrected a sentence, no run is owed: the body as it
-  stands at the merge is what the squash commit carries.
+- When the newest run PASSED and you only corrected a sentence, a repository without a merge
+  queue owes no run: the body as it stands at the merge is what the squash commit carries. In a
+  repository with a merge queue, the queue certifies the description the `PASS` judged, so an
+  edit after the `PASS` needs a re-run of that run.
 
 After any body change made by a script, read the live body back before the run
 (`/charly-internals:evidence`).
