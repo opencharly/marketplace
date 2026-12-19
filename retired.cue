@@ -139,6 +139,13 @@ retired: [
 	"github.com/opencharly/layer-punktfunk",
 	"github.com/opencharly/layer-punktfunk-client",
 	"github.com/opencharly/pod-hermes-full",
+	// Retired by opencharly/opencharly#438, #450 and #203; archived by the keeper's decision on
+	// opencharly/opencharly#1465 (all five carry RETIRED READMEs and are unpinned).
+	"github.com/opencharly/layer-charly-openclaw",
+	"github.com/opencharly/layer-openclaw-full",
+	"github.com/opencharly/layer-openclaw-full-ml",
+	"github.com/opencharly/pod-openclaw",
+	"github.com/opencharly/plugin-group",
 ]
 
 // Individual CARDS whose thing was consolidated or removed while its owner repo lives on
@@ -191,11 +198,4 @@ retired_skills: [
 	"check/cua",
 	"hermes/hermes",
 	"coder/arch-coder",
-	// Retired by opencharly/opencharly#438, #450 and #203; archived by the keeper's decision on
-	// opencharly/opencharly#1465 (all five carry RETIRED READMEs and are unpinned).
-	"github.com/opencharly/layer-charly-openclaw",
-	"github.com/opencharly/layer-openclaw-full",
-	"github.com/opencharly/layer-openclaw-full-ml",
-	"github.com/opencharly/pod-openclaw",
-	"github.com/opencharly/plugin-group",
 ]
