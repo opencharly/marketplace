@@ -64,6 +64,26 @@ key exercises a shape no loader emits: it passes while the product derives nothi
 binds every fixture that claims what the metadata carries: produce it through the shipped path,
 and let the failing-before prove the instrument.
 
+## A read that feeds a save returns the document's own entries
+
+`ProjectDeployConfig` lists the deployments of every imported namespace too, as `ns.name`. A save
+writes back what was read, so `LoadDeployConfigViaExecutor` drops the namespaces before it projects
+(D-DOC-3: the local document never merges a project into itself). A control for such a reader loads
+a document that has an `import:`, saves it, and reads the saved file's top-level keys.
+
+## An imported candy's namespaced name is added only where it is written
+
+`ProjectCandiesScanned` keys an imported candy `<namespace>.<name>` only when a box, a deployment or
+a candy writes that name: a set keyed twice validates and lists every imported candy twice. A change
+to the fold is validated on a project that imports skill-only candies (`charly box validate`).
+
+## A fetched candy resolves its own names
+
+A candy fetched by reference never enters a project's `import:`, so the scan fix-point resolves its
+`<namespace>.<name>` entries itself (`resolveFetchedNames`), through the namespaces of the candy's
+document and of its repository's root document (D-REF-6). A change to how references are scanned is
+validated by composing such a candy from a project that declares no `import:` of its own.
+
 ## `TestCapabilityLabelCompleteness` — the guardrail
 
 `sdk/deploykit/capabilities_test.go:TestCapabilityLabelCompleteness` runs on every `go test ./...` invocation. It uses `reflect.TypeOf(spec.BoxMetadata{})` to enumerate every exported field and fails if any field is missing from `CapabilityLabelMap`:
@@ -161,6 +181,10 @@ See `/charly-image:image` for current user-facing structure and `/charly-build:m
 6. If the field is a struct/list, route it through `writeJSONLabel` for consistent encoding (see how `LabelService`, `LabelDescription`, `LabelVolume` do it).
 7. `go test ./...` — `TestCapabilityLabelCompleteness` passes.
 8. Update `/charly-internals:capabilities` (this skill) with the new entry in the key-labels table.
+
+## `BuildCapabilities` checks use DESIGN's role word
+
+`BuildCapabilitiesWithRequires` accepts `CommandParent` and `CommandModel` only on class `subcommand` (DESIGN D-ROLE-6, the CLI role word) and refuses them on every other class. When a class guard changes, test both the accepted and the refused branch — `requires_test.go` carries the `CommandParent` and `CommandModel` round-trip/rejection tests — because a round trip pinned only on the `command` class leaves the DESIGN branch unexercised.
 
 ## See Also
 

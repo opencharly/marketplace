@@ -33,15 +33,22 @@ verb owns it — `git-submodules`, from `plugin-task` — in four modes: `status
 `charly task pins --param MODE=currency` reads the recorded gitlink and the remote — no
 checkout — and reports one state per pin:
 
-`verify` judges the pins a change TOUCHES with `charly task pins-touched` (D-REF-10): a moved
-submodule pin touches every submodule pin, each is judged as of the head commit's time, and a
-producer that moves afterwards changes no verdict. The states below are this report's, read at the
-moment it runs; the column says whether the state fails a touched pin.
+`verify` judges the pins a change owes with `charly task pins-touched` (D-REF-10), against what each
+producer serves when it runs, so a release that appears while the change is open is adopted before
+it lands:
 
-| State | Fails a touched pin? | What to do |
+- **the umbrella** owes only the pins the change moves: a gitlink it changes (or whose
+  `.gitmodules` entry it changes), an edge whose source moved, and a reference whose value it changes;
+- **any other repository** the change edits owes every pin of its tree:
+  `node scripts/check-pins.mjs --root <its worktree>`, run from the umbrella.
+
+The states below are the currency report's, read at the moment it runs; the column says whether the
+state fails a pin the change owes.
+
+| State | Fails an owed pin? | What to do |
 |---|---|---|
 | `cur` | no | nothing |
-| `behind` | yes, for a touched pin that was behind at the head commit | run `ff` (scoped to your pins): the recorded commit is an ancestor of the served tip |
+| `behind` | yes | run `ff` (scoped to your pins): the recorded commit is an ancestor of the served tip |
 | `blocked-by <source> (<state>)` | yes | advance the producer it names; this pin follows |
 | `not-on-the-served-line` | yes | run `ff`; history is squash-merged, so a pin from before a merge is unreachable — `ff` refuses if it is not a fast-forward |
 | `differs (no checkout to judge ancestry)` | no | nothing: a light tree has many, and ancestry is reported unread rather than guessed |

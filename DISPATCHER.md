@@ -84,11 +84,13 @@
 | Finding or filing an issue in HOP's issue template; its three labels (category, type, basis) / A work order: "fix every issue labelled …" / `node scripts/gh/cli.ts worklist` | `/charly-internals:issues` |
 | local-target deploy / `target: local` / `host: local` (default) / SSH-host deploys / `user:` / `ssh_arg:` | `/charly-internals:local-infra` |
 | Marketplace / skill-corpus generation — `charly marketplace generate`, the refs list (candy/charly-marketplace/charly.yml), the drift gate, the daily refresh PRs, per-harness vendoring, or 'my skill is stale' | `/charly-internals:marketplace` |
+| A Charly task starts on an OpenAI Dot managed cloud computer: choose an execution venue and report what it proved | `/charly-internals:openai-dot` |
 | Authoring a plugin (a candy with a `plugin:` block) / builtin vs out-of-tree plugin / per-plugin `.cue` schema (single source → `gengotypes` for dev + schema-over-`Describe` RPC at runtime) / the plugin SDK (`github.com/opencharly/sdk`, the proxy-resolved contract module — no submodule) / `sdk/**` / a compiled-in plugin candy (`compiled_plugins:`) or host-coupled kit candy / an external plugin module / Editing `spec/schema/*.cue` / `charly task cue-gen` / `cue exp gengotypes` / generated `cue_types_gen.go` / Schema Driven Design (SDD) / a schema spike | `/charly-internals:plugin` |
 | A new repository in the org, its settings and its gate / a subrepo `AGENTS.md` | `/charly-internals:repo-setup` |
 | C1 — any unexpected failure, error, warning, anomaly, or doc-vs-reality divergence, before any remediation | `/charly-internals:root-cause-analyzer` |
 | Starting, resuming or ending a session: the work loop's states, when a session may wait or stop, how to ask the keeper, command hygiene, memory / A gate refuses an action the plan needs: RCA it and ask the keeper for the permission | `/charly-internals:session` |
 | An RCA named a cause and a fix is about to be implemented / a plan rests on a high-risk assumption (C2) | `/charly-internals:spike` |
+| StoreKit OCI image publication, index updates, or blob cleanup | `/charly-internals:storekit` |
 | Working in the umbrella checkout: worktrees, the working set, pins, a pin wave (`charly task ff` → `init` → `verify`) | `/charly-internals:umbrella` |
 | `charly update` / `charly vm *` / VM entities in `vm.yml` or `vm:` | `/charly-internals:vm-deploy-target` |
 | VmSpec / libvirt / cloud-init / OVMF internals | `/charly-internals:vm-spec` |
@@ -127,5 +129,5 @@
 | CachyOS images / `cachyos*` / `charly-cachyos` workstation profile / `box/cachyos` submodule | `/charly-vm:cachyos-bootstrap-vm` |
 | Debian images / `debian*` / `box/debian` submodule | `/charly-vm:debian-debootstrap-vm` |
 | Ubuntu images / `ubuntu*` / `box/ubuntu` submodule | `/charly-vm:ubuntu-debootstrap-vm` |
-| `charly update` / `charly vm *` / VM entities in `vm.yml` or `vm:` / Managed `~/.config/charly/ssh_config` fragment / `charly vm create` writes Host stanza | `/charly-vm:vm` |
+| `charly update` / `charly vm *` / VM entities in `vm.yml` or `vm:` / Managed `ssh_config` fragment in the configuration root / `charly vm create` writes Host stanza | `/charly-vm:vm` |
 <!-- END GENERATED SKILL DISPATCHER -->

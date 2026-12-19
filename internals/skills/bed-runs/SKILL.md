@@ -14,7 +14,7 @@ Before you launch `charly check run` or `charly update` on a bed, before you run
 at once, and when a run fails in a way a single bed alone does not. What a bed is and which
 gate a change class needs: `/charly-check:check`.
 
-## Rules that never bend
+## Rules
 
 1. **Only a bed marked `disposable: true`, and only through its own command.** That flag is
    the sole authorization for an unattended destroy and rebuild.
@@ -66,21 +66,23 @@ gate a change class needs: `/charly-check:check`.
    load effect from a defect, run the failing bed once alone.
 7. **Paste the verdict** — the exit code and the per-step status — where the claim is made.
 
-**Authoring a bed that can run beside others**: no hard-coded host port — a pod deploy with no
-`port:` key is auto-allocated, a VM bed uses `port_auto` and the `auto:<guest>` forward, and
-checks reference the assigned port by variable. A pod claims a GPU as `requires_shared`;
+**Authoring a bed that can run beside others**: no hard-coded host port. A deployment publishes
+its endpoints, and a `publish` entry without a port takes one derived from the deployment's
+identity (D-PUB-3), so two beds never collide; a check reaches an endpoint by its name, never by
+a host port (D-PUB-4). A pod claims a GPU as `requires_shared`;
 `requires_exclusive` is for a VM's device passthrough.
 
 **Speed that does not shrink the proof**: a pod bed builds its image once — the fresh update
 restarts onto it; same-base beds share cached layers, so build one first; a check-only edit
 rebuilds in seconds because labels are emitted last; the stages of one build run in parallel
-up to `stage_parallelism` (ceiling `stage_parallelism_cap`) in the project's `defaults:`.
+up to `action_concurrency` (ceiling `action_concurrency_limit`) in `plugin-box`'s section of
+the local document (D-STORE-15), the machine's setting, never the project's.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | The fix is `transient_store = true` in the host's `storage.conf`, host configuration the host's keeper controls: ask them (the work loop's question 6). A failing bed run alone only separates load from defect; fewer concurrent beds hides the lock and is no fix (C5) |
+| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | The fix is `transient_store = true` in the host's `storage.conf`, host configuration the host's keeper controls: ask them (K6). A failing bed run alone only separates load from defect; fewer concurrent beds hides the lock and is no fix (C5) |
 | `held EXCLUSIVELY by "<bed>" — cannot share it` at the first step | Two exclusive claims on one resource | Run that group one at a time; clear a stranded lease with `charly preempt` |
 | The image build fails `could not resolve ref "v<build>"` for `github.com/opencharly/charly` | The running build is no release, and nothing serves charly's repository from the checkout | Set `CHARLY_REPO_OVERRIDE` to the checkout the binary was built from (rule 5) |
 | The same `could not resolve ref "v<build>"` inside the GUEST, while the controller has `CHARLY_REPO_OVERRIDE` set | A nested charly in the guest resolves a check instance's packaging node itself (D-CHK-4), and an export on the controller does not cross ssh | Deliver the checkout into the guest and write `CHARLY_REPO_OVERRIDE=github.com/opencharly/charly=<guest path>` where the guest's pam_env reads it (`/etc/environment`), beside the delivered project |
