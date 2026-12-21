@@ -19,7 +19,7 @@ GPU-accelerated ComfyUI image generation server with node-based workflow UI.
 | Base | `podcdi.pod-cdi` (pod) / a GPU VM image (VM) |
 | Candies | agent-forwarding, comfyui, dbus, charly |
 | Platforms | linux/amd64 |
-| Ports | 8188 |
+| Ports | 8188, 8189, 8190 |
 | Registry | ghcr.io/opencharly |
 
 ## Full Candy Stack
@@ -38,7 +38,9 @@ whatever substrate the box picked.
 
 | Port | Service | Protocol |
 |------|---------|----------|
-| 8188 | ComfyUI web UI | HTTP |
+| 8188 | ComfyUI web UI and its API, assets included (`--enable-assets`) | HTTP |
+| 8189 | Comfy API v2 (`comfy-api-proxy`) | HTTP, `/api/v2/` |
+| 8190 | MCP server (`comfy-mcp` behind `mcp-proxy`) | Streamable HTTP, `/mcp` |
 
 ## Quick Start
 
@@ -72,9 +74,21 @@ After `charly start`:
 - `charly service status comfyui` — all services RUNNING
 - `curl -s -o /dev/null -w '%{http_code}' http://localhost:8188` — ComfyUI HTTP returns 200
 
-## Dynamic VRAM (the 0.46.1 default)
+## The API v2 and the MCP server
 
-ComfyUI 0.46.1 runs **Dynamic VRAM** (`comfy_aimdo`) by default on Nvidia with torch >= 2.8.
+Each runs as its own service against the ComfyUI of the same pod (the MCP bridge from a `pixi`
+environment of its own, because it needs an older `mcp` library than the server). Neither asks for a token or a Comfy account: publish them on a loopback address only, which
+is the default. Other containers on the pod network reach the API v2 without authentication.
+
+Point an MCP client at `http://127.0.0.1:<published 8190>/mcp`. The bridge accepts requests whose
+`Host` names a loopback address, so it serves clients on the host, not other pods. The API v2
+accepts input uploads; it places no model files (it is started without `--comfyui-base-dir`).
+The ComfyUI agent is not installed: it needs a Comfy account and paid credits and runs through
+Comfy's online service.
+
+## Dynamic VRAM (the default)
+
+ComfyUI runs **Dynamic VRAM** (`comfy_aimdo`) by default on Nvidia with torch >= 2.8.
 It faults model weights in per layer and evicts under pressure, so a model larger than the
 card (Qwen-Image-Edit-2511 int8 is ~19 GiB on a 16 GiB RTX 4080 SUPER) runs without OOM.
 Do **not** pass `--lowvram`, `--novram`, `--highvram`, `--gpu-only` or
@@ -113,7 +127,7 @@ workloads can use. The policy is logged to `<state>/idle-unload.log`.
 ## ComfyUI-Manager
 
 The launcher passes `--enable-manager`, and `pixi.toml` pins the `comfyui-manager` **package**
-(`==4.4.2`) — the legacy `custom_nodes/ComfyUI-Manager` clone is deliberately absent
+(`==4.6`) — the legacy `custom_nodes/ComfyUI-Manager` clone is deliberately absent
 (`comfyui-legacy-manager-absent`). The package is load-bearing: without it `main.py` disables the
 flag, `/api/manager/version` answers 404, and the frontend's Nodes Manager shows *"Please upgrade
 ComfyUI-Manager to version 4.2.1 or higher"* on every page. `comfyui-manager-version` asserts the
@@ -139,11 +153,10 @@ with no manifest row, and `comfyui-workflow-provides-match` decodes each `*_WORK
 env_provide value and byte-compares it to the committed `workflows/*.api.json` file so the
 transport copy cannot drift.
 
-The model store is the LAYER's `sharing: shared` volume `comfyui-models` (D-VOL-1): one store per
-image box, mounted by every deployment of it, realized `charly-shared-comfyui-cdi-comfyui-models`.
-The deploy places it with `type: bind` and `host: $XDG_DATA_HOME/charly/models/comfyui/models` —
-never a `path:` (the container path `/home/user/ComfyUI/models` is the layer's). Per-deploy state
-is the exclusive `comfyui` volume under `$XDG_DATA_HOME/charly/volumes/<deploy>/comfyui`.
+The model store is the candy's mount point `comfyui-models` (`lease: shared`), which its `default:` gives
+the named store `comfyui-models`: every deployment of every box naming it mounts
+`$CHARLY_DATA_HOME/volume/comfyui-models`, so a model one of them downloaded is there for all. Each deployment's ComfyUI
+state is its own, `$CHARLY_DATA_HOME/volume/<deployment>--comfyui`.
 
 API workflows shipped for Open WebUI (`workflows/*.api.json`):
 - `qwen-image-2.1-turbo-t2i.api.json` — Qwen-Image-2.1 Turbo int8, `ManualSigmas` 8-step
@@ -185,26 +198,16 @@ sides, so there is no copy step:
 | `ai-toolkit` | host dir → `/workspace/shared-loras` |
 | `comfyui` | the same host dir → `~/ComfyUI/models/loras` |
 
-The layer declares the shelf (`shared-loras` at `/home/user/ComfyUI/models/loras`, `sharing:
-shared`); the deploy only places the host directory:
+The candy declares the shelf as the mount point `shared-loras` (`lease: shared`), which its
+`default:` gives the named store `shared-loras`, so every comfyui deployment and every other box
+naming that store meet in `$CHARLY_DATA_HOME/volume/shared-loras`. The store is mounted OVER the
+`loras` directory of the model store: anything you drop there shows up in ComfyUI's LoraLoader. A
+LoRA trained in the toolkit pod appears without a restart when both pods mount the same directory.
+To keep the LoRAs in a directory of your own, place the mount at deploy time, on each pod:
 
-```yaml
-volume:
-    - name: shared-loras
-      type: bind
-      host: /home/<user>/charly-shared/zimage-loras
+```bash
+charly config comfyui --bind shared-loras=/path/to/loras
 ```
-
-Because it replaces the `loras` directory inside the `comfyui` volume, treat it as the pod's LoRA
-shelf: anything you drop there shows up in ComfyUI's LoraLoader, and anything trained in the
-toolkit pod appears without a restart.
-
-With NO `shared-loras` placement, the shelf realizes as the box-wide named volume
-`charly-shared-comfyui-cdi-shared-loras` — one shelf per image box, mounted by every comfyui
-deployment. That named volume is mounted OVER the `loras` subdirectory of the model store, so the
-two pods meet on ONE host directory only when BOTH bind the same path (the yaml above); a named
-shelf and the toolkit's host bind are distinct stores. Both shapes are correct; pick per operator
-(the bed proves the realized name from the running deployment's own `podman inspect` mounts — `charly volume list` reports the engine's whole shared pool and cannot falsify one deployment's mount — and the resolved contract per volume with `charly box inspect`; `check-comfyui-bindless-pod` proves the model store's box-wide mount with nothing bound).
 
 ## Curated templates (the Templates dialog)
 

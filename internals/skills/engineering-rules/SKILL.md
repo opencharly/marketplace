@@ -13,7 +13,7 @@ description: |-
 While you design or write a change, and again before you call it done: whenever you are about
 to add something, copy something, wait for something, or reach around a tool.
 
-## Rules that never bend
+## Rules
 
 1. **Delete or reuse before you add.** Name what breaks without the new thing and who needs it;
    look for the mechanism that already does it (`git grep`, the `charly` verb catalogue, the

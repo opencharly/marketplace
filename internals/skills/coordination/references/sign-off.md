@@ -3,9 +3,8 @@
 # The keeper's approval
 
 HOP.md rule 14 lets a deployment require an approval before a pull request lands; charly requires
-the keeper's for a change to `DESIGN.md`, `DESIGN.cue` or `design/` (C3), and for a change to
-security machinery — the validator, the rulebook it enforces, a gate, a hook, a ruleset (the
-validator's S-checks). The keeper is a role: whoever is responsible for what the change touches,
+the keeper's for a change to any guarded surface: AGENTS.md C12 holds the one list, the design and
+the security machinery included. The keeper is a role: whoever is responsible for what the change touches,
 whatever kind of mind they are.
 
 ## What makes it valid

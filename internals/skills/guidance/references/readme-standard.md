@@ -9,7 +9,7 @@ It is not the manual (the docs site), not the rulebook (`AGENTS.md`), and not a 
 
 A reader who wants to use charly goes to the docs site, opencharly.ai; one who wants to
 develop it goes to the umbrella `README.md`. Every other document — the rulebook, the
-architecture, the hive spec, the words, the why — is named, with what it owns, in the umbrella
+architecture, HIVE.md, the words, the why — is named, with what it owns, in the umbrella
 README's map of the documents, and nowhere else.
 
 ## One description of OpenCharly

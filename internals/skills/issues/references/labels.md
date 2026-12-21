@@ -109,7 +109,7 @@ every repository (`labels.sh validate` checks them).
 | Value | The fresh proof needs |
 |---|---|
 | `requires:none` | no special environment (explicitly checked) |
-| `requires:amd64` / `requires:arm64` | that host platform (`_platform`) |
+| `requires:amd64` / `requires:arm64` | that host architecture |
 | `requires:gpu-nvidia` / `gpu-amd` / `gpu-intel` | that GPU vendor (`_gpu`) |
 | `requires:kvm` | `/dev/kvm` (the `_device` word) |
 | `requires:vm` / `requires:kubernetes` / `requires:local` | that substrate (`_substrateKind`) |
@@ -119,7 +119,8 @@ every repository (`labels.sh validate` checks them).
 | `requires:distro-<id>` | a HOST of that closed distro id (`#DistroID`) |
 
 The values are the shipped schema's own words (`spec/schema/capability.cue`, `engine.cue`,
-`vm.cue`, `status.cue`, `distro_vocab.cue`), so no new vocabulary is invented.
+`vm.cue`, `status.cue`, `distro_vocab.cue`), so no new vocabulary is invented; the architecture,
+which the schema does not name, is the host's (`uname -m`).
 
 A member's profile is the set of these values its own host provides, produced once with
 `node scripts/gh/cli.ts profile --from-doctor --write` (the facts come from `charly doctor

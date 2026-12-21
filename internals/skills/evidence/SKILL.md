@@ -16,7 +16,7 @@ after the branch moved under evidence already written.
 
 Every rule below asks one question: **what exactly did I measure, and is it the thing my claim is about?**
 
-## Rules that never bend
+## Rules
 
 1. **A claim is one you ran.** State it with the command and its real output, including the
    hits that exist. "I checked and found none" without the command is not evidence.
@@ -31,18 +31,13 @@ Every rule below asks one question: **what exactly did I measure, and is it the 
    submodules sit elsewhere.
 
    ```
-   $ git rev-parse HEAD && git status --short && git submodule status --recursive | head
+   $ git rev-parse HEAD && git status --short && git submodule status --recursive
    <40-character id>; <dirty or moved entries, or nothing>
    ```
 
 3. **Parse, never transcribe.** A value in a body is extracted from the tool's output by key.
    A commit id is the full 40 characters the command printed; a prefix is quoted as a prefix
-   and never completed by hand.
-
-   ```
-   $ git rev-parse <short-prefix>      # the 40-character id, to quote as printed
-   <40-character id>
-   ```
+   and never completed by hand: `git rev-parse <short-prefix>` prints the id to quote.
 
 4. **Name the object.** The exact string, file or command the claim is about — and for a
    count, what was counted, in which scope, with which pattern; `rg -c` gives the count and
@@ -84,19 +79,21 @@ Every rule below asks one question: **what exactly did I measure, and is it the 
    with line breaks removed. A sweep yields candidates to read, never edits to apply.
 
 9. **Gate the behaviour the title claims.** An assertion that stays green when the behaviour
-   breaks is a gate for something else. Revert each load-bearing line alone and require red.
+   breaks is a gate for something else. Find every load-bearing line (`git grep` the names the
+   behaviour runs through), revert each alone, and require red; paste both directions.
 
    ```
-   $ git revert --no-commit <fix-commit> && <gate>   # red
-   $ git reset --hard <head> && <gate>               # green
+   $ git worktree add -q ../mut <head>               # a throwaway tree of the head
+   $ <undo that one line in ../mut/<file>> && (cd ../mut && <gate>)   # red
+   $ <gate>; git worktree remove --force ../mut      # green, on <head> itself; drop the tree
    ```
 
 10. **A negative claim carries its read time**, and the fetch is the last action before the
     assertion. "Still unfixed" is falsified by any edit; "this is broken, here is how" is not.
 
     ```
-    $ gh api repos/<owner>/<repo>/commits/<branch> --jq '.sha,.commit.committer.date'
-    <40-character id>; <read time>
+    $ date -u +%FT%TZ; git ls-remote origin refs/heads/<branch>
+    <read time>; <40-character id>
     ```
 
 ## The procedure
@@ -141,13 +138,13 @@ Every rule below asks one question: **what exactly did I measure, and is it the 
 | A reviewer finds the paste came from another head | The label was right and the content stale | Re-run on the named tree; add the tree-identity command |
 | An absence grep printed nothing and the text is still there | A line break, a paraphrase, or a pattern that matches nothing | Flatten the text; show the pattern matching a known positive first |
 | A probe returned `<html`, an empty hash, or exit 128 | The probe did not reach its object | Fix the probe; an unreached object says nothing about the object |
-| A gate is red and "not because of this change" | The run may have stopped before the stage that judges your change | Reproduce that step's own order; show it reached the judging stage |
+| A gate is red and "not because of this change" | The run may have stopped before the stage that judges your change | Name the commands the step runs and reproduce them in its own order; show it reached the judging stage; RCA the red (C1) |
 | A test passed once and failed once on one tree | Two worlds fit one observation — often a concurrent writer | Take a second observation of the dependency at the same instant (file mtimes against run times) |
 | A fix is in place and a paragraph elsewhere now contradicts it | The sweep searched for the construct, not for what describes it | `references/sweeps.md` |
 | A body states another repo's unmerged change as fact | The branch state felt like reality | Scope the sentence: "lands with the producer leg, unmerged" |
 | A green gate is doubted and nobody closed the doubt | Unfalsified doubt makes a gate vacuous | Close the doubt with a measurement, or discard the gate |
 | A piped output ends mid-line, or a parser fails on it now and then, while the writer exits 0 | The writer exited before the pipe took its output (Node writes to a pipe asynchronously; `process.exit` drops the rest) | Drain the streams before exit, and test with an output far longer than the pipe |
-| A live failure that the test suite cannot see | The test's stub answers what the real service refuses (a size, a rate, a credential) | Make the stub refuse it the same way; the new test must fail without the fix |
+| A live failure that the test suite cannot see | The test's stub answers what the real service refuses (a size, a rate, a credential) | Make the stub refuse it the same way; the new test must fail without the fix; then prove the fix live against the real service |
 
 ## References
 

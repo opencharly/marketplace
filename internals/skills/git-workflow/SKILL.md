@@ -14,7 +14,7 @@ Before any git or `gh` action that changes a branch or a pull request, at every 
 verdict, and after a merge. The issue is claimed first (`/charly-internals:issues`); other
 HOP's messages and the watcher are `/charly-internals:coordination`.
 
-## Rules that never bend
+## Rules
 
 1. **Never push to `main`, never force-push, never merge, never bypass a hook, never move a
    tag.** `main` advances only through the validator's native auto-merge; a pushed branch
@@ -69,7 +69,8 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 3. **Take the base in if it moved**: `git fetch origin`, and if the branch is behind, merge
    `origin/main` now — before the gate and the body.
 4. **Run the change-class gate** on the committed tree (`/charly-check:check` selects it; in
-   the umbrella it is `./charly/bin/charly task verify`). Keep the output. Then give the
+   the umbrella it is `./charly/bin/charly task verify`). Keep the output. A change to Markdown
+   is also read by a cold reader now, before the push (`references/pr-body.md`). Then give the
    commit the tier the gate earned it — the one amend, and it changes the message only, so
    the tree the gate judged is the tree you push:
 
@@ -124,9 +125,9 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 | The gate is red "for unrelated reasons" | Unproven | `/charly-internals:evidence`: show the run reached the stage that judges your change, then RCA |
 | A validator BLOCK cites a lint finding you described but did not paste | The body summarized the tool instead of quoting it | Paste the raw output; cure the findings on the surface the diff touches, or file the pre-existing classes with their three labels. Never hard-pin actions as a drive-by (`/charly-internals:repo-setup`, action versioning) |
 | The body's proof is a run that has not happened yet | A future-run promise | Post the real run's URL and output; if it is still running, say so, and post the conclusion before claiming the tier — a promise is not proof |
-| A gate repair's own validator cannot pass | The required caller reads the reusable from `main` | The repo-scoped emergency `CHARLY_VERSION` override (`AGENTS.md`, "When the gate cannot judge its own repair"); empty means the latest release |
+| A gate repair's own validator cannot pass | The required caller reads the reusable from `main` | The repo-scoped emergency `CHARLY_VERSION` override (`/charly-internals:repo-setup`, its org gate's "When the gate cannot judge its own repair"); empty means the latest release |
 | You have no write access to the repo | An outside contribution | Fork, push `feat/<slug>` to the fork, open the PR from it; the same rules hold |
-| A hook refuses a command | A deterministic guard | A wrong command: fix it. A withheld permission the plan needs: ask the keeper at once (`AGENTS.md`, question 8). Never reshape it to pass (`/charly-internals:harness`) |
+| A hook refuses a command | A deterministic guard | A wrong command: fix it. A withheld permission the plan needs: ask the keeper at once (`AGENTS.md`, K8). Never reshape it to pass (`/charly-internals:harness`) |
 
 ## References
 
@@ -134,4 +135,4 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 - `references/verdicts.md` — step 8: each verdict and state, how to recognise it, the one action.
 - `references/behind.md` — rule 8: the base merge, the merged-tree gate, the gitlink check.
 - `references/cross-repo.md` — step 9: producer-first order, pins, tags.
-- `references/close-out.md` — step 10: after the merge, or when a scope is abandoned.
+- `references/close-out.md` — step 10: after the merge.

@@ -17,3 +17,24 @@ document, and this file copies neither.
 | Clean Architecture — core is a plugin host | D-LAW-3, D-LAW-8, DESIGN §3.1 | concrete kinds, verbs and capabilities live in plugins, as rows of a mechanism |
 | Repo classes and naming | D-LAW-10, DESIGN §24 (D-REPO-1..3) | a repository is a unit of ownership and release, and one word's plugin lives in `plugin-<word>` |
 | C8 — prove behaviour | D-PAT-4 | every rule is enforced by the schema with a negative case, or indexed in DESIGN §12.4 with its proof |
+
+## Verify one hook reference across placements
+
+**When:** a change adds, moves or changes a hook, or changes how a hook's reference resolves.
+
+**Do:** keep the same ordinary declared node reference, resolved and checked by the existing
+reference graph before the hook can run. Check the owning module, selected revision and verified
+source identity as specified by D-REF-1/3 and D-PROTO-5. A developer's working-tree override
+changes source selection only (D-REF-9), not the document or the authority. Resolve a remote
+publication through its ordinary pinned reference. Apply one contract for validation, grants,
+execution and results in either plugin placement (D-PLUG-4, D-PROTO-3/6). Do not use a direct
+Go callback available only in the binary, a special reference form, or a pre-parse hook
+(D-ROLE-1/3, DESIGN §§11.1 and 11.3).
+
+**Done when:** one installed Charly check covers local source + built-in plugin, local source +
+fetched plugin, remote source + built-in plugin, and remote source + fetched plugin. Use the same
+authored reference and equivalent source, identify what the resolver actually selected, and
+compare the validation, authorization and observable result in all four cases. A missing ref,
+wrong owner or forbidden use must fail before the hook runs. A source, generator, or in-memory
+transport spike is not an installed check. Leave the review blocked if any case is missing or
+works only through a fallback: placement and source selection must not change what a hook means.
