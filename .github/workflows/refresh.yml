@@ -300,6 +300,10 @@ jobs:
           bash scripts/refresh-elide.sh "$RUNNER_TEMP/generate.log" "$RUNNER_TEMP/elide-block.txt" "$RUNNER_TEMP/elide-notice.txt"
 
           {
+            echo "## PR"
+            echo
+            echo "From: refresh"
+            echo
             echo "## Issue"
             echo
             echo "Implements opencharly/marketplace#749: this run is one share of its PLAN, the daily refresh"
@@ -349,6 +353,8 @@ jobs:
             echo "- Gate: this repo's \`marketplace\` workflow, whose drift gate fails closed if the"
             echo "  committed corpus does not match the refs list. It runs on this PR — and it RAN in this"
             echo "  job, on the tree this PR commits, so its own result is pasted below (item 3)."
+            echo "- Cold read: none — every page here is generated, and its source was reviewed in the"
+            echo "  owning repository before its tag."
             echo "- **Eval beds run:** \`N/A (pin refresh)\`."
             echo "- **Fresh rebuild:** the binary was built from the pinned charly checkout in this run."
             echo "- Changed path ran live: yes — generation ran at the new pins and"
@@ -478,11 +484,11 @@ jobs:
             echo
             echo "### Plan conformance"
             echo
-            echo "**Winning candidate:** (c) — \`CHARLY_PLUGIN_ONLY=1\` on the jobs that run the pinned charly, on top of"
-            echo "(a), the description block emits HOP's sections. This run is one share of opencharly/marketplace#749's PLAN."
+            # pr-check reads this block line by line: the winner's label, then the first other
+            # line as the one-line form. So each stands whole on its own line.
+            echo "**Winning candidate:** (a) — the description block writes the form \`pr-check\` reads"
             echo
-            echo "No DESIGN-governed surface — a refs-list refresh and its regenerated corpus touch no field,"
-            echo "shape, kind, verb, capability or mechanism."
+            echo "No DESIGN-governed surface — a refs-list refresh and its regenerated corpus touch no field, shape, kind, verb, capability or mechanism."
             echo
             echo "## Change classification"
             echo
