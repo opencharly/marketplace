@@ -175,7 +175,7 @@ fi
 # sections in order, an ## Issue that implements the standing refresh issue, and none of the
 # headings the template replaced. Read from the assembled body, the artifact the validator judges.
 ALL="$WORK/emitted-all.txt"
-want="## Issue|## Changes|## Verification|## Rulebook compliance|## Change classification|## Filed issues"
+want="## Issue|## Problem statement|## Root cause analysis|## Spike|## Changes|## Verification|## Rulebook compliance|## Change classification|## Filed issues"
 order="$(grep -nxE "$want" "$ALL" | cut -d: -f2 | tr '\n' '|')"
 if [ "$order" = "$want|" ]; then
   ok "the body carries HOP's sections in the template's order"
