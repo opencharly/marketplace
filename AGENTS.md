@@ -27,7 +27,7 @@ Canonical files:
   bound, is closed as superseded and the run proceeds, so one unmergeable refresh
   PR never stops the chain (`scripts/refresh-guard.sh`, self-tested).
 - `DISPATCHER.md` — the generated trigger → skill dispatcher (marker-spliced).
-- `README.md`, `AGENTS.md`, `LICENSE`, `CHANGELOG/`, `scripts/`,
+- `README.md`, `AGENTS.md`, `LICENSE`, `scripts/`,
   `retired.cue` — hand-authored; everything else carries a `DO-NOT-EDIT` header.
 
 ## Load these skills first (R0)
@@ -69,15 +69,15 @@ Canonical files:
   regeneration from a tree that lacks a pending source drags that projection
   backwards silently (audit `git diff --numstat` for files losing net lines).
 - The catalog mirror and per-harness catalogs are generated too; keep hand edits
-  to `README.md`, `scripts/`, `CHANGELOG/`.
+  to `README.md`, `scripts/`.
 
 ## Landing
 
 - PR-only. Every change lands through a pull request; the org-required
   `charly/pr-validator` validates the diff and body and arms native auto-merge on
   PASS. Direct pushes to `main` are blocked.
-- History lives in `CHANGELOG/` (written by `tag-on-merge` at merge time); the PR
-  body IS the changelog.
+- History is `git log`: one squash commit per PR, whose message is the PR title and
+  body, at its CalVer tag.
 - The authoritative rulebook is the umbrella `AGENTS.md` in
   `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Do not
   restate its rules here.
