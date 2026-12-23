@@ -193,15 +193,15 @@ charly-marketplace:
             # (opencharly/opencharly#1675); it moves `internals/skills/issues/*`,
             # `internals/skills/session/SKILL.md`, the `pr-validator` agent and
             # `internals/skills/design/SKILL.md`.
-            - '@github.com/opencharly/opencharly:v2026.356.2352'
+            - '@github.com/opencharly/opencharly:v2026.357.0321'
             # The two CONTRACT repos' skill shelves (opencharly/opencharly#611).
             # DIRECT, for the rule stated above. Both are Go MODULES, so their tags follow
             # the Go-module scheme
             # `v0.<YYYYDDD>.<HHMM with leading zeros stripped>` — not the superproject's
             # `v<YYYY.DDD.HHMM>`, which is not a valid Go module version. Each pin below
             # is the tag that repo's own merge minted.
-            - '@github.com/opencharly/spec:v0.2026356.2345'
-            - '@github.com/opencharly/sdk:v0.2026357.8'
+            - '@github.com/opencharly/spec:v0.2026357.359'
+            - '@github.com/opencharly/sdk:v0.2026357.242'
             # The `build` family's SIX owners, DIRECT (opencharly/marketplace#587).
             #
             # The `build` family's fifteen skills used to live in `layer-charly-build`.
@@ -235,7 +235,7 @@ charly-marketplace:
             # `--stage-parallelism` (opencharly/plugin-box#66 renamed the flag; the old tag
             # still published the pre-rename prose). The projection of this pin therefore
             # changes in this commit.
-            - '@github.com/opencharly/layer-charly-check:v2026.345.0533'
+            - '@github.com/opencharly/layer-charly-check:v2026.357.0308'
             # The Strata POD's split (opencharly/opencharly#1174): `layer-strata` now carries only
             # the ENGINE LAYER (`candy/strata`) and the `strata-layer` skill beside it, and the POD
             # — the image, the bed and the BOX SKILL — is `pod-strata`. Both are named here, and

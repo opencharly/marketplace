@@ -31,7 +31,9 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 6. **A repository with the `merge queue` ruleset needs no base merge for a `BEHIND` branch.** The
    armed request puts the pull request in the queue, which merges it against the current base; the
    deterministic checks run on the queue head (a `merge_group` run), and the gate certifies the
-   `PASS` there without a model. Elsewhere, `references/behind.md`.
+   `PASS` there without a model. The one exception is a workflow file that both your branch and
+   `main` changed: merge `main` in before you push (`references/verdicts.md`, **Workflow refused**).
+   Elsewhere, `references/behind.md`.
 7. **An empty commit on a gated tree carries that tree's evidence.** Any other new commit is gated
    again.
 
