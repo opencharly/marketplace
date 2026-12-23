@@ -175,7 +175,7 @@ fi
 # sections in order, an ## Issue that implements the standing refresh issue, and none of the
 # headings the template replaced. Read from the assembled body, the artifact the validator judges.
 ALL="$WORK/emitted-all.txt"
-want="## Issue|## Changes|## Verification|## Rulebook compliance|## Change classification|## Filed issues"
+want="## PR|## Issue|## Problem statement|## Root cause analysis|## Spike|## Changes|## Verification|## Rulebook compliance|## Change classification|## Filed issues"
 order="$(grep -nxE "$want" "$ALL" | cut -d: -f2 | tr '\n' '|')"
 if [ "$order" = "$want|" ]; then
   ok "the body carries HOP's sections in the template's order"
@@ -187,16 +187,27 @@ old="$(grep -nxE '## Summary of changes|## How C11-tested.*|## Attribution tier|
 if [ -z "$old" ]; then
   ok "no heading the template replaced is emitted"
 else bad "headings the template replaced are emitted: $(tr '\n' ';' <<<"$old")"; fi
-grep -q '^### Plan conformance$' "$ALL" && grep -q '^No DESIGN-governed surface — ' "$ALL" \
-  && ok "the plan conformance is the one-line no-governed-surface form" \
-  || bad "the plan conformance one-line form is missing"
+# A description is a HOP message: `## PR`, a blank line, `From:` (HOP.md section 2).
+# The body is one `{ … }` group in the step, so its first echo is the description's first line.
+if [ "$(grep -A1 -xE ' {10}\{' "$WF" | grep -cxF '            echo "## PR"')" -eq 1 ] \
+  && [ "$(sed -n '/^## PR$/,+2p' "$ALL")" = "$(printf '## PR\n\nFrom: refresh')" ]; then
+  ok "the body opens as a PR message from refresh"
+else bad "the body does not open with '## PR', a blank line and 'From: refresh'"; fi
+# A refresh changes Markdown, so ## Verification says who read it cold (AGENTS.md L1).
+if grep -q '^- Cold read: ' < <(sed -n '/^## Verification$/,/^## Rulebook compliance$/p' "$ALL"); then
+  ok "## Verification carries its cold-read line"
+else bad "## Verification has no '- Cold read:' line"; fi
+# pr-check takes the winner's label from its line and the first OTHER line as the one-line form,
+# so the block is exactly these two lines: a wrapped line is read as the form and refused.
+map="$(sed -n '/^### Plan conformance$/,/^## Change classification$/p' "$ALL" | sed '1d;$d' | grep -v '^$')"
+if [ "$(wc -l <<<"$map")" -eq 2 ] \
+  && grep -qE '^\*\*Winning candidate:\*\* \(a\) — [^ ]' < <(sed -n 1p <<<"$map") \
+  && grep -qE '^No DESIGN-governed surface — [^ ]' < <(sed -n 2p <<<"$map"); then
+  ok "the plan conformance is the winner and the one-line form, one line each"
+else bad "the plan conformance is not one winner line and one no-governed-surface line: $map"; fi
 
-# ---- the plan conformance names the winner of opencharly/marketplace#749's latest SPIKE in its
-# own words, and both jobs that run the pinned charly resolve as if unpackaged, so a fleet
-# host's packaged plugins are never consulted and charly's dev-build warning cannot fire.
-grep -q '^\*\*Winning candidate:\*\* (c) — `CHARLY_PLUGIN_ONLY=1` on the jobs that run the pinned charly' "$ALL" \
-  && ok "the winning candidate is the SPIKE's (c), in its own words" \
-  || bad "the winning candidate is not #749's SPIKE winner (c)"
+# ---- both jobs that run the pinned charly resolve as if unpackaged, so a fleet host's packaged
+# plugins are never consulted and charly's dev-build warning cannot fire.
 for wf in "$WF" "$(dirname "$WF")/deploy.yml"; do
   if grep -qE '^    env:$' "$wf" && grep -qE '^      CHARLY_PLUGIN_ONLY: "1"$' "$wf"; then
     ok "$(basename "$wf"): the job resolves plugins as if unpackaged (CHARLY_PLUGIN_ONLY=1)"
