@@ -305,6 +305,25 @@ jobs:
             echo "Implements opencharly/marketplace#749: this run is one share of its PLAN, the daily refresh"
             echo "the \`refresh\` workflow authors."
             echo
+            echo "## Problem statement"
+            echo
+            echo "The published corpus is older than the skills it publishes."
+            echo
+            echo "- Observed behaviour: ${BUMPED} pin(s) in the refs list were behind their repo's newest tag."
+            echo "- Expected behaviour: every pin is its repo's newest tag, and the corpus is generated from it."
+            echo "- Impact: every session, in every harness, loads the older skills until this lands."
+            echo
+            echo "## Root cause analysis"
+            echo
+            echo "Each pin is a fixed tag. The pinned repos tag their own merges, and the corpus moves only when"
+            echo "a refresh PR lands, so it falls behind between refreshes."
+            echo
+            echo "## Spike"
+            echo
+            echo "Supports the root cause analysis: this run advanced the pins and regenerated the corpus with"
+            echo "nothing else changed, and its output is under \`## Verification\`. The \`SPIKE\` round for the"
+            echo "workflow itself is on the thread of opencharly/marketplace#749."
+            echo
             echo "## Changes"
             echo
             echo "Automated refresh: every \`@github\` pin in \`candy/charly-marketplace/charly.yml\`"
