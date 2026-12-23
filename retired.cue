@@ -146,7 +146,7 @@ retired: [
 	"github.com/opencharly/layer-openclaw-full-ml",
 	"github.com/opencharly/pod-openclaw",
 	"github.com/opencharly/plugin-group",
-	// Retired by opencharly/opencharly#2302: the Lobster plugin with its fork, and the example plugins.
+	// The Lobster plugin with its fork, and the example plugins.
 	"github.com/opencharly/lobster",
 	"github.com/opencharly/plugin-example",
 	"github.com/opencharly/plugin-example-bootstrap",
