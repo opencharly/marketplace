@@ -1,19 +1,652 @@
-# opencharly/marketplace — the published Claude Code plugin marketplace.
-#
-# This file exists for ONE reason: to make `charly marketplace` resolvable when charly runs
-# in this repo. The word is served by an out-of-tree command plugin, and it only enters the
-# CLI grammar when the prescan finds a candy declaring it on a `discover:` path. Without
-# this, `charly marketplace generate` here exits 80 with the generic usage, and the
-# workflows had to `cd` into a charly checkout purely to borrow the grammar.
-#
-# It is NOT a box/deploy project: nothing here is built or deployed. The corpus at this
-# repo's root is GENERATED output, and candy/charly-marketplace/charly.yml is the refs list
-# it is generated from.
-discover:
-    - path: tools
-      recursive: true
-
-# The plugins this project's documents use (D-PLUG-4).
+repo: opencharly/marketplace
 plugin:
-    plugin-candy-kind: {repo: opencharly/plugin-candy-kind, release: v2026.346.1534, digest: "sha256:b58a5f6a19f1040a0d8ddf447632dd5945abd39d81b3093999daf4acb29e522b"}
-    plugin-command: {repo: opencharly/plugin-command, release: v2026.341.1420, digest: "sha256:dcd1f4743bc22613d11e789e0163241c006382fd8637227b8f0a7cc4bd8da31e"}
+  marketplace: '@github.com/opencharly/plugin-marketplace:v2026.345.0528'
+import:
+  pod-charly-hooks: '@github.com/opencharly/pod-charly-hooks:v2026.348.1030'
+  layer-charly: '@github.com/opencharly/layer-charly:v2026.342.0134'
+  distro-arch: '@github.com/opencharly/distro-arch:v2026.345.2235'
+  distro-fedora: '@github.com/opencharly/distro-fedora:v2026.346.0819'
+  distro-cachyos: '@github.com/opencharly/distro-cachyos:v2026.343.1134'
+  distro-debian: '@github.com/opencharly/distro-debian:v2026.342.1614'
+  distro-ubuntu: '@github.com/opencharly/distro-ubuntu:v2026.346.1708'
+  charly: '@github.com/opencharly/charly:v2026.346.2033'
+  plugin-egress: '@github.com/opencharly/plugin-egress:v2026.346.1534'
+  plugin-marketplace: '@github.com/opencharly/plugin-marketplace:v2026.345.0528'
+  plugin-deploy-vm: '@github.com/opencharly/plugin-deploy-vm:v2026.341.1728'
+  opencharly: '@github.com/opencharly/opencharly:v2026.348.1542'
+  spec: '@github.com/opencharly/spec:v0.2026346.1638'
+  sdk: '@github.com/opencharly/sdk:v0.2026346.2258'
+  plugin-box: '@github.com/opencharly/plugin-box:v2026.346.1918'
+  plugin-migrate: '@github.com/opencharly/plugin-migrate:v2026.346.1554'
+  plugin-docs: '@github.com/opencharly/plugin-docs:v2026.346.0654'
+  plugin-secrets: '@github.com/opencharly/plugin-secrets:v2026.342.1731'
+  plugin-settings: '@github.com/opencharly/plugin-settings:v2026.341.1609'
+  plugin-mcp: '@github.com/opencharly/plugin-mcp:v2026.346.1204'
+  layer-charly-check: '@github.com/opencharly/layer-charly-check:v2026.345.0533'
+  layer-strata: '@github.com/opencharly/layer-strata:v2026.338.0930'
+  pod-strata: '@github.com/opencharly/pod-strata:v2026.340.1246'
+  plugin-strata: '@github.com/opencharly/plugin-strata:v2026.345.1312'
+  plugin-wl: '@github.com/opencharly/plugin-wl:v2026.346.1232'
+  plugin-quickshell: '@github.com/opencharly/plugin-quickshell:v2026.342.1751'
+  plugin-cache: '@github.com/opencharly/plugin-cache:v2026.341.1812'
+  plugin-pod: '@github.com/opencharly/plugin-pod:v2026.345.2234'
+  plugin-review: '@github.com/opencharly/plugin-review:v2026.346.0724'
+  plugin-agent: '@github.com/opencharly/plugin-agent:v2026.341.1442'
+  plugin-candy: '@github.com/opencharly/plugin-candy:v2026.343.2159'
+  plugin-cardwire: '@github.com/opencharly/plugin-cardwire:v2026.346.1138'
+  plugin-bpf: '@github.com/opencharly/plugin-bpf:v2026.342.1532'
+  plugin-feature: '@github.com/opencharly/plugin-feature:v2026.346.1521'
+  plugin-pipeline: '@github.com/opencharly/plugin-pipeline:v2026.345.1531'
+  plugin-authoring: '@github.com/opencharly/plugin-authoring:v2026.341.1558'
+  layer-kind: '@github.com/opencharly/layer-kind:v2026.338.1127'
+  pod-charly-mcp: '@github.com/opencharly/pod-charly-mcp:v2026.343.0120'
+  layer-ripgrep: '@github.com/opencharly/layer-ripgrep:v2026.338.1009'
+  layer-supervisord: '@github.com/opencharly/layer-supervisord:v2026.338.0850'
+  layer-nodejs: '@github.com/opencharly/layer-nodejs:v2026.338.0831'
+  layer-golang: '@github.com/opencharly/layer-golang:v2026.338.0827'
+  pod-pipewire: '@github.com/opencharly/pod-pipewire:v2026.338.0902'
+  layer-ffmpeg: '@github.com/opencharly/layer-ffmpeg:v2026.341.1806'
+  layer-cuda: '@github.com/opencharly/layer-cuda:v2026.346.1718'
+  layer-socat: '@github.com/opencharly/layer-socat:v2026.338.1006'
+  layer-chrome: '@github.com/opencharly/layer-chrome:v2026.342.2255'
+  layer-python: '@github.com/opencharly/layer-python:v2026.338.1017'
+  layer-nvidia: '@github.com/opencharly/layer-nvidia:v2026.338.0835'
+  layer-cdi: '@github.com/opencharly/layer-cdi:v2026.346.0939'
+  layer-docker-ce: '@github.com/opencharly/layer-docker-ce:v2026.338.1034'
+  layer-docs-site: '@github.com/opencharly/layer-docs-site:v2026.338.0835'
+  pod-dsh: '@github.com/opencharly/pod-dsh:v2026.340.0956'
+  layer-gh: '@github.com/opencharly/layer-gh:v2026.338.0821'
+  pod-qwen3-tts: '@github.com/opencharly/pod-qwen3-tts:v2026.338.0851'
+  layer-gifgrep: '@github.com/opencharly/layer-gifgrep:v2026.338.1044'
+  pod-postgresql: '@github.com/opencharly/pod-postgresql:v2026.343.0252'
+  layer-github-actions: '@github.com/opencharly/layer-github-actions:v2026.338.1020'
+  layer-pre-commit: '@github.com/opencharly/layer-pre-commit:v2026.340.1157'
+  layer-gnupg: '@github.com/opencharly/layer-gnupg:v2026.338.1054'
+  pod-qemu-guest-agent: '@github.com/opencharly/pod-qemu-guest-agent:v2026.338.0949'
+  layer-gocryptfs: '@github.com/opencharly/layer-gocryptfs:v2026.338.1038'
+  pod-redis: '@github.com/opencharly/pod-redis:v2026.338.0935'
+  layer-google-cloud: '@github.com/opencharly/layer-google-cloud:v2026.338.0820'
+  layer-goplaces: '@github.com/opencharly/layer-goplaces:v2026.338.0831'
+  layer-grafana-tools: '@github.com/opencharly/layer-grafana-tools:v2026.338.1015'
+  layer-rocm: '@github.com/opencharly/layer-rocm:v2026.338.1004'
+  layer-rpmfusion: '@github.com/opencharly/layer-rpmfusion:v2026.338.0836'
+  layer-asciinema: '@github.com/opencharly/layer-asciinema:v2026.338.0916'
+  layer-rust: '@github.com/opencharly/layer-rust:v2026.338.1019'
+  layer-k3s: '@github.com/opencharly/layer-k3s:v2026.338.1017'
+  layer-build-toolchain: '@github.com/opencharly/layer-build-toolchain:v2026.338.0904'
+  layer-sherpa-onnx: '@github.com/opencharly/layer-sherpa-onnx:v2026.338.0820'
+  layer-camsnap: '@github.com/opencharly/layer-camsnap:v2026.338.1041'
+  layer-kde-shell: '@github.com/opencharly/layer-kde-shell:v2026.338.0844'
+  layer-keepassxc: '@github.com/opencharly/layer-keepassxc:v2026.338.1020'
+  layer-sqlite: '@github.com/opencharly/layer-sqlite:v2026.338.1045'
+  layer-ssh-client: '@github.com/opencharly/layer-ssh-client:v2026.338.0959'
+  pod-sshd: '@github.com/opencharly/pod-sshd:v2026.338.1135'
+  layer-libnotify: '@github.com/opencharly/layer-libnotify:v2026.338.0909'
+  layer-summarize: '@github.com/opencharly/layer-summarize:v2026.338.1000'
+  layer-llama-cpp: '@github.com/opencharly/layer-llama-cpp:v2026.338.0924'
+  layer-tailscale: '@github.com/opencharly/layer-tailscale:v2026.338.0813'
+  pod-testapi: '@github.com/opencharly/pod-testapi:v2026.338.0934'
+  layer-charly-tools: '@github.com/opencharly/layer-charly-tools:v2026.338.0752'
+  pod-traefik: '@github.com/opencharly/pod-traefik:v2026.338.0921'
+  layer-typst: '@github.com/opencharly/layer-typst:v2026.338.0956'
+  layer-mcporter: '@github.com/opencharly/layer-mcporter:v2026.338.1031'
+  layer-nano-pdf: '@github.com/opencharly/layer-nano-pdf:v2026.338.1015'
+  layer-uv: '@github.com/opencharly/layer-uv:v2026.338.0823'
+  pod-valkey: '@github.com/opencharly/pod-valkey:v2026.343.2105'
+  pod-ollama: '@github.com/opencharly/pod-ollama:v2026.346.1753'
+  pod-virtualization: '@github.com/opencharly/pod-virtualization:v2026.338.0749'
+  layer-vscode: '@github.com/opencharly/layer-vscode:v2026.338.1045'
+  layer-openclaw: '@github.com/opencharly/layer-openclaw:v2026.345.1155'
+  layer-claude-code: '@github.com/opencharly/layer-claude-code:v2026.338.0842'
+  layer-whisper: '@github.com/opencharly/layer-whisper:v2026.343.0120'
+  layer-clawhub: '@github.com/opencharly/layer-clawhub:v2026.338.1043'
+  layer-pixi: '@github.com/opencharly/layer-pixi:v2026.338.0834'
+  layer-codex: '@github.com/opencharly/layer-codex:v2026.338.0835'
+  pod-comfyui: '@github.com/opencharly/pod-comfyui:v2026.338.0850'
+  layer-cue: '@github.com/opencharly/layer-cue:v2026.338.1030'
+  layer-direnv: '@github.com/opencharly/layer-direnv:v2026.339.1643'
+  layer-desktop-fonts: '@github.com/opencharly/layer-desktop-fonts:v2026.338.0832'
+  layer-dev-tools: '@github.com/opencharly/layer-dev-tools:v2026.339.2309'
+  layer-devops-tools: '@github.com/opencharly/layer-devops-tools:v2026.338.0910'
+  layer-workspace-mount: '@github.com/opencharly/layer-workspace-mount:v2026.338.1009'
+  layer-xterm: '@github.com/opencharly/layer-xterm:v2026.338.1308'
+  layer-xurl: '@github.com/opencharly/layer-xurl:v2026.338.0041'
+  layer-yay: '@github.com/opencharly/layer-yay:v2026.338.0956'
+  layer-agent-forwarding: '@github.com/opencharly/layer-agent-forwarding:v2026.338.1049'
+  pod-cloud-init: '@github.com/opencharly/pod-cloud-init:v2026.338.0938'
+  layer-google-cloud-npm: '@github.com/opencharly/layer-google-cloud-npm:v2026.338.0819'
+  pod-immich: '@github.com/opencharly/pod-immich:v2026.338.0832'
+  pod-ai-toolkit: '@github.com/opencharly/pod-ai-toolkit:v2026.338.0841'
+  vm-k3s-agent: '@github.com/opencharly/vm-k3s-agent:v2026.338.1309'
+  vm-k3s-server: '@github.com/opencharly/vm-k3s-server:v2026.338.0814'
+  layer-language-runtimes: '@github.com/opencharly/layer-language-runtimes:v2026.338.1129'
+  layer-python-ml: '@github.com/opencharly/layer-python-ml:v2026.338.0841'
+  layer-tailscale-up: '@github.com/opencharly/layer-tailscale-up:v2026.338.1007'
+  pod-hermes: '@github.com/opencharly/pod-hermes:v2026.343.2119'
+  pod-openwebui: '@github.com/opencharly/pod-openwebui:v2026.343.2035'
+  layer-vectorchord: '@github.com/opencharly/layer-vectorchord:v2026.338.0930'
+  layer-container-nesting: '@github.com/opencharly/layer-container-nesting:v2026.342.2201'
+  layer-hermes-playwright: '@github.com/opencharly/layer-hermes-playwright:v2026.344.0019'
+  pod-github-runner: '@github.com/opencharly/pod-github-runner:v2026.343.0157'
+  pod-nested-podman-socket: '@github.com/opencharly/pod-nested-podman-socket:v2026.346.1140'
+  plugin-agentteams: '@github.com/opencharly/plugin-agentteams:v2026.341.1738'
+  plugin-ollama: '@github.com/opencharly/plugin-ollama:v2026.341.1355'
+  plugin-dsh: '@github.com/opencharly/plugin-dsh:v2026.341.1739'
+  plugin-herdr: '@github.com/opencharly/plugin-herdr:v2026.340.0756'
+  pod-herdr: '@github.com/opencharly/pod-herdr:v2026.338.0907'
+  layer-crabbox: '@github.com/opencharly/layer-crabbox:v2026.338.0844'
+  pod-crabbox-coordinator: '@github.com/opencharly/pod-crabbox-coordinator:v2026.343.0931'
+  plugin-crabbox: '@github.com/opencharly/plugin-crabbox:v2026.346.1138'
+  layer-qdrant: '@github.com/opencharly/layer-qdrant:v2026.342.2305'
+  plugin-qdrant: '@github.com/opencharly/plugin-qdrant:v2026.345.1319'
+  plugin-kubevirt: '@github.com/opencharly/plugin-kubevirt:v2026.346.1154'
+  plugin-kube: '@github.com/opencharly/plugin-kube:v2026.346.1442'
+  layer-nerdctl: '@github.com/opencharly/layer-nerdctl:v2026.346.1152'
+  plugin-containerd: '@github.com/opencharly/plugin-containerd:v2026.345.0627'
+  plugin-firecracker: '@github.com/opencharly/plugin-firecracker:v2026.338.0937'
+  layer-fireactions: '@github.com/opencharly/layer-fireactions:v2026.338.1042'
+  plugin-mise: '@github.com/opencharly/plugin-mise:v2026.343.0314'
+  plugin-openclaw: '@github.com/opencharly/plugin-openclaw:v2026.346.1139'
+  plugin-media: '@github.com/opencharly/plugin-media:v2026.342.1715'
+  plugin-doctor: '@github.com/opencharly/plugin-doctor:v2026.341.1449'
+  plugin-alias: '@github.com/opencharly/plugin-alias:v2026.341.1724'
+  plugin-enc: '@github.com/opencharly/plugin-enc:v2026.346.1522'
+  plugin-status: '@github.com/opencharly/plugin-status:v2026.346.1533'
+  plugin-clean: '@github.com/opencharly/plugin-clean:v2026.346.1510'
+  plugin-tmux: '@github.com/opencharly/plugin-tmux:v2026.345.1245'
+  plugin-udev: '@github.com/opencharly/plugin-udev:v2026.345.1125'
+  plugin-cmd: '@github.com/opencharly/plugin-cmd:v2026.346.1522'
+  plugin-fleet: '@github.com/opencharly/plugin-fleet:v2026.346.1951'
+  plugin-ssh: '@github.com/opencharly/plugin-ssh:v2026.341.1312'
+  plugin-deploy-pod: '@github.com/opencharly/plugin-deploy-pod:v2026.346.1904'
+  plugin-vm: '@github.com/opencharly/plugin-vm:v2026.343.2053'
+  plugin-helm: '@github.com/opencharly/plugin-helm:v2026.338.0954'
+  plugin-deploy-local: '@github.com/opencharly/plugin-deploy-local:v2026.346.1148'
+  layer-playwright: '@github.com/opencharly/layer-playwright:v2026.338.1045'
+  layer-kubernetes: '@github.com/opencharly/layer-kubernetes:v2026.338.1029'
+  pod-dbus: '@github.com/opencharly/pod-dbus:v2026.338.0839'
+  layer-tmux: '@github.com/opencharly/layer-tmux:v2026.338.0752'
+  plugin-record: '@github.com/opencharly/plugin-record:v2026.346.1156'
+  plugin-spice: '@github.com/opencharly/plugin-spice:v2026.346.1157'
+  pod-kde-nested: '@github.com/opencharly/pod-kde-nested:v2026.338.0858'
+  pod-sway: '@github.com/opencharly/pod-sway:v2026.338.0838'
+  pod-wayvnc: '@github.com/opencharly/pod-wayvnc:v2026.338.0848'
+  pod-kde-vnc: '@github.com/opencharly/pod-kde-vnc:v2026.338.0844'
+  pod-kde-vnc-cdp: '@github.com/opencharly/pod-kde-vnc-cdp:v2026.338.0929'
+charly-plugins:
+  marketplace:
+    description: "Skills, agents and plugins for OpenCharly, for every supported agent harness \u2014 The hive coding tool for you and your agents: runtime commands, schema authoring, contributor internals, and deployable image families."
+    caption: OpenCharly
+    imprint: charly-plugins
+    keeper: aitrawog
+    codebase: opencharly/marketplace
+    license: MIT
+    family:
+      core:
+        bundle: charly-core
+        category: commands
+        description: "Runtime/lifecycle CLI verbs \u2014 start, stop, restart, charly-status, logs, shell, ssh, deploy, charly-update, remove, charly-config, cmd, charly-version, charly-doctor."
+        keyword:
+        - charly
+        - lifecycle
+        - containers
+        - verbs
+        profile:
+        - user
+      cache:
+        bundle: charly-cache
+        category: commands
+        description: "The `charly cache` git-ref cache operator surface \u2014 status, clear, refresh, bypass."
+        keyword:
+        - charly
+        - cache
+        - git-ref
+        - refs
+        profile:
+        - user
+      pod-verbs:
+        bundle: charly-pod-verbs
+        category: commands
+        description: "Pod-lifecycle CLI verbs served by candy/plugin-pod \u2014 cp (host<->container copy), volume (list/reset named volumes), restart."
+        keyword:
+        - charly
+        - pod
+        - cp
+        - volume
+        - restart
+        - lifecycle
+        profile:
+        - user
+      agent:
+        bundle: charly-agent
+        category: commands
+        description: The `charly tui` terminal UI for the agent control plane (candy/plugin-agent).
+        keyword:
+        - charly
+        - agent
+        - tui
+        - control-plane
+        profile:
+        - user
+      pipeline:
+        bundle: charly-pipeline
+        category: commands
+        description: "The `charly pipeline` agent/workflow engine \u2014 plan agent stage, plan executor, deterministic probe verbs, template/frontmatter rendering."
+        keyword:
+        - charly
+        - pipeline
+        - agent
+        - workflow
+        - plan
+        profile:
+        - user
+      review:
+        bundle: charly-review
+        category: commands
+        description: "The `charly review` read-only GitHub PR review engine \u2014 verb:pr tools, the chat-completions review loop, verdict emission."
+        keyword:
+        - charly
+        - review
+        - github
+        - pr
+        profile:
+        - user
+      feature:
+        bundle: charly-feature
+        category: commands
+        description: "The `charly feature` / `charly box feature` Agent Driven Evaluation surface \u2014 run a deployment's baked plan as acceptance tests with agent grading."
+        keyword:
+        - charly
+        - feature
+        - ade
+        - acceptance
+        profile:
+        - user
+      authoring:
+        bundle: charly-authoring
+        category: commands
+        description: The `charly box add-candy/cat/fetch/labels/refresh/rm-candy/set/write` authoring verbs served by candy/plugin-authoring.
+        keyword:
+        - charly
+        - authoring
+        - box
+        - candy
+        profile:
+        - user
+      candy-cli:
+        bundle: charly-candy-cli
+        category: commands
+        description: The `charly candy` authoring surface served by candy/plugin-candy.
+        keyword:
+        - charly
+        - candy
+        - authoring
+        profile:
+        - user
+      bpf:
+        bundle: charly-bpf
+        category: commands
+        description: The `charly bpf` eBPF program surface served by candy/plugin-bpf.
+        keyword:
+        - charly
+        - bpf
+        - ebpf
+        profile:
+        - user
+      cardwire:
+        bundle: charly-cardwire
+        category: commands
+        description: The `charly cardwire` surface served by candy/plugin-cardwire.
+        keyword:
+        - charly
+        - cardwire
+        profile:
+        - user
+      build:
+        bundle: charly-build
+        category: commands
+        description: "Build/authoring CLI verbs \u2014 build, generate, list, inspect, merge, new, pull, validate, secrets, settings, migrate, charly-mcp-cmd."
+        keyword:
+        - charly
+        - build
+        - authoring
+        - containerfile
+        profile:
+        - user
+      check:
+        bundle: charly-check
+        category: commands
+        description: "Live-container evaluation and probe verbs \u2014 `charly check` orchestrator + per-protocol live probes (cdp, wl, wl-overlay, dbus, vnc, spice, libvirt, record)."
+        keyword:
+        - charly
+        - check
+        - probe
+        - automation
+        - live
+        profile:
+        - user
+      automation:
+        bundle: charly-automation
+        category: commands
+        description: "Automation/customization knobs \u2014 tmux verb, host-side wrappers (alias, udev), topic flags (encryption, sidecars, openclaw deployment)."
+        keyword:
+        - charly
+        - tmux
+        - alias
+        - udev
+        - encryption
+        - sidecar
+        profile:
+        - user
+      image:
+        bundle: charly-image
+        category: kind
+        description: "Schema authoring reference for `kind: box` and `kind: candy` \u2014 charly.yml composition, task verbs, validation."
+        keyword:
+        - charly
+        - image
+        - layer
+        - schema
+        profile:
+        - user
+      firecracker:
+        bundle: charly-firecracker
+        category: kind
+        description: "Schema authoring reference for the `firecracker` microVM substrate \u2014 the root-drive + kernel artefact, the VMM API surface (what it answers and what it rejects), and the boot recipe that needs no TAP, no root and no network."
+        keyword:
+        - charly
+        - firecracker
+        - microvm
+        - vmm
+        - kvm
+        profile:
+        - user
+      fireactions:
+        bundle: charly-fireactions
+        category: kind
+        description: "Fireactions \u2014 GitHub Actions runners on Firecracker microVMs: the pool model where a runner is a microVM, the containerd snapshotter constraint that decides whether a pool needs a spare block device, the opencharly fork and why it is pinned, the host layer that installs the VMM and kernel, and the beds that gate the host and the runner."
+        keyword:
+        - charly
+        - fireactions
+        - github-actions
+        - runner
+        - microvm
+        - pool
+        profile:
+        - user
+      vm:
+        bundle: charly-vm
+        category: kind
+        description: "Schema authoring reference for `kind: vm` + bootc VM catalog \u2014 libvirt/QEMU backends, cloud_image vs bootc sources."
+        keyword:
+        - charly
+        - vm
+        - libvirt
+        - bootc
+        profile:
+        - user
+      kubernetes:
+        bundle: charly-kubernetes
+        category: kind
+        description: "Schema authoring for `kind: kubernetes` \u2014 Kustomize manifests, cluster probes via the `kube:` check verb, and the helm words (`helm-release` install step + `helm:` check verb)."
+        keyword:
+        - charly
+        - kubernetes
+        - k8s
+        profile:
+        - user
+      local:
+        bundle: charly-local
+        category: kind
+        description: "Schema authoring for `kind: local` \u2014 local templates, ssh-host targets, managed ssh-config fragment."
+        keyword:
+        - charly
+        - local
+        - ssh
+        - ansible
+        profile:
+        - user
+      pod:
+        bundle: charly-pod
+        category: kind
+        description: "Schema authoring for `kind: pod` and `kind: deploy` \u2014 charly.yml shapes, nested deploys, sidecars."
+        keyword:
+        - charly
+        - pod
+        - deploy
+        profile:
+        - user
+      kubevirt:
+        bundle: charly-kubevirt
+        category: kind
+        description: "Schema authoring for the `kubevirt:` deploy substrate (the 7th) \u2014 `kind: kubevirt` templates and `kubevirt:`/`target: kubevirt` deploys, the VirtualMachine CR lifecycle (DataVolume, runStrategy, VMI Ready + AgentConnected, managed `virtctl port-forward`), the out-of-process `kubevirt:` check verb, and the pinned KubeVirt + CDI platform install."
+        keyword:
+        - charly
+        - kubevirt
+        - k8s
+        - virtualmachine
+        - cdi
+        profile:
+        - user
+      internals:
+        bundle: charly-internals
+        category: development
+        description: "Development internals for charly contributors \u2014 Go source map, install-plan IR, capabilities/OCI labels, vm-spec, libvirt/cloud-init renderers, cutover-policy, strict-policy, disposable, ovmf, generate-source, skill maintenance, and the agents/workflows/teams guide. Ships five agents (root-cause-analyzer, layer-validator, testing-validator, check-bed-runner, deploy-verifier)."
+        keyword:
+        - charly
+        - development
+        - internals
+        - go
+        - ir
+        - agents
+        - workflows
+      distros:
+        bundle: charly-distros
+        category: images
+        description: "Base OS images and hardware runtime \u2014 arch, fedora, debian, ubuntu, aurora, bazzite, GPU runtime (nvidia/cuda/rocm), bootc bootstrap, per-distro builders."
+        keyword:
+        - charly
+        - distro
+        - fedora
+        - arch
+        - debian
+        - ubuntu
+        - nvidia
+        - cuda
+        - bootc
+        profile:
+        - user
+      strata:
+        bundle: charly-strata
+        category: images
+        description: "The Strata family \u2014 the inference-engine layer, its cachyos-based image, the `charly strata` management CLI, and both beds: the deterministic GPU-free one and the exclusive-host GPU one."
+        keyword:
+        - charly
+        - strata
+        - inference
+        - engine
+        - cachyos
+        - gguf
+        profile:
+        - user
+      languages:
+        bundle: charly-languages
+        category: images
+        description: "Programming language runtimes and package managers \u2014 python, python-ml, pixi (others like golang/rust/nodejs live in `charly-coder`)."
+        keyword:
+        - charly
+        - python
+        - pixi
+        profile:
+        - user
+      infrastructure:
+        bundle: charly-infrastructure
+        category: images
+        description: "Infrastructure services and system layers \u2014 postgresql, redis, valkey, vectorchord, k3s cluster, traefik, supervisord, tailscale, gocryptfs, virtualization, dbus-layer, tmux-layer."
+        keyword:
+        - charly
+        - postgresql
+        - redis
+        - k3s
+        - traefik
+        - tailscale
+        - supervisord
+        profile:
+        - user
+      tools:
+        bundle: charly-tools
+        category: images
+        description: "CLI utilities and the charly binary deploy artifacts \u2014 ripgrep, whisper, nano-pdf, summarize, sherpa-onnx, plus the `charly` binary deployment skill."
+        keyword:
+        - charly
+        - cli
+        - tools
+        - utilities
+        profile:
+        - user
+      coder:
+        bundle: charly-coder
+        category: images
+        description: Self-contained skills + MCP wiring for charly coder/dev images (charly-arch). Ships the charly MCP server (port 18765). Bundles language runtimes (golang, rust, nodejs).
+        keyword:
+        - charly
+        - coder
+        - claude-code
+        - codex
+        - mcp
+        profile:
+        - container
+        mcp_server:
+          charly:
+            url: http://localhost:18765/mcp
+      selkies:
+        bundle: charly-selkies
+        category: images
+        description: Self-contained skills + MCP wiring for the selkies-desktop family (Wayland desktop in a container with VNC + Chrome). Ships the chrome-devtools MCP server (port 9224).
+        keyword:
+        - charly
+        - selkies
+        - wayland
+        - desktop
+        - vnc
+        - chrome
+        - mcp
+        profile:
+        - container
+        mcp_server:
+          chrome-devtools:
+            url: http://localhost:9224/mcp
+      openclaw:
+        bundle: charly-openclaw
+        category: images
+        description: 'Self-contained skills for the openclaw image family (CachyOS base): the headless openclaw gateway.'
+        keyword:
+        - charly
+        - openclaw
+        - ai
+        - chrome
+        - mcp
+        profile:
+        - container
+      crabbox:
+        bundle: charly-crabbox
+        category: images
+        description: "Self-contained skills for the crabbox image family: the Crabbox CLI (layer-crabbox), the local Node/PostgreSQL coordinator (pod-crabbox-coordinator) and the `crabbox:` check verb (plugin-crabbox) \u2014 the fully-local remote-execution control plane."
+        keyword:
+        - charly
+        - crabbox
+        - cli
+        - coordinator
+        - remote
+        - execution
+        profile:
+        - user
+      ollama:
+        bundle: charly-ollama
+        category: images
+        description: Self-contained skills for running the ollama LLM-server image. An externally provided jupyter MCP server can expose its models to notebooks.
+        keyword:
+        - charly
+        - ollama
+        - llm
+        profile:
+        - container
+      openwebui:
+        bundle: charly-openwebui
+        category: images
+        description: Self-contained skills for the openwebui chat-frontend image. Can use an externally provided jupyter MCP server for in-chat code execution.
+        keyword:
+        - charly
+        - openwebui
+        - chat
+        - llm
+        profile:
+        - container
+      comfyui:
+        bundle: charly-comfyui
+        category: images
+        description: Self-contained skills for running the comfyui image-generation/diffusion image.
+        keyword:
+        - charly
+        - comfyui
+        - image-generation
+        - diffusion
+        profile:
+        - container
+      immich:
+        bundle: charly-immich
+        category: images
+        description: Self-contained skills for the immich photo-management image (one variant; the ML backend runs in the same image on port 3003).
+        keyword:
+        - charly
+        - immich
+        - photos
+        profile:
+        - container
+      ai-toolkit:
+        bundle: charly-ai-toolkit
+        category: images
+        description: 'Self-contained skills for the Ostris AI Toolkit diffusion-training pod: the GUI/CLI trainer and the Z-Image LoRA path.'
+        keyword:
+        - charly
+        - ai-toolkit
+        - diffusion
+        - lora
+        profile:
+        - container
+      hermes:
+        bundle: charly-hermes
+        category: images
+        description: Self-contained skills for the hermes agent candy and its hermes-playwright image. Can use an externally provided jupyter MCP server for notebook manipulation.
+        keyword:
+        - charly
+        - hermes
+        - agent
+        - playwright
+        profile:
+        - container
+      qdrant:
+        bundle: charly-qdrant
+        category: images
+        description: 'Self-contained skills for the Qdrant vector-search service family: the pinned static-musl service candy (REST 6333 / gRPC 6334, persistent storage, admin API-key auth from the credential store) and the `charly qdrant` management CLI plus the declarative `qdrant:` check verb.'
+        keyword:
+        - charly
+        - qdrant
+        - vector
+        - search
+        - database
+        profile:
+        - user
+      qwen3-tts:
+        bundle: charly-qwen3-tts
+        category: images
+        description: 'Self-contained skills for the Qwen3-TTS speech-service family: the OpenAI-compatible speech API (POST /v1/audio/speech, GET /v1/audio/voices) that Open WebUI''s `openai` TTS engine calls, served over the upstream qwen-tts python API by a charly-owned shim.'
+        keyword:
+        - charly
+        - qwen3-tts
+        - tts
+        - speech
+        - audio
+        - openwebui
+        profile:
+        - user
