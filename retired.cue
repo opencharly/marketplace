@@ -146,6 +146,23 @@ retired: [
 	"github.com/opencharly/layer-openclaw-full-ml",
 	"github.com/opencharly/pod-openclaw",
 	"github.com/opencharly/plugin-group",
+	// The Lobster plugin with its fork, and the example plugins.
+	"github.com/opencharly/lobster",
+	"github.com/opencharly/plugin-example",
+	"github.com/opencharly/plugin-example-bootstrap",
+	"github.com/opencharly/plugin-example-builder",
+	"github.com/opencharly/plugin-example-command",
+	"github.com/opencharly/plugin-example-deploy",
+	"github.com/opencharly/plugin-example-dispatch",
+	"github.com/opencharly/plugin-example-external",
+	"github.com/opencharly/plugin-example-kind",
+	"github.com/opencharly/plugin-example-lifecycle",
+	"github.com/opencharly/plugin-example-require",
+	"github.com/opencharly/plugin-example-step",
+	"github.com/opencharly/plugin-example-stepkind",
+	"github.com/opencharly/plugin-example-structkind",
+	"github.com/opencharly/plugin-examplerunverb",
+	"github.com/opencharly/plugin-lobster",
 ]
 
 // Individual CARDS whose thing was consolidated or removed while its owner repo lives on
