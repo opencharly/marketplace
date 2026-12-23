@@ -49,7 +49,7 @@ The `openclaw` candy (`candy/openclaw/`) depends on `nodejs` and `supervisord`. 
 command=%(ENV_HOME)s/.npm-global/bin/openclaw gateway --port 18789 --allow-unconfigured --bind loopback
 ```
 
-The gateway binds to loopback only (`--bind loopback`, never `--bind lan`). External access is handled by port_relay (socat), which forwards from the container interface to loopback. This avoids CORS origin checks entirely — the gateway only ever sees loopback connections.
+The gateway binds to loopback only (`--bind loopback`, never `--bind lan`). External access is handled by the `openclaw-relay` service (socat), which forwards from the container interface to loopback. This avoids CORS origin checks entirely — the gateway only ever sees loopback connections.
 
 ### Box
 
@@ -104,7 +104,7 @@ The candy runs the gateway with `--allow-unconfigured --bind loopback`, so it st
 openclaw config set gateway.mode local
 ```
 
-`dangerouslyAllowHostHeaderOriginFallback` is **NOT needed** because port_relay (socat) handles external access — the gateway only sees loopback connections, so no CORS origin checks are triggered.
+`dangerouslyAllowHostHeaderOriginFallback` is **NOT needed** because the `openclaw-relay` service (socat) handles external access — the gateway only sees loopback connections, so no CORS origin checks are triggered.
 
 For Chrome integration, also set:
 
@@ -399,7 +399,7 @@ timeout 15 openclaw gateway --port 18789 --allow-unconfigured --bind loopback
 
 Common fixes:
 - `gateway.mode` not set -> `openclaw config set gateway.mode local`
-- Control UI origin error -> The gateway uses port_relay (socat) to bind to loopback, avoiding origin checks. If you see `allowedOrigins` errors, verify the relay is running: `supervisorctl status relay-18789`
+- Control UI origin error -> The gateway binds loopback and the `openclaw-relay` service (socat) relays it, avoiding origin checks. If you see `allowedOrigins` errors, verify the relay is running: `supervisorctl status openclaw-relay`
 
 ### Browser not connected
 

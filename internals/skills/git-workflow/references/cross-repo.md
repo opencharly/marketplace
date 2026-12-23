@@ -40,14 +40,15 @@ after that canary passed the validator (AGENTS.md "Mass changes across repos",
 - **A producer leg is never abandoned without a successor**: a consumer may already depend on
   it. If its PR closes, the successor exists before the thread is left
   (`/charly-internals:coordination`).
-- **One gate per repo, against its final code.** A new producer with no consumer has no gate
-  of its own: it lands provisionally, and the consumer's gate against its tag is the proof. If
-  that fails, the producer is fixed and tagged again; a tag never moves.
+- **One gate per repo, against its final code.** A producer's own gate does not show
+  that a consumer works: the consumer's gate against its tag is that proof. If that fails, the
+  producer is fixed and tagged again; a tag never moves.
 - **A producer can be declared twice in one tree** — as a remote reference and as a module
   requirement — and only one of them builds the artifact under test. Before calling a pin
   stale, find every declaration and which one the build uses.
-- **Say the chain on the thread**: the legs, their order, and the tag each waits for; a wait is
-  posted on both threads.
+- **Say the chain on the thread**: your `PLAN` names the legs, their order, and the tag each waits
+  for. When another session owns the producer, send its owner an `ASK` on both threads that names
+  what you need and why.
 
 ## A gitlink bump's class
 
@@ -60,5 +61,6 @@ contains.
 ## Several pull requests at once
 
 Open pull requests do not wait for each other. Only two things are ordered: the merge instants
-and a real dependency between changes. After each merge the others are `BEHIND` and take the
-base in (`behind.md`); a zero-overlap pair never blocks each other beyond that.
+and a real dependency between changes. Without a merge queue, the others are `BEHIND` after
+each merge and take the base in (`behind.md`); a zero-overlap pair never blocks each other beyond
+that.

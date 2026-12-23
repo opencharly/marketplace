@@ -2,10 +2,10 @@
 
 # A branch behind its base — one local act
 
-Every repo requires a pull request to contain its base's head before it merges. So after any
-merge to `main`, every other open pull request is `BEHIND`: it cannot merge, an armed
-auto-merge waits forever, and nothing on GitHub turns red. The watcher wakes you (`MERGE …
-BEHIND`). Whoever caused the base to move — your own sibling PR, another session, a
+A repository without a merge queue requires a pull request to contain its base's head before it
+merges. So after any merge to its `main`, every other open pull request is `BEHIND`: it cannot
+merge, an armed auto-merge waits forever, and nothing on GitHub turns red. The watcher wakes you
+(`MERGE … BEHIND`). Whoever caused the base to move — your own sibling PR, another session, a
 keeper — the act is the same.
 
 ## The act
@@ -19,7 +19,7 @@ In the feat worktree, before anything is pushed:
    git -C <worktree> merge --no-edit origin/main
    ```
 
-   The merge commit is yours: give its message the two trailers before the push
+   The merge commit is yours: give its message its `Confidence:` trailer before the push
    (`git -C <worktree> commit --amend -F <message-file>`, while it is unpushed), at the tier
    the re-gate below earns it. `<old-main>` in step 3 is `git merge-base HEAD^1 HEAD^2`.
 2. **Check every gitlink moved forward** (below).

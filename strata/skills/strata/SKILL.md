@@ -47,7 +47,7 @@ older than the distro package.
 | Candy | `@github.com/opencharly/layer-strata/candy/strata:<tag>` — the engine layer |
 | Platforms | `linux/amd64` (the release's engine components are x86_64) |
 | Port | `8080` (inherited from the candy; the box declares no `port:`) |
-| Volume | `strata-data` → `/data` — the model store. The LAYER declares the path and `sharing: shared`; the deployment places the backing only |
+| Mount | `strata-data` → `/data` — the model store: the candy declares the path and `lease: shared`, and its `default:` names the store `strata-data`; its placement is the local document's |
 | Secret | `API_KEY`, declared `secret_require` by the layer — `charly config` mints it if you store none |
 | Bed | `check-strata-gpu-pod` — the family's ONLY witness, `disposable: true`, on demand |
 
@@ -78,11 +78,11 @@ charly status strata
 ```
 
 The deploy entry supplies the GPU device through CDI (`nvidia.com/gpu=all`) — that is the base's
-contract, not a per-deployment flag — and places the model store. The container path and the
-sharing are the LAYER's (D-VOL-1): `candy/strata` declares `strata-data` at `/data` with
-`sharing: shared`, because one directory serves every deployment of the image and the shards,
-packs and presets tolerate concurrent readers. The deploy states only the backing and the host —
-a deploy `path:` is a load error, and a deploy cannot name a volume the layer never declared:
+contract, not a per-deployment flag. The model store is the candy's (D-VOL-1, D-VOL-2):
+`candy/strata` declares the mount point `strata-data` at `/data` with `lease: shared`, because the
+shards, packs and presets tolerate concurrent writers, and its `default:` names the store
+`strata-data`, so every deployment and instance mounts one store. A deployment needs no `mount:`
+entry for it:
 
 ```yaml
 strata:
@@ -93,17 +93,15 @@ strata:
       MODEL: IQ2_XS
       MODEL_PATH: /data/Strata-data/models/IQ2_XS   # shards inside the store (see below)
       CONTEXT: "65536"
-    volume:
-      - {name: strata-data, type: bind, host: ~/.local/share/strata}
 ```
 
 No `secret:` entry: the LAYER declares `API_KEY` as `secret_require`, so `charly config` mints a
 value for it. A deploy-level entry would be a second declaration of the same secret — and one whose
 name has no stored value injects nothing at all.
 
-`~/.local/share/strata` is the committed default because it is `$XDG_DATA_HOME`'s default; charly
-expands `~`/`$HOME` and **not** `$XDG_*` (`opencharly/spec#260`), so a relocated
-`XDG_DATA_HOME` is written as a literal path.
+The store's placement is this machine's local document, never a repository's: by default the
+directory `$CHARLY_DATA_HOME/volume/strata-data`, and `charly migrate` keeps a store an earlier
+placement put elsewhere.
 
 ## The env surface
 
@@ -143,9 +141,8 @@ warns when `/sys/fs/cgroup/memory.max` is set.
 
 ## The model store
 
-`/data` is the operator's host directory, bind-mounted, and the layer declares it
-`sharing: shared` — every deployment of this box mounts the same store, which is safe because the
-shards, packs and presets are read concurrently. Upstream writes everything under it and the
+`/data` is the shared store `strata-data` (`lease: shared`): every deployment and instance mounts
+it, which is safe because the shards, packs and presets tolerate concurrent writers. Upstream writes everything under it and the
 image holds only the engine and the Terminal, so updating the image never touches your files:
 
 | Path | What |

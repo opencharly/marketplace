@@ -36,10 +36,15 @@ claim is backed by output pasted in the description.
   links any `close`/`fix`/`resolve` form before a reference, so "the closed #N" makes the PR
   close #N, and close-out then owes it a `DONE`.
 - **A successor's body is re-derived**, never copied from the PR it supersedes.
-- The body is judged by a reader: you, before the push, against this list, and the
-  `pr-validator` after it — the sections, the trailer block's position, a rule with no answer,
-  a pasted head that is not the head, an asserted check with no command, and whether the
-  evidence is sufficient. No script judges it (GUIDANCE.md section 5).
+- `pr-check` decides the body's facts (step 12); whether what it says is true and whether its
+  evidence is sufficient is judged by a reader: you, before the push, against this list, and the
+  `pr-validator` after it — a rule with no answer, a pasted head that is not the head, an
+  asserted check with no command. No script judges prose (GUIDANCE.md, *Who judges a page*).
+- **A change to Markdown is read cold before the push.** Give the changed text to one fresh
+  reader with the situations its cold-read tasks name (`/charly-internals:guidance`, the cold
+  reader), and a separate grader; fix every failed item and give the failed tasks to a new
+  reader. The `- Cold read:` line under `## Verification` says what the readers found: the
+  tasks, pass or fail per item, and what the text changed in answer.
 
 ## The tier the commit earned
 
@@ -51,16 +56,19 @@ claim is backed by output pasted in the description.
 | `syntax check only` | compile, unit or dry-run proof only — local commits, never pushed |
 | `theoretical suggestion` | no validation — local commits, never pushed |
 
-The tier on a pushed commit is the one it earned, and it only ever moves up as proof arrives.
+The tier on a pushed commit is the one it earned, and it only ever moves up as proof arrives. A tier
+above the proof is a defect that stops the landing; one below it understates the work and stops nothing.
 Every commit in the pushed range carries the trailers, a base merge you made included.
 
 ## The change class comes from the diff
 
-`git diff --stat $(git merge-base origin/main HEAD)..HEAD` decides it, never the intent. A
-change is documentation-only when every path is prose, a comment-only edit, or a gitlink whose
+`git diff --diff-algorithm=myers --stat $(git merge-base origin/main HEAD)..HEAD` decides it, never
+the intent. Myers is pinned because the gate's facts are GitHub's, which counts with Myers: an
+unpinned count follows the clone's `diff.algorithm` and disagrees with the gate on a large rewrite.
+A change is documentation-only when every path is prose, a comment-only edit, or a gitlink whose
 own range is all documentation. A pin the diff cannot resolve — a commit id inside a
 configuration value — is a configuration change with its own gate. When the diff cannot
-decide, the class is the heavier one. The matrix of class → gate: `/charly-check:check`.
+decide, the class is the heavier one. The gate for each class: [the gate matrix](gate-matrix.md).
 
 ## The self-audit, before the first push
 
@@ -83,7 +91,7 @@ Each line is a class of BLOCK the validator returns and the author can see first
 8. **Re-read the whole unit you edited**, and its siblings, for a sentence your change made
    false.
 9. **A change to a gate, a hook, the validator or the rulebook's landing rules needs a
-   sign-off** — decided from the diff, even when it only adds a gate. Ask before the push
+   sign-off** — decided from the diff, even when it only adds a gate. Ask straight after the push
    (`/charly-internals:coordination`, the keeper's approval).
 10. **The required headings exist as headings** in the LIVE body:
     `grep -c '^## Filed issues$'`, not a substring test.
@@ -93,11 +101,33 @@ Each line is a class of BLOCK the validator returns and the author can see first
 
 12. **Run `pr-check`** on the body and the committed tree, and fix every finding it prints: it
     decides the facts above a script can decide — the sections and the lines a section must
-    carry (`- Gate:`, `- Changed path ran live:`, `- Change class:`, and `- Breaking change:`
-    under a `!` subject), HOP's notice before the trailer block, the plan conformance map and
-    its citations, the trailer block and its tier, a pasted `diff --stat`, the issue's path
-    and the SPIKE's winner, an unanswered `BLOCK`, a `PLAN`'s `Depends on:` lines — and the
-    gate reads the same command's result:
+    carry (`- Gate:`, `- Changed path ran live:`, `- Change class:`, `- Breaking change:` under
+    a `!` subject, and `- Cold read:` when the diff changes Markdown), HOP's notice before the
+    trailer block, the plan conformance map and its citations, the trailer block and its tier,
+    a pasted `diff --stat`, the issue's path, the SPIKE's winner and the exit code its output
+    pastes (a documentation-only diff is exempt), the three labels of each `## Filed issues`
+    entry, an unanswered `BLOCK`, a `PLAN`'s `Depends on:` lines, on each guidance page the diff
+    touches and the head still holds (anything under `.agents/`, and a root `.md`; a page the
+    diff deletes is not judged) the facts `charly task verify` decides there — its `references/`
+    names resolve, its line and cold-read budgets, every `cli.ts` command and flag it names — and on the pushed head the keeper's sign-off for a guarded change. The gate runs the same command before its model,
+    and the tools run it for you: the git pre-push hook judges the commits you push against the
+    open pull request's description, and `gh pr create` / `gh pr edit` with `--body-file` judge
+    the new description before it is given, for the pull request the command names (`gh pr
+    edit <n> --repo R`, `gh pr create --repo R --head B`), in the directory a `cd` before the
+    command moves to. In an update round — the worktree is that pull request's own repository and
+    branch, ahead of its pushed head — it is judged against the commits about to be pushed, not the
+    pushed head. Any other open pull request is judged against its pushed head. A create is judged
+    against the worktree's commits, and is refused when the worktree is not the repository and
+    branch it names: run it in that pull request's own worktree. A finding refuses the push or the
+    command. The command is judged only in one plain form: optional `cd <dir> &&` steps, then
+    `gh pr create` or `gh pr edit` with literal words and the flags `gh` defines for it, each short
+    flag's value as the next word. Anything else in the command holds it, because the shell reads it
+    before `gh` runs: another command, a redirection, a comment, a `$` expansion, a backtick, a
+    backslash escape, a subshell or a heredoc. A description given inline (`--body`) cannot be judged first either, so it is
+    refused. Write the description to a file first, then run `gh pr` as its own command. The keeper's sign-off is the one fact these local checks never decide — it is given on
+    a head after the push, so a guarded change's new head is always pushed, and the gate's check
+    is red (C12) until the keeper's `ANSWER` names that head and the run is re-run; a sign-off on an
+    earlier head does not count. Run it by hand to see the findings early:
 
     ```sh
     node scripts/gh/cli.ts pr-check --body-file <body.md> --repo <owner>/<repo> --issue <owner>/<repo>#<n> --worktree <worktree> --title "<subject>"   # before the first push

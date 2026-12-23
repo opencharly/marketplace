@@ -17,13 +17,16 @@ Build-mode Containerfile generation is the `WriteCandySteps` → `EmitTasks` pat
 ## Reading a candy's fields on the deploy config path
 
 The build (box-model) path builds a `spec.CandyReader` per candy and reaches its fields through the
-reader's accessors (e.g. `CandyModel.Mounts()`); the deploy CONFIG path holds only a
-`*spec.UnifiedFile`, whose `uf.Candy` entries are directory REFERENCES
-(`{"from":"candy/<name>","__manifest":"charly.yml"}`), not decoded bodies. On the config path, read
-the authored manifest field directly — `loaderkit.CandyMountsForBox` does this for `mount:`. Do NOT
-go through `ParseCandyManifest`/`ProjectCandiesScanned` there: that scan desugars the candy `plan:`
-and needs the host's registry-derived `spec.Threaded` snapshot, which a plugin does not hold, so it
-fails on an ordinary candy whose plan carries a builtin step.
+reader's accessors (e.g. `CandyModel.Mounts()`). The deploy CONFIG path holds a `*spec.UnifiedFile`,
+which carries only the project's own candies: a candy a box composes by a remote reference
+(`@github.com/<owner>/<repo>/candy/<name>:<tag>`) has no entry in `uf.Candy`. Read a candy's fields
+there from the host's resolved-project envelope instead — `InvokeProvider("build", "project",
+sdk.OpResolve)` with a `spec.ResolvedProjectRequest` returns a `spec.ResolvedProject` whose `Candies`
+hold every composed candy, local or remote, keyed by its reference, and whose `Boxes` give each box's
+candies and its `base`/`from`; `plugin-deploy-pod`'s `boxMountPoints` reads mount points this way. Do
+NOT go through `ParseCandyManifest`/`ProjectCandiesScanned` there: that scan desugars the candy
+`plan:` and needs the host's registry-derived `spec.Threaded` snapshot, which a plugin does not hold,
+so it fails on an ordinary candy whose plan carries a builtin step.
 
 ## Quick Reference
 
@@ -50,10 +53,10 @@ fails on an ordinary candy whose plan carries a builtin step.
 The generated Containerfile follows this order:
 
 1. **Multi-stage build stages** — scratch stages per layer, builder stages resolved via the builder plugins' `OpResolve` leg (pixi, npm, aur, cargo — `kit.BuilderResolve`, C10), init system config assembly (driven by the embedded `init:` vocabulary), traefik routes
-2. **`FROM ${BASE_IMAGE}`** — external bases get bootstrap from the embedded `distro:` vocabulary (install cmd, cache mounts, workarounds); internal bases get `USER root`
+2. **`FROM ${BASE_IMAGE}`** — external bases get bootstrap from the embedded `distro:` vocabulary (install cmd, cache mounts, workarounds); internal bases get `USER root`, and the box's account when the base runs as another one
 3. **Image metadata** — consolidated `ENV` directives, `EXPOSE` ports, `ai.opencharly.*` labels
 4. **COPY build artifacts** — from each builder plugin's `OpResolve` reply (`CopyArtifacts` + the once-per-builder `CopyBinary`)
-5. **Per-layer install steps** — see "Task emission pipeline" below. `USER` toggles as each task's `run_as:` field requires.
+5. **The install steps of each candy** — see "Task emission pipeline" below. The candies come in the order `require:` lists them, each after what it requires itself. Last come the `run:` steps the box writes itself, as a candy named `<box>-own-<digest of those steps>` (D-CANDY-2). A step runs as root, as the box's account with `scope: user`, or as the account `run_as:` names (D-IR-8); a `USER` line stands where that changes.
 6. **Final assembly** — init system config assembly, traefik routes COPY, `USER <UID>`, `RUN bootc container lint` (bootc images only)
 
 **Config-driven generation:** Format-specific install commands, cache mounts, repo setup, and init fragments are defined in the embedded build vocabulary (`charly/charly.yml`, `//go:embed`) as Go `text/template` strings — three top-level sections: `distro:`, `builder:`, `init:`. Each distro entry contains both bootstrap config and its package format definitions. The `builder:` section retains each builder's DETECTION (`detect_file`; a manager declaration under a candy's `distro.<tag>` section, selected by the image's tag chain, triggers its builder too), cache mounts, the deploy-time host phase, and (pixi) the runtime-env contract + `install_command`/`manylinux_fix`/`build_script` context inputs — but the build-time multi-stage TEMPLATE moved out to the builder plugins' `kit.BuilderResolve` (C10). The embedded vocabulary is parsed by the same unified loader as any project `charly.yml`. Adding a new format (e.g., `apk` for Alpine) requires only YAML changes — zero Go code modifications.
@@ -87,7 +90,7 @@ repositories' copy of charly. Three rules hold on this path, and the deploy comp
 | Topic | File |
 |---|---|
 | Task emission pipeline — per-verb emitters, `Task` struct, emitter helpers, shell-quoting, inline-content staging, user resolution, variable substitution, adjacent-coalescing, parent-dir auto-insertion, tag-section install emission | `references/task-emission.md` |
-| Multi-stage build stages (pixi/npm/AUR/OpResolve builders, scratch context and the command/plugin stage-consumer rule), auto-intermediate grouping by `(Base, UID)`, intermediate images, container user resolution (adopt vs create) | `references/multistage-and-intermediates.md` |
+| Multi-stage build stages (pixi/npm/AUR/OpResolve builders, scratch context and the command/plugin stage-consumer rule), auto-intermediate grouping by base and account, intermediate images, container user resolution (adopt vs create) | `references/multistage-and-intermediates.md` |
 | LABEL placement + cache efficiency, OCI label reference table, runtime-only features, cache mounts | `references/labels-and-caching.md` |
 
 ## Common Workflows
