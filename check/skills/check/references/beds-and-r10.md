@@ -145,9 +145,8 @@ canary", "to fit session bounds", "shorten this run", "skip the heavy leg",
 "faster iteration cycle" — are confessions, not defences. The `iterate:`
 block's `plateau_iteration` and the AI's `progress_no_improvement_timeout` together
 define the AI's recovery budget per phase; narrow neither without explicit
-authorization. Speed levers that do not shrink scope (e.g. `--stage-parallelism`, `--jobs`) need
-no authorization — the lever catalog is `/charly-internals:bed-runs` "Speed
-that does not shrink the proof".
+authorization. A speed lever that does not shrink scope needs none:
+`/charly-internals:bed-runs`, "Speed that does not shrink the proof", lists them.
 
 **Run retention (`section.operations.retention.check_run`).** After `charly check run`
 (any path — bed / `iterate:` entity), `.check/<name>/` is trimmed to the newest N run

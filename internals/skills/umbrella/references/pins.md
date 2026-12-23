@@ -87,9 +87,12 @@ nothing needs a push.
   without its `pinned_from` source is refused too.
 - A path WITH a checkout: fetched, fast-forwarded detached, and its gitlink staged.
 - A path with NO checkout: advanced in the index; `init` materializes it afterwards.
-- It refuses, naming the path: a checkout at a commit the target does not descend from, an edge whose twin is behind
-  the checkout (a rewind — the producer advances first), a dirty tree, a path with no branch, a
-  remote that does not serve the branch.
+- It refuses, naming the path: a checkout at a commit the target does not descend from, an edge
+  whose twin is behind the checkout (a rewind — the producer advances first), a checkout whose
+  uncommitted changes the move would overwrite, a remote that does not serve the branch. **A
+  refusal concerns that path alone:** the pass moves the others, stages them, and exits with an
+  error that names the refused ones.
+- It skips a path with no `branch =` and does not say so; the currency report names it `unpinned`.
 - Its answer is relative to the base it ran on. On a tree behind `origin/main` it stages pins
   the base already carries; compute the pass on the branch that will land it, and re-derive it
   if another pin PR merges first.
