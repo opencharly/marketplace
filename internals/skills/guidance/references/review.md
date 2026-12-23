@@ -24,8 +24,9 @@ Brief a fresh agent exactly this way:
   answer — what problem this solves, for whom, at what cost, on what; and which section it
   would delete and which is missing.
 - **For a reference page** — a skill, a catalogue — ask instead whether the page answers what it
-  claims to, and where it sends the reader next; then give it the page's cold-reader tasks
-  (`cold-read.md`).
+  claims to, and where it sends the reader next; then give it the page's cold-reader tasks.
+  For a skill this reader is the first of the five in `cold-read.md`, so it also receives what
+  that page gives a reader: the umbrella `AGENTS.md` and the skill's references.
 - Point it at a handful of pages, not a thirty-file diff.
 
 Its findings are findings. A taste disagreement is not a defect; "I could not tell what this
@@ -60,8 +61,9 @@ reader decides what each one means.
 7. **Every sweep the body claims** is run again: whole tree, per repo (a grep does not cross a
    gitlink), with extended patterns where the pattern alternates.
 8. **Commands work with only the `charly` binary** on `PATH`, outside an install section (C7).
-9. **Excerpts are real.** Every fenced configuration block traces to a committed file; search
-   its distinctive lines. Invented illustrative configuration is a finding.
+9. **Excerpts are real.** Every fenced configuration block traces to a committed file (search its
+   distinctive lines), or you load it with the artefact that accepts it (`present-state.md`).
+   A block that does neither is a finding.
 10. **Surfaces that duplicate each other agree.** Where one page projects another, compare
     them; a claim updated in one is drift already under way.
 11. **The source is landed.** For each generated page, its source is committed in the owning
@@ -71,7 +73,8 @@ reader decides what each one means.
     them after removing fenced and inline code, which hold identifiers rather than prose.
 13. **Present state.** A date, an incident, "formerly", "no longer", an issue number given as
     the reason: each is read, and restated as a present fact with its reason or moved to the
-    PR body (`present-state.md`). A dated figure the text says was measured is fine.
+    PR body (`present-state.md`). A dated figure is fine when a committed script
+    re-measures it and the text names the script.
 14. **Links resolve.** Every relative link, and every root file or path a page names, is
     followed and exists in the tree the page ships in.
 15. **Figures agree.** A figure stated twice — a table and the prose that quotes it — is the
@@ -83,7 +86,7 @@ reader decides what each one means.
     id list) is stated by its owner; every other page points to it rather than repeating it.
 18. **Commands are written to be safe as read.** A git path argument whose text is not fixed is
     in the literal pathspec form (`/charly-internals:git-workflow`); a page that presents
-    `charly task ff` states that it advances EVERY pin (`/charly-internals:umbrella`).
+    `charly task ff` states that an empty scope advances every pin and a named scope only the repositories it names (`/charly-internals:umbrella`).
 19. **The words are GUIDANCE.md's.** keeper, agent, person; no operator, maintainer, model or
     human for who is involved; a keeper is never assumed to be a person.
 

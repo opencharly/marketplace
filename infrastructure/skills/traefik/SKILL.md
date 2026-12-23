@@ -1,7 +1,7 @@
 ---
 name: traefik
 description: |-
-  Traefik reverse proxy on ports 8000/8080/443 with automatic TLS and dynamic routing.
+  Traefik reverse proxy on ports 8000/8080/8443 with automatic TLS and dynamic routing.
   Use when working with Traefik, reverse proxy, TLS certificates, or service routing.
 ---
 
@@ -14,8 +14,8 @@ description: |-
 | Property | Value |
 |----------|-------|
 | Dependencies | `supervisord` |
-| Ports | 8000, 8080, 443 |
-| Volumes | `certs` -> `~/.traefik/acme` |
+| Ports | 8000, 8080, 8443 |
+| Mounts | `certs` -> `~/.traefik/acme` |
 | Service | `traefik` (supervisord) |
 | Install files | `task:`, `traefik.yml` |
 
@@ -47,7 +47,7 @@ Use when the user asks about:
 - Traefik reverse proxy setup
 - Dynamic routing configuration
 - TLS certificate management (ACME)
-- Ports 8000, 8080, or 443
+- Ports 8000, 8080, or 8443
 - Service routing via `*.localhost`
 
 ## Related

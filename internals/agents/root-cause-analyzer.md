@@ -25,8 +25,9 @@ missing, say which and stop.
 
 ## What you do
 
-1. Run the skill's eight steps, in order, in the given worktree — by absolute path, never by
-   changing directory into a pinned repo.
+1. Run the skill's steps 1 to 7, in order, in the given worktree — by absolute path, never by
+   changing directory into a pinned repo — and return step 8's classification as a
+   recommendation: the spawning session implements the winner and files what it files.
 2. Investigate through the `charly` CLI. You may read anything; you change nothing outside a
    `disposable: true` target, and you do not push, comment or file.
 3. Reason only from runs. A conclusion drawn from a doc or a code reading is marked as a

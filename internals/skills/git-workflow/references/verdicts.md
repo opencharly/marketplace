@@ -4,8 +4,9 @@
 
 The org-wide `charly/pr-validator` workflow runs on every pull request. Its required check is
 `validate / validate`; its validator posts HOP's verdicts — `## PASS` or `## BLOCK`
-`From: pr-validator`, `To:` the author, naming the `Head:` (HOP.md section 5) — and, when no
-verdict was produced, an `## RCA` notice. On a `PASS` the same workflow arms GitHub's native
+`From: pr-validator`, `To:` the author, naming the `Head:` (HOP.md section 5) — and, when the
+model produced no verdict, an `## RCA` notice. A run that fails before the model with no finding
+posts nothing (UNJUDGED, below). On a `PASS` the same workflow arms GitHub's native
 auto-merge (squash), whose squash commit carries the PR title and the description up to its
 trailer block; `tag-on-merge` then tags it. No agent posts a commit status, and no agent merges.
 A verdict counts only when the gate's account posted it (HOP.md section 11).
@@ -23,14 +24,15 @@ gh api "repos/<owner>/<repo>/commits/<head>/check-runs?filter=all&per_page=100" 
 | State | How to recognise it | The ONE action |
 |---|---|---|
 | **PASS** | the newest `validate / validate` run succeeded; a `## PASS` naming this head | Keep watching until `MERGED`. The queue calls no model and certifies this `PASS` for the head and the description, so an edit to either needs a new verdict |
-| **BLOCK** | the newest run failed; a `## BLOCK` naming this head, its numbered findings addressed `To:` you | Read it and every new message; RCA with the missed control; fix EVERY finding in one commit; `ANSWER` it (below); push once |
-| **INCONCLUSIVE** | the check is red and the gate's message for this head is an `## RCA` notice; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is a stale review engine on the runner; a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (the keeper's question 6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
+| **BLOCK** | the newest run failed; a `## BLOCK` naming this head, its numbered findings addressed `To:` you | Read it and every new message; RCA with the missed control; fix EVERY finding in one commit; `ANSWER` it (below); push once. When no finding needs a commit, none is owed: "A body-only fix" |
+| **INCONCLUSIVE** | the check is red and the gate's message for this head is an `## RCA` notice; it carries no finding | Do not change your code. Read its diagnostics: a tool loop ending in empty final content is the review engine of the release the gate ran (its log names it, `engine_source=latest tag=…`); a timeout or an HTTP status is the provider. Both are the keeper's to fix — ask (K6), then re-run the failed run once it is fixed ("A body-only fix" has the command). It is no finding about your diff. A provider or runner failure does not count toward the round limit; a run in which the engine ran and returned an unusable review does |
+| **UNJUDGED** | the check is red and the gate posted no message for this head | Read the run. The `contract` job says the keeper's approval is awaited: ask for it if you have not, and once it names this head, cite it in the description and re-run this run once (`/charly-internals:coordination`, the keeper's approval). Any other job failed before a verdict: RCA it, and act on the cause |
 | **Queued** | the check is pending and no run has started | Wait. The validator has its own runner pool; a queued run is delayed, never lost, and cannot be re-run while queued |
 | **Poisoned** | the newest run succeeded and an OLDER run of the same name on this head did not (failed, cancelled, timed out) | Re-run that older run (below). Never re-dispatch a new run on the same head |
-| **Superseded PASS** | the newest verdict is `BLOCK` (its check run failed) and an EARLIER `PASS` is on the thread; the watcher marks it `superseded-pass=yes` | The later `BLOCK` governs (HOP.md rule 13): fix or refute in ONE new commit and its `ANSWER`, the description re-keyed. Never re-run to recover the old `PASS` — its armed request cannot land a head whose required check is red |
-| **Armed and silent** | PASS, auto-merge armed, merge state clean, every check green, and no merge ten minutes later (the watcher's `LANDING`) | ONE empty re-trigger commit (below) with the body re-keyed to it. If it stalls again on the new head, that is the keeper's (question 6) |
-| **Not armed** | PASS, and the pull request shows no auto-merge | Read the run: a red sibling check makes the arming step skip. Fix the sibling; then one empty re-trigger commit |
-| **`BEHIND`** | merge state `behind`; an armed PR waits forever and nothing turns red | `references/behind.md` |
+| **Superseded PASS** | the newest verdict is `BLOCK` (its check run failed) and an EARLIER `PASS` is on the thread; the watcher marks it `superseded-pass=yes` | The later `BLOCK` governs (HOP.md rule 13): fix or refute it in a fix round (below). Never re-run to recover the old `PASS` — its armed request cannot land a head whose required check is red |
+| **Armed and silent** | PASS, auto-merge armed, merge state clean, every check green, and no merge ten minutes later (the watcher's `LANDING`) | Start the landing again, once (below). If it stalls again, that is the keeper's (K6) |
+| **Not armed** | PASS, and the pull request shows no auto-merge | Read the run: a red sibling check makes the arming step skip. Fix the sibling, or RCA it when it is not your change's. A fix is a new head, and its `PASS` arms it. When there is nothing to fix, start the landing again, once (below); if it stalls again, that is the keeper's (K6) |
+| **`BEHIND`** | merge state `behind`; without a merge queue an armed PR waits forever and nothing turns red | With a merge queue: nothing, the queue merges it against the base. Without: `references/behind.md` |
 | **`DIRTY`** | merge state `dirty`: it conflicts with its base, so GitHub runs no workflow on it | `references/behind.md`, resolving the conflict in the local merge |
 | **A sibling check is red** | the watcher's `CHECKS` | Read the failing run in full; fix it, or RCA it when it is not your change's |
 | **Closed at the limit** | the PR closed after its count of blocking verdicts reached the repo's limit | Continue in a successor naming its predecessor; your `ANSWER` on the closed PR links it (HOP.md rule 15) |
@@ -40,14 +42,31 @@ gh api "repos/<owner>/<repo>/commits/<head>/check-runs?filter=all&per_page=100" 
 The verdict is the LATEST one. A re-review or a re-run can turn a PASS into a BLOCK on the same
 head. The earlier PASS is superseded: its armed auto-merge cannot land the head, because the
 required check the queue or the base protection reads is red, so nothing lands while the BLOCK
-stands. Treat the thread as if the PASS never happened — read the BLOCK in full, fix or rebut
-every finding in ONE new commit, re-key the body, push once. Never re-run the validator to chase
+stands. Treat the thread as if the PASS never happened — read the BLOCK in full, and go
+through a fix round (below). Never re-run the validator to chase
 the old PASS, never cite it as the state of the PR, and never read a wake that reports the old
 PASS as current: the watcher's `superseded-pass=yes` marker and the `VERDICT … (SUPERSEDED …)`
 wake line name this state. A later PASS after the BLOCK clears it; the cycle repeats from the
 newest verdict.
 
+## A PASS that does not land
+
+`status` names the merge queue of a repository that has one (`merge-queue=SQUASH`).
+
+- **With a merge queue:** run the passed run again, once, with the command of "A body-only fix". The queue takes
+  in what the gate's App arms, and the run's `arm` job arms again. The head stays, and with it the
+  keeper's approval. Never enqueue the pull request yourself.
+- **Without one:** push ONE empty commit ("A body-only fix" has the command), the description re-keyed to
+  it. It is a new head: a guarded change needs the keeper's approval of it, asked for straight after
+  the push, and then the UNJUDGED row's step.
+
+If it stalls again, ask the keeper (K6): no second re-run and no second commit.
+
 ## A fix round
+
+A round in which no finding needs a commit (the description was wrong, or the finding is refuted)
+has none: take steps 1 to 5, post step 6's `ANSWER` naming the same head, and go to "A body-only
+fix". Every other round takes all six steps:
 
 1. Read everything: `gh api 'repos/<o>/<r>/issues/<n>/comments?per_page=100'`,
    `…/pulls/<n>/reviews?per_page=100`, `…/pulls/<n>/comments?per_page=100`, and the comments of
@@ -57,15 +76,17 @@ newest verdict.
    own gate and self-audit did not catch it, and the fix goes into that control too.
 4. Fix every finding, or refute it with evidence. None is filed away, none is left for the next
    round.
-5. Put everything the verdict asks for in place — an approval, each description change — before
-   the push.
-6. One new commit, the description rewritten for its head, one push, and the round's `ANSWER`:
+5. Put everything the verdict asks for in place — each description change, the answer to each
+   message — before the push. The keeper's approval of the new head is the exception: ask for it
+   straight after the push, because it names a pushed head.
+6. One new commit, the description rewritten for its head, the round's `ANSWER`, then one push
+   (`pr-check` refuses the push while the `BLOCK` has no `ANSWER`):
 
    ```sh
    node scripts/gh/cli.ts comment ANSWER <owner>/<repo>#<n> --to pr-validator --head <new sha> --body-file answer.md
    ```
 
-   One numbered line per finding — `fixed at <commit>`, or refuted with the evidence — and the
+   One numbered line per finding — `fixed at <commit>`, `fixed in the description`, or refuted with the evidence — and the
    missed control the RCA named.
 
 ## A body-only fix
@@ -78,19 +99,22 @@ gh run list --repo <owner>/<repo> --json databaseId,headSha,conclusion,attempt
 gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/rerun
 ```
 
-- Re-run the FAILED run whose `headSha` is the PR's head. The re-run is a new attempt on the
-  same head, and its newer check run supersedes the failure.
+- Re-run the run whose `headSha` is the PR's head. The re-run is a new attempt on the
+  same head, and its newer check run supersedes the old one.
 - `gh run rerun` does not work here: the workflow lives in `opencharly/.github`, and that
   command resolves it against the target repo and fails.
 - `gh workflow run` starts a NEW run beside the old one, on the default branch unless `--ref`
   names the PR's branch — and a second run of the same name on one head is how a PR is
   poisoned. Prefer the re-run.
-- An empty commit also starts a run, on a new head: `git -C <worktree> commit --allow-empty -F
+- The empty commit of "A PASS that does not land", for a repository without a merge queue, is no way to fix a
+  description. It starts a run on a new head: `git -C <worktree> commit --allow-empty -F
   <message-file>`, with the `Confidence:` of the commit before it (the hook writes the rest). Its tree is the
   tree already gated, so the evidence stands; every head reference in the body is re-keyed to
   the new head before the push.
-- When the newest run PASSED and you only corrected a sentence, no run is owed: the body as it
-  stands at the merge is what the squash commit carries.
+- When the newest run PASSED and you only corrected a sentence, a repository without a merge
+  queue owes no run: the body as it stands at the merge is what the squash commit carries. In a
+  repository with a merge queue, the queue certifies the description the `PASS` judged, so an
+  edit after the `PASS` needs a re-run of that run.
 
 After any body change made by a script, read the live body back before the run
 (`/charly-internals:evidence`).

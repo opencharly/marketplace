@@ -33,28 +33,52 @@ verb owns it — `git-submodules`, from `plugin-task` — in four modes: `status
 `charly task pins --param MODE=currency` reads the recorded gitlink and the remote — no
 checkout — and reports one state per pin:
 
-`verify` judges the pins a change TOUCHES with `charly task pins-touched` (D-REF-10): a moved
-submodule pin touches every submodule pin, each is judged as of the head commit's time, and a
-producer that moves afterwards changes no verdict. The states below are this report's, read at the
-moment it runs; the column says whether the state fails a touched pin.
+`verify` judges the pins a change owes with `charly task pins-touched` (D-REF-10), against what each
+producer serves when it runs, so a release that appears while the change is open is adopted before
+it lands:
 
-| State | Fails a touched pin? | What to do |
+- **the umbrella** owes only the pins the change moves: a gitlink it changes (or whose
+  `.gitmodules` entry it changes), an edge whose source moved, and a reference whose value it changes;
+- **any other repository** the change edits owes every pin of its tree:
+  `node scripts/check-pins.mjs --root <its worktree>`, run from the umbrella.
+
+The states below are the currency report's, read at the moment it runs; the column says whether the
+state fails a pin the change owes.
+
+| State | Fails an owed pin? | What to do |
 |---|---|---|
 | `cur` | no | nothing |
-| `behind` | yes, for a touched pin that was behind at the head commit | run `ff` (scoped to your pins): the recorded commit is an ancestor of the served tip |
+| `behind` | yes | run `ff` (scoped to your pins): the recorded commit is an ancestor of the served tip |
 | `blocked-by <source> (<state>)` | yes | advance the producer it names; this pin follows |
-| `not-on-the-served-line` | yes | run `ff`; history is squash-merged, so a pin from before a merge is unreachable — `ff` refuses if it is not a fast-forward |
-| `differs (no checkout to judge ancestry)` | no | nothing: a light tree has many, and ancestry is reported unread rather than guessed |
+| `not-on-the-served-line` | yes | the pin names a commit of a branch that was squash-merged, or a stray one: *A pin off the served line*, below |
+| `differs (no checkout to judge ancestry)` | yes | a pin you moved: run `ff` (scoped). Any other: nothing — a light tree has many, and the report does not fail on them |
 | `unpinned` | yes | declare the branch |
 | `no-source-pin` | yes | the edge's source names no path or records no gitlink: fix the declaration |
 | `pin-mismatch` | yes | an edge disagrees with its source: run `ff`, or land the producer's PR |
-| `unmerged` | yes | the pin is ahead of what the repo serves: re-point it at a merged commit |
+| `unmerged` | yes | the pin is ahead of what the repo serves. When the umbrella needs that commit, land its pull request first; then *A pin off the served line*, below |
 | `ref-not-served` | yes | no branch or tag of that name exists at the URL: the intent is wrong |
 | `no-gitlink`, `no-url` | yes | the index or `.gitmodules` lacks the entry |
 | `blocked-by <source> (not a declared pin)` | yes | the edge names a producer that is not a pin: declare it, or give this pin its own `upstream:` intent |
 
 The counts in that output are a live reading of the org's remotes. Paste the output; never
 copy a count into prose.
+
+## A pin off the served line
+
+`ff` refuses to move a checkout off a commit the served tip does not descend from, because the
+checkout may hold the only copy of work. Without a checkout it moves the pin in the index. So make
+sure the checkout holds nothing you need, drop it, and run `ff`:
+
+```sh
+git -C <worktree>/<path> status --short                 # prints nothing: no uncommitted work
+git -C <worktree>/<path> branch -r --contains HEAD      # names a remote branch, or push the commit first
+git submodule deinit -f -- ':(literal)<path>'
+./charly/bin/charly task pins --param MODE=ff --param SCOPE=<path>
+git submodule update --init -- ':(literal)<path>'       # only when you need the checkout
+```
+
+A squash-merged branch may be gone from the remote. Its merged pull request then holds the work, and
+nothing needs a push.
 
 ## What `ff` does and refuses
 
@@ -63,7 +87,7 @@ copy a count into prose.
   without its `pinned_from` source is refused too.
 - A path WITH a checkout: fetched, fast-forwarded detached, and its gitlink staged.
 - A path with NO checkout: advanced in the index; `init` materializes it afterwards.
-- It refuses, naming the path: a checkout carrying a local commit, an edge whose twin is behind
+- It refuses, naming the path: a checkout at a commit the target does not descend from, an edge whose twin is behind
   the checkout (a rewind — the producer advances first), a dirty tree, a path with no branch, a
   remote that does not serve the branch.
 - Its answer is relative to the base it ran on. On a tree behind `origin/main` it stages pins

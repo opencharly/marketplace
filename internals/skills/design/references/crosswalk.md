@@ -12,8 +12,31 @@ document, and this file copies neither.
 |---|---|---|
 | C4 — no duplication | D-LAW-1 (one concept, one name, one form) | one implementation and one spelling per concept; extract on the second occurrence |
 | C5 — no workarounds | D-LAW-5 (fail loud at the source) | no sleep, retry, hidden default, degrade path or suppressed error |
-| C6 — delete legacy completely | D-LAW-2 (nothing dead) | a replaced mechanism is deleted in the change that replaces it |
-| SDD — CUE before code | D-LAW-4 (schema first), D-SCH-1, DESIGN §10 | every shape is one CUE definition |
-| Clean Architecture — core is a plugin host | D-LAW-3, D-LAW-8, DESIGN §3.1 | concrete kinds, verbs and capabilities live in plugins, as rows of a mechanism |
-| Repo classes and naming | D-LAW-10, DESIGN §24 (D-REPO-1..3) | a repository is a unit of ownership and release, and one word's plugin lives in `plugin-<word>` |
-| C8 — prove behaviour | D-PAT-4 | every rule is enforced by the schema with a negative case, or indexed in DESIGN §12.4 with its proof |
+| C6 — delete legacy completely | D-LAW-2 (nothing dead) | code and text of a first-party word the design does not name are deleted, a replaced mechanism in the change that replaces it; a spec without code or users is not dead |
+| C3 — DESIGN first, and the last thing to change | D-LAW-11, D-LAW-13 | code changes to the design; the design changes only when no way with it works |
+| C4 — one statement of a rule | D-LAW-12 | one rule, one home, one ID, cited by it |
+| SDD — CUE before code | D-LAW-4 (schema first), D-SCH-1, D-PAT-1 | every shape is one CUE definition |
+| Clean Architecture — core is a plugin host | D-LAW-3, D-LAW-8, D-PLUG-1 | concrete kinds, verbs and capabilities live in plugins, as rows of a mechanism |
+| Repo classes and naming | D-LAW-10, D-REPO-1..3 | a repository is a unit of ownership and release, and one word's plugin lives in `plugin-<word>` |
+| C8 — prove behaviour | D-PAT-4 | every rule is enforced by the schema with a negative case, or indexed under DESIGN's *Rules the schema cannot express* with its proof |
+
+## Verify one hook reference across placements
+
+**When:** a change adds, moves or changes a hook, or changes how a hook's reference resolves.
+
+**Do:** keep the same ordinary declared node reference, resolved and checked by the existing
+reference graph before the hook can run. Check that the rev that ran is the one the reference resolved
+to (D-REF-11) and that the owning module is the one its candy names (D-PROTO-5). A developer's working-tree override
+changes source selection only (D-REF-9), not the document or the authority. Resolve a remote
+publication through its ordinary reference (D-REF-3). Apply one contract for validation, grants,
+execution and results in either plugin placement (D-PLUG-4, D-PROTO-3/6). Do not use a direct
+Go callback available only in the binary, a special reference form, or a pre-parse hook
+(D-ROLE-1/3, and DESIGN's heading *What the loader never does*).
+
+**Done when:** one installed Charly check covers local source + built-in plugin, local source +
+fetched plugin, remote source + built-in plugin, and remote source + fetched plugin. Use the same
+authored reference and equivalent source, identify what the resolver actually selected, and
+compare the validation, authorization and observable result in all four cases. A missing ref,
+wrong owner or forbidden use must fail before the hook runs. A source, generator, or in-memory
+transport spike is not an installed check. Leave the review blocked if any case is missing or
+works only through a fallback: placement and source selection must not change what a hook means.

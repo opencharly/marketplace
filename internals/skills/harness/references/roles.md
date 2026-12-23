@@ -26,7 +26,7 @@ common fallback, and the way a worker loads a skill.
 | Question for the keeper, with choices | the harness's question tool | — | — | — | the `question` tool |
 | Plan | plan mode, as a draft | — | — | — | — |
 | Managed background command | a background shell command; its completion wakes the session | the same | the same | the `hop_watch` tool, in process | `.pi/extensions/watch.ts` runs it and delivers its line as a user turn |
-| Session id for the footer | `CLAUDE_CODE_SESSION_ID` | `COORD_HARNESS` + `COORD_SESSION` | `DSH_SESSION_ID` | the tool context | `PI_SESSION_ID` (exported to the bash tool; also the session manager) |
+| Session id for the footer | `CLAUDE_CODE_SESSION_ID` | `CODEX_SESSION_ID`, else `CODEX_THREAD_ID` | `DSH_SESSION_ID` | `OPENCODE_SESSION_ID`, present only when `OPENCODE` is set | `PI_SESSION_ID` (exported to the bash tool; also the session manager) — and `COORD_HARNESS` + `COORD_SESSION` overrides every column |
 | Header, footer and trailer writer | `node scripts/gh/cli.ts comment` / `build` / `header` | the same | the same | the `hop_message` / `hop_build` / `hop_header` tools | `node scripts/gh/cli.ts comment` / `build` / `header` (the pi branch reads `PI_SESSION_ID`/`PI_MODEL`) |
 | Commit trailers | the `commit-msg` git hook (`./charly/bin/charly task hooks`) | the same | the same | the same | the same |
 | Session-start control | the `SessionStart` hook → `session start` | — | — | — | — |
@@ -43,7 +43,7 @@ common fallback, and the way a worker loads a skill.
   and supporting `SPIKE` it relies on, the approach, the helpers' shares, the DESIGN
   requirements it conforms to. A harness with a plan mode drafts there and still posts it.
 - **Session-start control** → run `node scripts/gh/cli.ts session start --agent <slug>` as the
-  first command of the session and after every compaction.
+  first command of the session.
 - **Stop control** → run `node scripts/gh/cli.ts session stop --agent <slug>` before ending a
   turn; exit 2 names what is still owed.
 - **Session-end control** → before the session ends, remove the scratch it made. `session end`

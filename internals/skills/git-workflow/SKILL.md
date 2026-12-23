@@ -14,40 +14,26 @@ Before any git or `gh` action that changes a branch or a pull request, at every 
 verdict, and after a merge. The issue is claimed first (`/charly-internals:issues`); other
 HOP's messages and the watcher are `/charly-internals:coordination`.
 
-## Rules that never bend
+## Rules
 
-1. **Never push to `main`, never force-push, never merge, never bypass a hook, never move a
-   tag.** `main` advances only through the validator's native auto-merge; a pushed branch
-   advances only by adding commits.
-2. **Look before you act**: `git status` first, in the worktree you edited, by absolute path.
-   Never overwrite, stash over or reset work you did not make.
-3. **Gate exactly the commit you will push**, with zero warnings and every finding fixed or
-   filed. A tree that was not gated locally is not pushed; an empty commit on a gated tree
-   carries that tree's evidence.
-4. **The whole description is written before the push**, keyed to the head the push publishes,
-   the trailer block last. The validator reads the pull request as it is when its run fires.
-5. **The first push opens a ready pull request** at the tier the commit earned. A commit may be
-   amended only before it is pushed.
-6. **Before every later push: read everything, fix everything** — every new message, the whole
-   verdict, every red check; an RCA naming the missed control; all findings in ONE commit; the
-   body rewritten for the new head; one push; one `ANSWER` disposing of every finding.
-7. **You never close a pull request to recreate it**, and never push one that is a verdict
-   short of its round limit with a finding still open (the limit is the repo variable
-   `AI_REVIEW_AUTO_CLOSE_AFTER`; the blocking verdicts on the thread are the count).
-8. **A `BEHIND` branch takes the base in as ONE local act**: merge, re-gate the merged tree,
-   re-key the body, push once. Never `gh pr update-branch`, never a rebase. A repository that
-   carries the `merge queue` ruleset needs no such act: the queue merges against the current base,
-   and the armed request puts the PR in the queue, where the deterministic checks run on the queue
-   head (a `merge_group` run) and the gate certifies the `PASS` without a model. On such a
-   repository the arm job arms the request and the QUEUE performs the merge with its own
-   configured method, so the request's reported `mergeMethod` reads `MERGE`; the method that
-   governs a squash landing is the queue's configuration, not the request's reported method, and
-   the gate's `Enable auto-merge` step certifies it that way.
-9. **A red required check is never merged around.** Classify the verdict first
-   (`references/verdicts.md`); only a `BLOCK` is a finding about your diff. A run is re-run on
-   the same head only with `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/rerun`:
-   the required workflow lives in `opencharly/.github`, so `gh run rerun` fails.
-10. **A landing ends with close-out**, not with the merge (`references/close-out.md`).
+1. **`AGENTS.md` says what may reach a remote** (C11, C12 and *Commit, push, land*). This skill
+   says how, and the rules below add only what that file does not say.
+2. **Only a `BLOCK` is a finding about your diff.** Classify any other red required check first
+   (`references/verdicts.md`), and never land around it. A run is re-run on the same head only with
+   `gh api -X POST repos/<owner>/<repo>/actions/runs/<run-id>/rerun`: the required workflow lives in
+   `opencharly/.github`, so `gh run rerun` fails.
+3. **A fix round is whole.** Before the push, read every new message, the whole verdict and every
+   red check, and find the cause of each finding with the control that missed it.
+4. **Never push a pull request that is one verdict short of its round limit while a finding is
+   open**, and never close one to recreate it. The blocking verdicts on the thread are the count.
+5. **The description is final before the push that publishes its head.** The validator reads it as
+   it is when its run fires. An edit after the push: `references/verdicts.md`.
+6. **A repository with the `merge queue` ruleset needs no base merge for a `BEHIND` branch.** The
+   armed request puts the pull request in the queue, which merges it against the current base; the
+   deterministic checks run on the queue head (a `merge_group` run), and the gate certifies the
+   `PASS` there without a model. Elsewhere, `references/behind.md`.
+7. **An empty commit on a gated tree carries that tree's evidence.** Any other new commit is gated
+   again.
 
 ## The procedure
 
@@ -66,10 +52,11 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
    with your `Confidence:` trailer (`git commit --trailer "Confidence: <tier>"`); the
    `commit-msg` hook writes the rest of the trailer block and derives `Assisted-by:` (HOP.md
    section 9).
-3. **Take the base in if it moved**: `git fetch origin`, and if the branch is behind, merge
-   `origin/main` now — before the gate and the body.
-4. **Run the change-class gate** on the committed tree (`/charly-check:check` selects it; in
-   the umbrella it is `./charly/bin/charly task verify`). Keep the output. Then give the
+3. **Before the first push, take the base in if it moved**: `git fetch origin`, and if the branch
+   is behind, merge `origin/main` now — before the gate and the body. Afterwards rule 6 decides.
+4. **Run the change-class gate** on the committed tree (`references/gate-matrix.md` selects it; in
+   the umbrella it is `./charly/bin/charly task verify`). Keep the output. A change to Markdown
+   is also read by a cold reader now, before the push (`references/pr-body.md`). Then give the
    commit the tier the gate earned it — the one amend, and it changes the message only, so
    the tree the gate judged is the tree you push:
 
@@ -78,7 +65,9 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
    ```
 
 5. **Write the body** (`references/pr-body.md`) for the head as it now stands — the head is
-   `git -C <worktree> rev-parse HEAD` — then read it once against that reference's list, as the
+   `git -C <worktree> rev-parse HEAD`: the sections, then `---` and the HOP notice, in a file.
+   `node scripts/gh/cli.ts build PR --body-file <file>` puts the header before them and the
+   trailer block after them. Then read it once against that reference's list, as the
    validator will: every section present, every pasted id the full output of its command, every
    claim backed by the output beside it.
 
@@ -96,8 +85,7 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 7. **Watch it** — `node scripts/gh/cli.ts watch --owned`. The pull request names the issue it
    closes, so the push needs no comment.
 8. **At each wake**, act by `references/verdicts.md`. A fix round is ONE new commit taken
-   through steps 4 to 6: a pushed commit is never amended, and the same head is never
-   re-dispatched.
+   through steps 4 to 6, or none when no finding needs one.
 9. **Cross-repo work lands producer first** (`references/cross-repo.md`): producer PR → merge →
    tag → the consumer's pin → the consumer's PR; in the umbrella the pin moves by a scoped
    `charly task pins --param MODE=ff --param SCOPE=<repo>`, landed as the session's own PR. The
@@ -122,16 +110,17 @@ HOP's messages and the watcher are `/charly-internals:coordination`.
 | A queue-enabled PASS posts "Auto-merge was NOT armed" although the arm job logged that it armed | Auto-merge IS armed; the queue performs the merge with its own method, so the request reports `MERGE` | Read the arm job's log; the governing landing method is the queue's configuration (`opencharly/.github`'s `Enable auto-merge` step certifies it) |
 | A push fails naming a missing remote branch | The remote branch is gone: its PR merged | Stop: read the PR's state; pushing recreates an orphan branch |
 | The gate is red "for unrelated reasons" | Unproven | `/charly-internals:evidence`: show the run reached the stage that judges your change, then RCA |
-| A validator BLOCK cites a lint finding you described but did not paste | The body summarized the tool instead of quoting it | Paste the raw output; cure the findings on the surface the diff touches, or file the pre-existing classes with their three labels. Never hard-pin actions as a drive-by (`/charly-internals:repo-setup`, action versioning) |
+| A validator BLOCK cites a lint finding you described but did not paste | The body summarized the tool instead of quoting it | Paste the raw output, and fix or refute every finding the `BLOCK` names (C1). Never hard-pin actions as a drive-by (`/charly-internals:repo-setup`, action versioning) |
 | The body's proof is a run that has not happened yet | A future-run promise | Post the real run's URL and output; if it is still running, say so, and post the conclusion before claiming the tier — a promise is not proof |
-| A gate repair's own validator cannot pass | The required caller reads the reusable from `main` | The repo-scoped emergency `CHARLY_VERSION` override (`AGENTS.md`, "When the gate cannot judge its own repair"); empty means the latest release |
+| A gate repair's own validator cannot pass | The required caller reads the reusable from `main` | The repo-scoped emergency `CHARLY_VERSION` override (`/charly-internals:repo-setup`, its org gate's "When the gate cannot judge its own repair"); empty means the latest release |
 | You have no write access to the repo | An outside contribution | Fork, push `feat/<slug>` to the fork, open the PR from it; the same rules hold |
-| A hook refuses a command | A deterministic guard | A wrong command: fix it. A withheld permission the plan needs: ask the keeper at once (`AGENTS.md`, question 8). Never reshape it to pass (`/charly-internals:harness`) |
+| A hook refuses a command | A deterministic guard | A wrong command: fix it. A withheld permission the plan needs: ask the keeper at once (`AGENTS.md`, K8). Never reshape it to pass (`/charly-internals:harness`) |
 
 ## References
 
 - `references/pr-body.md` — step 5: the sections, the tiers, the pre-push self-audit.
+- `references/gate-matrix.md` — step 4: the gate for each change class, and the tier it earns.
 - `references/verdicts.md` — step 8: each verdict and state, how to recognise it, the one action.
-- `references/behind.md` — rule 8: the base merge, the merged-tree gate, the gitlink check.
+- `references/behind.md` — rule 6: the base merge, the merged-tree gate, the gitlink check.
 - `references/cross-repo.md` — step 9: producer-first order, pins, tags.
-- `references/close-out.md` — step 10: after the merge, or when a scope is abandoned.
+- `references/close-out.md` — step 10: after the merge.

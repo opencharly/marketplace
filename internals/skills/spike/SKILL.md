@@ -13,14 +13,15 @@ description: |-
 An RCA has named a cause and you are about to implement a fix; or the plan depends on a claim
 nothing has proven — a composition at its latest versions, a new mechanism, "the code does X".
 
-## Rules that never bend
+## Rules
 
 1. **You spike SOLUTIONS, never the cause.** The RCA's evidence establishes the cause; a "spike"
    that re-measures the symptom is not one.
 2. **Every plausible candidate is spiked** — the obvious fix, the structural fix, the fix at the
    producer, the fix at the consumer, the mechanism a sibling already uses. A candidate that is itself a
-   workaround (a sleep, a retry, a serialization) is not plausible: C5 excludes it. A round
-   of one is legal only when the body says why no other candidate exists. **Each spike tries
+   workaround (a sleep, a retry, a serialization) is not plausible: C5 excludes it. A single
+   obvious candidate is proven by rule 10's spike-equivalent, and is legal only when its `SPIKE`
+   says why no other candidate exists. **Each spike tries
    something different**: another candidate, or the same one on a changed instrument. The same
    candidate on the same instrument gives the same outcome, so running it again decides nothing
    and is never posted as a `SPIKE`; a result you doubt is settled by proving the instrument
@@ -45,8 +46,17 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
    rulebook or the code says. Orientation is a skill lookup, and costs no bed.
 9. **When the bed contradicts a text, the text is outdated**: fix it in the same change, or
    producer-first in the repo that authors it.
-10. **No change is exempt.** Every `PLAN` rests on a supporting `SPIKE` (HOP.md rule 3); a small
-    change has a small one.
+10. **Every `PLAN` rests on a supporting `SPIKE`** (HOP.md rule 3), and the risk sets its size.
+    A change in exactly one of these classes needs no candidate round: a typo, a comment, a
+    prose-only change, a revert to a proven state, or a fix with a single obvious candidate,
+    proven by a spike-equivalent. A spike-equivalent is a regression test that fails on the
+    unmodified tree and passes with the fix, or a live bed run at the exact boundary. The class's
+    `SPIKE`, posted on the issue, names the class and pastes the proof that it applies: the diff
+    that is only prose, the reverted commit, or the test's two runs or the bed run; for a single
+    obvious candidate it also says why no other candidate exists. Like every supporting `SPIKE`,
+    it labels its candidate, ends with the `**Winner:**` line naming that label, and pastes each
+    run with its exit code, because the PR map's winning candidate is checked against it. Every
+    other change spikes every plausible candidate.
 
 ## The procedure
 
@@ -56,69 +66,63 @@ nothing has proven — a composition at its latest versions, a new mechanism, "t
    make the intended behaviour happen? Independent candidates may each go to their own worker
    (`/charly-internals:delegation`): the brief names the cause, the one candidate and the
    instrument; the worker returns commands, outputs and exit codes verbatim.
-4. **Record each result** — works or fails — with its commands, outputs and exit codes. Before
+4. **Record each result as it is decided** — works or fails — with its commands, outputs and
+   exit codes. A refuted candidate's `SPIKE` is posted at once; a working candidate's after
+   step 5 has picked the winner, so the winner's carries `**Winner:**` (the form is step 8). Before
    trusting a "fails", prove the instrument could observe (`/charly-internals:evidence`), and
    prove the CANDIDATE'S code is the code that RAN: a candidate's instrumentation prints a marker
    from the replaced path — the function and its inputs — and the marker must appear in the
    output before that run's result means anything. A run that shows no change without the marker
    is confounded (a stale binary, or a fix in the function the failing path never enters), never
-   a refutation.
+   a refutation. A spike-equivalent's regression test needs no marker: its failure without the
+   fix is the proof the changed path ran.
 5. **Pick the winner.** Each candidate carries a label — `(a)`, `(b)`, … — from the round's
    first `SPIKE` on. If several work: fewer moving parts, the canonical mechanism, the producer
    side — and say why. If none works: stop, redo the RCA.
 6. **Discard the spike code and beds.**
 7. **Run the plan conformance pass** on the winner (rule 7).
-8. **Post the round as `SPIKE` messages** on the issue, as each candidate is decided — a refuted
-   one too — each naming the `RCA` it tests and saying whether it supports or refutes it by HOP.md
-   rule 2's three conditions (it reproduces without the candidate, it does not with it under the
-   same conditions, the candidate changes only what the `RCA` names). The supporting one is what
-   the `PLAN` names; the validator reads the round from the issue the description names:
+8. **A `SPIKE`'s form.** One message per candidate, a refuted one too. Its body names the
+   `RCA` it tests (HOP.md section 3). Its stance is the verb line's argument, judged by HOP.md rule 2's three conditions: the problem reproduces without
+   the candidate, it does not with it under the same conditions, and the candidate changes only
+   what the `RCA` names. `<stance>` is `supports` or `refutes`; only a `supports` `SPIKE` admits a
+   `PLAN`:
 
    ```sh
-   node scripts/gh/cli.ts comment SPIKE <owner>/<repo>#<n> --body-file spike.md --confidence "<tier>"
+   node scripts/gh/cli.ts comment SPIKE <owner>/<repo>#<n> <stance> --body-file spike.md --confidence "<tier>"
    ```
 
    ```
-   Supports | Refutes the RCA <link>.
+   Tests the RCA <link>.
    Candidate: (<label>) <what changed, and only that>
    Without it: <the instrument, commands, output, exit code — the problem reproduces>
    With it: <the same run — the problem is gone>
-   **Winner:** (<label>) — <why it wins>      (the supporting SPIKE only)
+   **Winner:** (<label>) — <why it wins>      ← the winner's SPIKE only
    ```
 
-   The plan conformance map's `**Winning candidate:**` names the same label; `pr-check` compares
-   the two.
+   - **The winner's `SPIKE`** carries the `**Winner:**` line. The plan conformance map's
+     `**Winning candidate:**` names the same label, and `pr-check` compares the two.
+   - **A candidate that works but loses** is posted `supports` without the `**Winner:**` line,
+     saying why the winner beat it.
+   - **A refuted candidate** is posted `refutes`: this candidate does not support the `RCA`
+     (HOP.md rule 2). The `RCA` is wrong only when no candidate works (rule 4).
+   - **A rule-10 class** uses the same form: `Candidate:` names the class and, for a single
+     obvious candidate, why no other candidate exists; `Without it` and `With it` paste the proof;
+     and the `**Winner:**` line names its label.
+   - **An issue filed with a spike already done** carries it in its `## Spike` section. It counts
+     as the filer's `SPIKE` only when its first line begins `Supports`; a section that only
+     reproduces the failure admits no `PLAN`.
 
-   The first line is the outcome: `comment` refuses a `SPIKE` whose first line begins with
-   neither `Supports` nor `Refutes`, and only one that begins with `Supports` admits a `PLAN`.
-   An issue filed with a spike already done carries it in its `## Spike` section, which counts
-   as the filer's `SPIKE` by the same first line: a section that only reproduces the failure
-   admits no `PLAN`.
-
-**The same round on other instruments**
-
-| You are about to | The candidates are | The instrument |
-|---|---|---|
-| fix or implement behaviour | solutions | a disposable bed, or the real generator / artifact / engine |
-| add or change a shape (SDD) | schema shapes | the CUE toolchain: the def compiles, the generated type round-trips, the gate accepts and rejects as intended |
-| move or fold existing code | the target layouts | the toolchain's own output — the compiler's or linter's call graph and sizes, file by file — never a reading, and never the shape a brief asserts |
-| edit on a high-risk assumption | — (one claim; the block's "RCA claim" is the assumption) | a disposable bed, before the edits that depend on it |
-| release a layer candy — a product with no `base:` of its own, in a repo that declares no box | the releases or versions in play | a fresh run of a bed that COMPOSES it in a consumer, pasted with what it resolved; the producer repo has no build of its own |
-
-A layer producer's live boundary is the consuming bed: its own gate is the static `box validate`.
-When the consumer already references the release being advanced (for another reason), that bed's run
-resolves it and is the spike. When the consumer can reference the change only through the tag this
-PR creates, the advance's consumer-visible effect — a version resolved, a Notice gone — is measured
-by the re-pin after that tag, and is never demanded as a pre-tag self-build.
+The round on other instruments — a schema shape, a move of code, a high-risk assumption, a layer
+release — is `references/instruments.md`.
 
 Running a bed — which one, launching it, reading its verdict: `/charly-internals:bed-runs`.
 
-**There are no exemptions**: HOP plans nothing without a supporting `SPIKE`. Its size follows the
-change. A single obvious candidate is a round of one, and its spike may be a regression test that
-fails on the unmodified tree and passes with the fix, or a live bed run at the exact boundary; the
-`SPIKE` says why no other candidate exists. A change to prose spikes its candidate on its own
-instrument — the cold reader who failed the task before the edit passes it after, or the command
-the text names failing as written and running as corrected.
+HOP plans nothing without a supporting `SPIKE`; rule 10 sets its size. A single obvious candidate
+is proven by rule 10's spike-equivalent, and its `SPIKE` is the one rule 10 describes. A prose-only change needs no round (rule 10): the
+cold read the guidance skill asks for is its proof. Where a change to a text has rival
+candidates — two wordings of one rule, or a command the text names — each spikes on its own
+instrument: the cold reader who failed the task before the edit passes it after, or the command
+failing as written and running as corrected.
 
 ## When it goes wrong
 
@@ -138,5 +142,5 @@ the text names failing as written and running as corrected.
 
 ## References
 
-This skill has no reference files. Running a bed is `/charly-internals:bed-runs`. The gate that proves the final code is `/charly-check:check`; the conformance pass is
+`references/instruments.md` — step 3: the instrument for each kind of candidate. Running a bed is `/charly-internals:bed-runs`. The gate that proves the final code is in `/charly-internals:git-workflow`; the conformance pass is
 `/charly-internals:design`; trusting a measurement is `/charly-internals:evidence`.

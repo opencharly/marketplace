@@ -290,6 +290,32 @@ The host's `tunnel: tailscale` (configured in charly.yml) is independent of the 
 
 Chrome requires large `/dev/shm`. In pod mode, per-container `ShmSize=` is ignored (pod infra container owns `/dev/shm`). The pod quadlet propagates ShmSize via `PodmanArgs=--shm-size=1g`.
 
+### Pod stop timeout
+
+The app unit carries `StopTimeout=`, the sum of the box's services' `stop_timeout`, because an init system stops them in turn. Every unit carries `TimeoutStopSec=`: that sum (10 seconds when no service declares one) plus 30 seconds for the engine to remove the container, so the host's `DefaultTimeoutStopSec` never kills a pod before its services stop. A rendered manifest proves neither line: assert both at the unit (`/charly-core:deploy`, "Quadlet Generation"):
+
+```sh
+grep -E '^(StopTimeout|TimeoutStopSec)=' ~/.config/containers/systemd/charly-<name>.container
+```
+
+### Default stores for new volumes
+
+`charly config` records, for every volume of the box that nothing places and the engine does not hold yet, the named store its box's and candies' `default:` give it, so a model or cache store is shared rather than created per deployment. That covers a box no document declares, each of its instances, and an entry `deploy add` wrote. Core's linker resolves the store (D-DEF-3); the plugin only records it. `--bind` or `--volume` on a mount that names a store places the store itself: `config` writes its `type` and `host` on the top-level `volume` node in the local document, which every deployment naming the store reads, and the deployment's mount keeps the name (D-VOL-2). The data of the old place stays where it is. `--encrypt`, and any flag on an unnamed mount, places that deployment's mount alone. A volume that exists, as an engine volume or as the deployment's own directory, is left where it is, and a project-authored deployment has its defaults resolved already. An entry `{}` is no placement: the merged view fills every mount point with it from the schema's default. Assert it at the unit:
+
+```sh
+grep '^Volume=' ~/.config/containers/systemd/charly-<name>.container
+```
+
+### A mount `host` expands through the resolver
+
+A mount entry's `host` is a `#HostPath` (D-STORE-13). It expands through `kit.ExpandHostHome`: `~/`, `$HOME`, charly's root tokens (each the directory `spec/storeroot` resolves for its variable, so `$CHARLY_DATA_HOME/models` follows `XDG_DATA_HOME` when `CHARLY_DATA_HOME` is unset) and the XDG base variables. Never expand it with `os.ExpandEnv`, which sees only the process environment and turns an unset root token into the filesystem root.
+
+### Units that call `charly`
+
+A mount whose `pull:` holds a `command` row is filled by `charly config fill`, never on the host: the app unit runs it in `ExecStartPost=`, `run_mode=direct` runs it after `config` launches the container and at each `charly start` that launches it, and `run_mode=systemd-unit` refuses such a pull.
+
+A command this plugin writes into a unit, and another plugin serves, is a producer of this repository although no `go.mod` line shows it: `config fill` is `plugin-pod`'s. Merge the unit that calls it only after a released `charly` serves the command, and prove it on that release.
+
 ## Cross-References
 
 - `/charly-core:deploy` — Quadlet generation, charly.yml, tunnel configuration (tunnel is charly.yml-only, not auto-inherited by instances)

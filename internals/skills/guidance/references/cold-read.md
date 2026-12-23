@@ -18,7 +18,7 @@ the validator rulebook carry their own. A set has three to eight tasks:
 
 - A task is a situation, never a question about the text ("your PR shows PASS and has not
   merged for twenty minutes", not "what does the verdict table say").
-- Together the tasks cover every rule under "Rules that never bend" and every row of "When it
+- Together the tasks cover every rule under "Rules" and every row of "When it
   goes wrong".
 - `Must` items are checkable: an exact command, a named verb, a yes or a no.
 
@@ -33,16 +33,17 @@ the validator rulebook carry their own. A set has three to eight tasks:
 4. Any failed item is a defect in the text: fix the text, then give the failed tasks to a NEW
    reader. A reader that has seen the fix is not cold.
 5. **Five readers are the total for one text change, spent one after another, never a panel.**
-   One text change is one pull request, its review rounds included, and a baseline reader of the
-   old text is not counted.
+   All patches of one text in one pull request are one text change, its review rounds included. A
+   baseline reader of the old text is not counted.
    Each reader after the first exists to test the fix of what the one before it got wrong, so
    readers never run side by side and an unchanged text is never read twice: a second reader of
    the same text and task tests nothing new. A reader that passes every item ends the run, and
    the readers left over are not used. A task that still fails with the fifth reader shows that
    the text's approach is wrong. Stop reading: rethink the text's structure
-   (`rewrite-recipe.md`), or file the failing item with the reader's answer. Never give the task
+   (`rewrite-recipe.md`), or, when the text failed it before your change too, file the failing
+   item with the reader's answer. Never give the task
    to a sixth reader of that text. A rewrite of the structure is a new approach, so it is a new
-   text change with its own five; a further patch of the same text is not.
+   text change with its own five, in the same pull request; a further patch of the same text is not.
 
 ## When it runs
 

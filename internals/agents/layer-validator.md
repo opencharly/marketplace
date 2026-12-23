@@ -23,8 +23,8 @@ The file, the proposed change (or the diff), and the absolute project path.
 
 Check the change against the layer skill, section by section, citing the rule you applied:
 
-1. **Entity shape** — one kind key holding the whole body; a `description:` and a `plan:`
-   present; no key the closed schema rejects.
+1. **Entity shape** — one kind key holding the whole body; a `description:` present; no key
+   the closed schema rejects.
 2. **Dependencies** — every `require:` and `candy:` entry names a candy that exists (check the
    tree) or a qualified remote reference.
 3. **Plan steps** — one intent keyword per step and at most one verb key; each verb's required
