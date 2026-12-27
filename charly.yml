@@ -182,10 +182,12 @@ charly-plugins:
     imprint: charly-plugins
     keeper: aitrawog
     codebase: opencharly/marketplace
+    homepage: https://github.com/opencharly/charly
     license: MIT
     family:
       core:
         bundle: charly-core
+        caption: OpenCharly Core
         category: commands
         description: "Runtime/lifecycle CLI verbs \u2014 start, stop, restart, charly-status, logs, shell, ssh, deploy, charly-update, remove, charly-config, cmd, charly-version, charly-doctor."
         keyword:
@@ -197,6 +199,7 @@ charly-plugins:
         - user
       cache:
         bundle: charly-cache
+        caption: OpenCharly Cache
         category: commands
         description: "The `charly cache` git-ref cache operator surface \u2014 status, clear, refresh, bypass."
         keyword:
@@ -208,6 +211,7 @@ charly-plugins:
         - user
       pod-verbs:
         bundle: charly-pod-verbs
+        caption: OpenCharly Pod-verbs
         category: commands
         description: "Pod-lifecycle CLI verbs served by candy/plugin-pod \u2014 cp (host<->container copy), volume (list/reset named volumes), restart."
         keyword:
@@ -221,6 +225,7 @@ charly-plugins:
         - user
       agent:
         bundle: charly-agent
+        caption: OpenCharly Agent
         category: commands
         description: The `charly tui` terminal UI for the agent control plane (candy/plugin-agent).
         keyword:
@@ -232,6 +237,7 @@ charly-plugins:
         - user
       pipeline:
         bundle: charly-pipeline
+        caption: OpenCharly Pipeline
         category: commands
         description: "The `charly pipeline` agent/workflow engine \u2014 plan agent stage, plan executor, deterministic probe verbs, template/frontmatter rendering."
         keyword:
@@ -244,6 +250,7 @@ charly-plugins:
         - user
       review:
         bundle: charly-review
+        caption: OpenCharly Review
         category: commands
         description: "The `charly review` read-only GitHub PR review engine \u2014 verb:pr tools, the chat-completions review loop, verdict emission."
         keyword:
@@ -255,6 +262,7 @@ charly-plugins:
         - user
       feature:
         bundle: charly-feature
+        caption: OpenCharly Feature
         category: commands
         description: "The `charly feature` / `charly box feature` Agent Driven Evaluation surface \u2014 run a deployment's baked plan as acceptance tests with agent grading."
         keyword:
@@ -266,6 +274,7 @@ charly-plugins:
         - user
       authoring:
         bundle: charly-authoring
+        caption: OpenCharly Authoring
         category: commands
         description: The `charly box add-candy/cat/fetch/labels/refresh/rm-candy/set/write` authoring verbs served by candy/plugin-authoring.
         keyword:
@@ -277,6 +286,7 @@ charly-plugins:
         - user
       candy-cli:
         bundle: charly-candy-cli
+        caption: OpenCharly Candy-cli
         category: commands
         description: The `charly candy` authoring surface served by candy/plugin-candy.
         keyword:
@@ -287,6 +297,7 @@ charly-plugins:
         - user
       bpf:
         bundle: charly-bpf
+        caption: OpenCharly Bpf
         category: commands
         description: The `charly bpf` eBPF program surface served by candy/plugin-bpf.
         keyword:
@@ -297,6 +308,7 @@ charly-plugins:
         - user
       cardwire:
         bundle: charly-cardwire
+        caption: OpenCharly Cardwire
         category: commands
         description: The `charly cardwire` surface served by candy/plugin-cardwire.
         keyword:
@@ -306,6 +318,7 @@ charly-plugins:
         - user
       build:
         bundle: charly-build
+        caption: OpenCharly Build
         category: commands
         description: "Build/authoring CLI verbs \u2014 build, generate, list, inspect, merge, new, pull, validate, secrets, settings, migrate, charly-mcp-cmd."
         keyword:
@@ -317,6 +330,7 @@ charly-plugins:
         - user
       check:
         bundle: charly-check
+        caption: OpenCharly Check
         category: commands
         description: "Live-container evaluation and probe verbs \u2014 `charly check` orchestrator + per-protocol live probes (cdp, wl, wl-overlay, dbus, vnc, spice, libvirt, record)."
         keyword:
@@ -329,6 +343,7 @@ charly-plugins:
         - user
       automation:
         bundle: charly-automation
+        caption: OpenCharly Automation
         category: commands
         description: "Automation/customization knobs \u2014 tmux verb, host-side wrappers (alias, udev), topic flags (encryption, sidecars, openclaw deployment)."
         keyword:
@@ -342,6 +357,7 @@ charly-plugins:
         - user
       image:
         bundle: charly-image
+        caption: OpenCharly Image
         category: kind
         description: "Schema authoring reference for `kind: box` and `kind: candy` \u2014 charly.yml composition, task verbs, validation."
         keyword:
@@ -353,6 +369,7 @@ charly-plugins:
         - user
       firecracker:
         bundle: charly-firecracker
+        caption: OpenCharly Firecracker
         category: kind
         description: "Schema authoring reference for the `firecracker` microVM substrate \u2014 the root-drive + kernel artefact, the VMM API surface (what it answers and what it rejects), and the boot recipe that needs no TAP, no root and no network."
         keyword:
@@ -365,6 +382,7 @@ charly-plugins:
         - user
       fireactions:
         bundle: charly-fireactions
+        caption: OpenCharly Fireactions
         category: kind
         description: "Fireactions \u2014 GitHub Actions runners on Firecracker microVMs: the pool model where a runner is a microVM, the containerd snapshotter constraint that decides whether a pool needs a spare block device, the opencharly fork and why it is pinned, the host layer that installs the VMM and kernel, and the beds that gate the host and the runner."
         keyword:
@@ -378,6 +396,7 @@ charly-plugins:
         - user
       vm:
         bundle: charly-vm
+        caption: OpenCharly Vm
         category: kind
         description: "Schema authoring reference for `kind: vm` + bootc VM catalog \u2014 libvirt/QEMU backends, cloud_image vs bootc sources."
         keyword:
@@ -389,6 +408,7 @@ charly-plugins:
         - user
       kubernetes:
         bundle: charly-kubernetes
+        caption: OpenCharly Kubernetes
         category: kind
         description: "Schema authoring for `kind: kubernetes` \u2014 Kustomize manifests, cluster probes via the `kube:` check verb, and the helm words (`helm-release` install step + `helm:` check verb)."
         keyword:
@@ -399,6 +419,7 @@ charly-plugins:
         - user
       local:
         bundle: charly-local
+        caption: OpenCharly Local
         category: kind
         description: "Schema authoring for `kind: local` \u2014 local templates, ssh-host targets, managed ssh-config fragment."
         keyword:
@@ -410,6 +431,7 @@ charly-plugins:
         - user
       pod:
         bundle: charly-pod
+        caption: OpenCharly Pod
         category: kind
         description: "Schema authoring for `kind: pod` and `kind: deploy` \u2014 charly.yml shapes, nested deploys, sidecars."
         keyword:
@@ -420,6 +442,7 @@ charly-plugins:
         - user
       kubevirt:
         bundle: charly-kubevirt
+        caption: OpenCharly Kubevirt
         category: kind
         description: "Schema authoring for the `kubevirt:` deploy substrate (the 7th) \u2014 `kind: kubevirt` templates and `kubevirt:`/`target: kubevirt` deploys, the VirtualMachine CR lifecycle (DataVolume, runStrategy, VMI Ready + AgentConnected, managed `virtctl port-forward`), the out-of-process `kubevirt:` check verb, and the pinned KubeVirt + CDI platform install."
         keyword:
@@ -432,6 +455,7 @@ charly-plugins:
         - user
       internals:
         bundle: charly-internals
+        caption: OpenCharly Internals
         category: development
         description: "Development internals for charly contributors \u2014 Go source map, install-plan IR, capabilities/OCI labels, vm-spec, libvirt/cloud-init renderers, cutover-policy, strict-policy, disposable, ovmf, generate-source, skill maintenance, and the agents/workflows/teams guide. Ships five agents (root-cause-analyzer, layer-validator, testing-validator, check-bed-runner, deploy-verifier)."
         keyword:
@@ -444,6 +468,7 @@ charly-plugins:
         - workflows
       distros:
         bundle: charly-distros
+        caption: OpenCharly Distros
         category: images
         description: "Base OS images and hardware runtime \u2014 arch, fedora, debian, ubuntu, aurora, bazzite, GPU runtime (nvidia/cuda/rocm), bootc bootstrap, per-distro builders."
         keyword:
@@ -460,6 +485,7 @@ charly-plugins:
         - user
       strata:
         bundle: charly-strata
+        caption: OpenCharly Strata
         category: images
         description: "The Strata family \u2014 the inference-engine layer, its cachyos-based image, the `charly strata` management CLI, and both beds: the deterministic GPU-free one and the exclusive-host GPU one."
         keyword:
@@ -473,6 +499,7 @@ charly-plugins:
         - user
       languages:
         bundle: charly-languages
+        caption: OpenCharly Languages
         category: images
         description: "Programming language runtimes and package managers \u2014 python, python-ml, pixi (others like golang/rust/nodejs live in `charly-coder`)."
         keyword:
@@ -483,6 +510,7 @@ charly-plugins:
         - user
       infrastructure:
         bundle: charly-infrastructure
+        caption: OpenCharly Infrastructure
         category: images
         description: "Infrastructure services and system layers \u2014 postgresql, redis, valkey, vectorchord, k3s cluster, traefik, supervisord, tailscale, gocryptfs, virtualization, dbus-layer, tmux-layer."
         keyword:
@@ -497,6 +525,7 @@ charly-plugins:
         - user
       tools:
         bundle: charly-tools
+        caption: OpenCharly Tools
         category: images
         description: "CLI utilities and the charly binary deploy artifacts \u2014 ripgrep, whisper, nano-pdf, summarize, sherpa-onnx, plus the `charly` binary deployment skill."
         keyword:
@@ -508,6 +537,7 @@ charly-plugins:
         - user
       coder:
         bundle: charly-coder
+        caption: OpenCharly Coder
         category: images
         description: Self-contained skills + MCP wiring for charly coder/dev images (charly-arch). Ships the charly MCP server (port 18765). Bundles language runtimes (golang, rust, nodejs).
         keyword:
@@ -523,6 +553,7 @@ charly-plugins:
             url: http://localhost:18765/mcp
       selkies:
         bundle: charly-selkies
+        caption: OpenCharly Selkies
         category: images
         description: Self-contained skills + MCP wiring for the selkies-desktop family (Wayland desktop in a container with VNC + Chrome). Ships the chrome-devtools MCP server (port 9224).
         keyword:
@@ -540,6 +571,7 @@ charly-plugins:
             url: http://localhost:9224/mcp
       openclaw:
         bundle: charly-openclaw
+        caption: OpenCharly Openclaw
         category: images
         description: 'Self-contained skills for the openclaw image family (CachyOS base): the headless openclaw gateway.'
         keyword:
@@ -552,6 +584,7 @@ charly-plugins:
         - container
       crabbox:
         bundle: charly-crabbox
+        caption: OpenCharly Crabbox
         category: images
         description: "Self-contained skills for the crabbox image family: the Crabbox CLI (layer-crabbox), the local Node/PostgreSQL coordinator (pod-crabbox-coordinator) and the `crabbox:` check verb (plugin-crabbox) \u2014 the fully-local remote-execution control plane."
         keyword:
@@ -565,6 +598,7 @@ charly-plugins:
         - user
       ollama:
         bundle: charly-ollama
+        caption: OpenCharly Ollama
         category: images
         description: Self-contained skills for running the ollama LLM-server image. An externally provided jupyter MCP server can expose its models to notebooks.
         keyword:
@@ -575,6 +609,7 @@ charly-plugins:
         - container
       openwebui:
         bundle: charly-openwebui
+        caption: OpenCharly Openwebui
         category: images
         description: Self-contained skills for the openwebui chat-frontend image. Can use an externally provided jupyter MCP server for in-chat code execution.
         keyword:
@@ -586,6 +621,7 @@ charly-plugins:
         - container
       comfyui:
         bundle: charly-comfyui
+        caption: OpenCharly Comfyui
         category: images
         description: Self-contained skills for running the comfyui image-generation/diffusion image.
         keyword:
@@ -597,6 +633,7 @@ charly-plugins:
         - container
       immich:
         bundle: charly-immich
+        caption: OpenCharly Immich
         category: images
         description: Self-contained skills for the immich photo-management image (one variant; the ML backend runs in the same image on port 3003).
         keyword:
@@ -607,6 +644,7 @@ charly-plugins:
         - container
       ai-toolkit:
         bundle: charly-ai-toolkit
+        caption: OpenCharly Ai-toolkit
         category: images
         description: 'Self-contained skills for the Ostris AI Toolkit diffusion-training pod: the GUI/CLI trainer and the Z-Image LoRA path.'
         keyword:
@@ -618,6 +656,7 @@ charly-plugins:
         - container
       hermes:
         bundle: charly-hermes
+        caption: OpenCharly Hermes
         category: images
         description: Self-contained skills for the hermes agent candy and its hermes-playwright image. Can use an externally provided jupyter MCP server for notebook manipulation.
         keyword:
@@ -629,6 +668,7 @@ charly-plugins:
         - container
       qdrant:
         bundle: charly-qdrant
+        caption: OpenCharly Qdrant
         category: images
         description: 'Self-contained skills for the Qdrant vector-search service family: the pinned static-musl service candy (REST 6333 / gRPC 6334, persistent storage, admin API-key auth from the credential store) and the `charly qdrant` management CLI plus the declarative `qdrant:` check verb.'
         keyword:
@@ -641,6 +681,7 @@ charly-plugins:
         - user
       qwen3-tts:
         bundle: charly-qwen3-tts
+        caption: OpenCharly Qwen3-tts
         category: images
         description: 'Self-contained skills for the Qwen3-TTS speech-service family: the OpenAI-compatible speech API (POST /v1/audio/speech, GET /v1/audio/voices) that Open WebUI''s `openai` TTS engine calls, served over the upstream qwen-tts python API by a charly-owned shim.'
         keyword:
