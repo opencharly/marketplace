@@ -4,18 +4,16 @@ The published OpenCharly skill/marketplace corpus, consumed by the supported
 agent harnesses — every plugin family flat at the repo root (`<family>/skills/…`,
 `<family>/agents/…`, per-family manifests) plus one catalog per harness. The
 corpus trees are **GENERATED** by `charly marketplace generate`; the ONE
-generation input is the refs list `candy/charly-marketplace/charly.yml`.
+generation input is the refs list, the `import:` of `charly.yml`.
 
 Canonical files:
 
-- `candy/charly-marketplace/charly.yml` — the refs list:
-  `@github.com/opencharly/<candy-repo>:v<CalVer>` pins for every standalone candy
-  repo that owns `skill:`/`hook:`/`marketplace:` entities. The ONE generation
-  input — change a skill at its source, never the generated copy.
-- `retired.cue` — the corpus's RETIREMENT list: repos it must never publish from,
-  whatever stale pin still names them. Validated against the generator's `#Retired`;
-  a retired repo in the refs list is a generation error. Removing a source's pin is
-  not enough on its own (opencharly/plugin-marketplace#63).
+- `charly.yml` — the refs list and the marketplace itself. `import:` names every
+  repository whose skills are published, as `<name>:
+  '@github.com/opencharly/<name>:v<CalVer>'`; a repository that only one of those
+  imports is not published. The `marketplace:` node declares the families. The ONE
+  generation input — change a skill at its source, never the generated copy.
+  Retiring a repository removes its `import:`, and each family that is empty then.
 - `.github/workflows/` — the repo's generation workflow: the SOLE owner of
   generation; builds the pinned charly, regenerates the corpus, FAILS on any
   drift (including untracked files), runs the repo's own script tests, and
@@ -26,9 +24,9 @@ Canonical files:
   BOUNDED: a refresh PR that can no longer merge, or that sat past the one-day
   bound, is closed as superseded and the run proceeds, so one unmergeable refresh
   PR never stops the chain (`scripts/refresh-guard.sh`, self-tested).
-- `DISPATCHER.md` — the generated trigger → skill dispatcher (marker-spliced).
+- `DISPATCHER.md` — the generated trigger → skill dispatcher; the generator writes the whole file.
 - `README.md`, `AGENTS.md`, `LICENSE`, `CHANGELOG/`, `scripts/`,
-  `retired.cue` — hand-authored; everything else carries a `DO-NOT-EDIT` header.
+  `charly.yml` — hand-authored; everything else carries a `DO-NOT-EDIT` header.
 
 ## Load these skills first (R0)
 
@@ -39,8 +37,7 @@ Canonical files:
 
 ## Build / validate / test
 
-- `charly -C <marketplace-checkout> marketplace generate --root
-  <marketplace-checkout> --out <marketplace-checkout>` — regenerate the corpus.
+- `charly marketplace generate`, run in this checkout — regenerate the corpus.
   On a clean tree this is a NO-OP; a diff means a refs/source change is in
   flight.
 - The generator needs a charly binary that supports the marketplace config

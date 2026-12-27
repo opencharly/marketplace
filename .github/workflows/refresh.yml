@@ -11,9 +11,9 @@ name: refresh
 # `scripts/resolve_pin_tag.py`; the scheme it resolves in is the one the pin already
 # carries, and no pin ever moves backward.
 #
-# WHY THIS EXISTS. candy/charly-marketplace/charly.yml is the ONE generation input since the
-# candy de-submodule cutover, and every entry is a hand-written CalVer pin. Hand-written pins
-# go stale silently: the corpus keeps building, the drift gate stays green, and the published
+# WHY THIS EXISTS. The `import:` of charly.yml, the refs list, is the ONE generation
+# input, and every entry is a hand-written CalVer pin. Hand-written pins go stale
+# silently: the corpus keeps building, the drift gate stays green, and the published
 # skill is simply an old one. That is precisely the failure the cutover set out to remove —
 # it came from a single stale charly pin, and a refs list of hand-maintained pins is the same
 # failure with more surface. (No count: the list's size is the thing that drifts.)
@@ -86,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           bash scripts/refresh-refs.sh | tee "$RUNNER_TEMP/refresh.log"
-          if git diff --quiet -- candy/charly-marketplace/charly.yml; then
+          if git diff --quiet -- charly.yml; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -127,14 +127,13 @@ jobs:
           build-calver: marketplace-refresh
 
       - name: Regenerate the corpus at the new pins
-        # Same invocation and shared toolchain as deploy.yml: this project declares
-        # the command, and its refs list is the generation input.
+        # Same invocation and shared toolchain as deploy.yml.
         if: steps.bump.outputs.changed == 'true' && steps.skip.outputs.skip == 'false'
         run: |
           # Captured so the PR body pastes the ACTUAL generation output, not a claim that
           # it ran. pipefail so a failing generator is not masked by tee's exit status.
           set -o pipefail
-          "${{ steps.charly.outputs.binary }}" marketplace generate --root "$GITHUB_WORKSPACE" --out "$GITHUB_WORKSPACE" 2>&1 | tee "$RUNNER_TEMP/generate.log"
+          "${{ steps.charly.outputs.binary }}" marketplace generate 2>&1 | tee "$RUNNER_TEMP/generate.log"
 
       # THE DRIFT GATE runs in the PR step BELOW — after that step's ONE staging command.
       #
@@ -264,12 +263,12 @@ jobs:
           # PR can claim a gate result it does not have. `|| drift_rc=$?` and NOT a bare
           # call: under the step's `bash -e` a bare call would abort AT the gate, and the
           # gate's output — redirected to a file — would never reach the CI log.
-          "$CHARLY_BIN" marketplace generate --root "$GITHUB_WORKSPACE" --out "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/generate2.log" 2>&1
+          "$CHARLY_BIN" marketplace generate > "$RUNNER_TEMP/generate2.log" 2>&1
           drift_rc=0
           bash scripts/drift-gate.sh "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/drift-gate.out" 2>&1 || drift_rc=$?
           {
             echo '$ git add -A    # the FIRST generation is staged'
-            echo '$ marketplace generate --root . --out .    # the SECOND generation'
+            echo '$ charly marketplace generate    # the SECOND generation'
             echo
             cat "$RUNNER_TEMP/drift-gate.out"
           } > "$RUNNER_TEMP/drift-gate.log" 2>&1
@@ -330,7 +329,7 @@ jobs:
             echo
             echo "## Changes"
             echo
-            echo "Automated refresh: every \`@github\` pin in \`candy/charly-marketplace/charly.yml\`"
+            echo "Automated refresh: every \`@github\` pin in \`charly.yml\`"
             echo "advanced to its repo's newest tag IN THE PIN'S OWN SCHEME, with the regenerated corpus in the same commit."
             echo
             echo "- **${BUMPED}** pin(s) advanced"
@@ -343,9 +342,9 @@ jobs:
             printf '%s\n' "$STATUS"
             echo '```'
             echo
-            echo "Everything outside \`candy/charly-marketplace/charly.yml\` is **regenerated output**, not an"
+            echo "Everything outside \`charly.yml\` is **regenerated output**, not an"
             echo "authored edit. A changed \`SKILL.md\` or reference doc means the OWNING repo changed that text"
-            echo "in its own candy manifest and tagged it; \`charly marketplace generate\` then reproduces it here"
+            echo "in its own repository and tagged it; \`charly marketplace generate\` then reproduces it here"
             echo "byte for byte. This PR PROPAGATES that content — it does not author it, and it cannot review"
             echo "it, because the owning repo's own \`pr-validator\` gated it before the tag existed. If such a"
             echo "file needs changing, the change belongs in the owning repo, not here: an edit made here is"

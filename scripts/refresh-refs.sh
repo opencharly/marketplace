@@ -2,9 +2,8 @@
 # refresh-refs.sh — advance every @github pin in the refs list to that repo's newest tag
 # IN THE PIN'S OWN SCHEME.
 #
-# The refs list (candy/charly-marketplace/charly.yml) is the ONE generation input since the
-# candy de-submodule cutover, and every entry is a hand-written CalVer pin. Hand-written pins
-# go stale silently: the corpus keeps building, every gate stays green, and the published
+# The refs list (the `import:` of charly.yml) is the ONE generation input, and every
+# entry is a hand-written CalVer pin. Hand-written pins go stale silently: the corpus keeps building, every gate stays green, and the published
 # skill is simply an old one. That is the failure the whole cutover exists to remove, and it
 # comes straight back if the list is maintained by hand.
 #
@@ -25,7 +24,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REFS="${1:-candy/charly-marketplace/charly.yml}"
+REFS="${1:-charly.yml}"
 [[ -f "$REFS" ]] || { echo "refresh-refs: no refs list at $REFS" >&2; exit 1; }
 
 # Every pin looks like `@github.com/opencharly/<repo>[/candy/<name>]:v<CalVer>`. The optional

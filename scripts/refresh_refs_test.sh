@@ -72,16 +72,15 @@ EOF
 write_refs() {
   local dir="$1"
   cat > "$dir/refs.yml" <<'EOF'
-charly-marketplace:
-    candy:
-        candy:
-            - '@github.com/opencharly/eval-omarchy:v2026.295.0943'
-            - '@github.com/opencharly/layer-charly-internals:v2026.296.0218'
-            - '@github.com/opencharly/plugin-marketplace:v2026.296.1000'
-            - '@github.com/opencharly/plugin-strata/candy/plugin-strata:v2026.293.1253'
-            - '@github.com/opencharly/plugin-task:v0.2026296.500'
-            - '@github.com/opencharly/sdk:v0.2026296.803'
-            - '@github.com/opencharly/spec:v0.2026296.734'
+repo: acme/shop
+import:
+    eval-omarchy: '@github.com/opencharly/eval-omarchy:v2026.295.0943'
+    layer-charly-internals: '@github.com/opencharly/layer-charly-internals:v2026.296.0218'
+    plugin-marketplace: '@github.com/opencharly/plugin-marketplace:v2026.296.1000'
+    plugin-strata: '@github.com/opencharly/plugin-strata/candy/plugin-strata:v2026.293.1253'
+    plugin-task: '@github.com/opencharly/plugin-task:v0.2026296.500'
+    sdk: '@github.com/opencharly/sdk:v0.2026296.803'
+    spec: '@github.com/opencharly/spec:v0.2026296.734'
 EOF
 }
 

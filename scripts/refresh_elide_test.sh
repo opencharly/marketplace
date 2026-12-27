@@ -164,7 +164,7 @@ make_body_logs() {
   # the PR commits, and this is its output.
   {
     printf '$ git add -A    # the FIRST generation is staged\n'
-    printf '$ marketplace generate --root . --out .    # the SECOND generation\n'
+    printf '$ charly marketplace generate    # the SECOND generation\n'
     printf 'corpus: committed tree matches the pinned charly (regeneration is a no-op).\n'
   } > "$d/drift-gate.log"
 }
@@ -635,7 +635,7 @@ mutate_gate_before_staging() {
   ' "$1" > "$1.tmp"
   awk '
     { print }
-    index($0, "marketplace generate --root") && index($0, "$RUNNER_TEMP/generate2.log") && !done {
+    index($0, "marketplace generate") && index($0, "$RUNNER_TEMP/generate2.log") && !done {
       print "          git add -A"
       done = 1
     }

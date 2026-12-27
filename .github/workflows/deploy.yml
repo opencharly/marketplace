@@ -6,8 +6,7 @@
 #
 #   1. checks out the pinned Charly source nonrecursively beneath the workspace,
 #   2. builds the charly binary from that checkout,
-#   3. regenerates the ENTIRE corpus with `charly marketplace generate` (the runtime
-#      plugin-marketplace generator, built on demand from the checkout),
+#   3. regenerates the ENTIRE corpus with `charly marketplace generate`,
 #   4. FAILS if the committed corpus does not match what the pinned charly generates
 #      (the drift gate: regeneration on a clean tree is a no-op, so any diff means a
 #      refs-list changes must carry their regenerated corpus),
@@ -86,14 +85,10 @@ jobs:
           build-calver: marketplace-ci
 
       - name: Regenerate the corpus from THIS repo's refs list
-        # --root is THIS repo. It holds candy/charly-marketplace/charly.yml — the authoritative
-        # refs list — and every skill:/hook: entity resolves transitively from the @github refs
-        # in it. That is the ONE input.
-        #
-        # This project declares the marketplace command; the charly checkout supplies
-        # the build binary, not the corpus sources or generation root.
+        # The command reads the charly.yml of the project it runs in, this repo, and publishes the
+        # skills of the projects in its `import:`. That is the ONE input.
         run: |
-          "${{ steps.charly.outputs.binary }}" marketplace generate --root ${{ github.workspace }} --out ${{ github.workspace }}
+          "${{ steps.charly.outputs.binary }}" marketplace generate
 
       - name: Drift gate — the committed corpus must match the pinned charly
         # Regeneration on a clean tree is a no-op by contract (hand-authored files carry no
