@@ -177,7 +177,7 @@ import:
   plugin-openwebui: '@github.com/opencharly/plugin-openwebui:v2026.348.1112'
 charly-plugins:
   marketplace:
-    description: "Skills, agents and plugins for OpenCharly, for every supported agent harness \u2014 The hive coding tool for you and your agents: runtime commands, schema authoring, contributor internals, and deployable image families."
+    description: "Skills, agents and plugins for OpenCharly, for every supported agent harness: runtime commands, schema authoring, contributor internals, and deployable image families."
     caption: OpenCharly
     imprint: charly-plugins
     keeper: aitrawog
