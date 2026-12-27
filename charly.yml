@@ -28,7 +28,6 @@ import:
   plugin-strata: '@github.com/opencharly/plugin-strata:v2026.348.1054'
   plugin-wl: '@github.com/opencharly/plugin-wl:v2026.348.0014'
   plugin-quickshell: '@github.com/opencharly/plugin-quickshell:v2026.342.1751'
-  plugin-cache: '@github.com/opencharly/plugin-cache:v2026.348.1007'
   plugin-pod: '@github.com/opencharly/plugin-pod:v2026.351.0041'
   plugin-review: '@github.com/opencharly/plugin-review:v2026.352.1224'
   plugin-agent: '@github.com/opencharly/plugin-agent:v2026.341.1442'
@@ -195,18 +194,6 @@ charly-plugins:
         - lifecycle
         - containers
         - verbs
-        profile:
-        - user
-      cache:
-        bundle: charly-cache
-        caption: OpenCharly Cache
-        category: commands
-        description: "The `charly cache` git-ref cache operator surface \u2014 status, clear, refresh, bypass."
-        keyword:
-        - charly
-        - cache
-        - git-ref
-        - refs
         profile:
         - user
       pod-verbs:
