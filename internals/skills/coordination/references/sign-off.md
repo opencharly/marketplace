@@ -3,9 +3,8 @@
 # The keeper's approval
 
 HOP.md rule 14 lets a deployment require an approval before a pull request lands; charly requires
-the keeper's for a change to `DESIGN.md`, `DESIGN.cue` or `design/` (C3), and for a change to
-security machinery — the validator, the rulebook it enforces, a gate, a hook, a ruleset (the
-validator's S-checks). The keeper is a role: whoever is responsible for what the change touches,
+the keeper's for a change to any guarded surface: AGENTS.md C12 holds the one list, the design and
+the security machinery included. The keeper is a role: whoever is responsible for what the change touches,
 whatever kind of mind they are.
 
 ## What makes it valid
@@ -25,13 +24,26 @@ whatever kind of mind they are.
 
 ## When and how
 
-1. **Ask at once** — the moment the diff first touches the protected surface — with the harness's
-   question tool and as an `ASK --to keeper` on the pull request, naming the head and what it
-   changes. Do not wait for the `BLOCK`.
-2. **The approval names a head**, so it can only exist once the head does: the first push opens
-   the pull request with the `ASK` already posted, and the first verdict may be a `BLOCK` that
-   asks for the approval. That one `BLOCK` is expected.
-3. **Before the next push or re-run**: the approval exists for the head you will push, and the
-   description cites it by its author and URL. Then push or re-run exactly once.
+1. **Ask at once** — straight after each push that gives a guarded change a new head — with the
+   harness's question tool and as an `ASK --to keeper --head <sha>` on the pull request, naming what
+   it changes. Do not wait for the check.
+2. **The approval names a head**, so it can only exist once the head does. The run that a push
+   starts finds none: its check is red, its `contract` job says that the approval is awaited, and
+   no `BLOCK` is posted, so nothing is owed on the thread and no round is spent. When the run also
+   has a finding, that finding is a `BLOCK` as always.
+3. **Once the keeper has approved the head**: cite the approval in the description by its author
+   and URL, then re-run that run exactly once
+   (`/charly-internals:git-workflow`, verdicts, "A body-only fix").
+
+**Keep an approved head.** The push hook refuses a push that replaces a head the keeper has approved. It
+passes in two cases:
+
+- **A `BLOCK` of that head came after the approval.** Push the fix, then ask as in step 1.
+- **You asked first.** The change cannot land as it is (the base conflicts, or the branch is
+  `BEHIND` and there is no merge queue) or would do harm once landed. Commit, post step 1's `ASK`
+  before the push, with `--head <new sha>` and the reason, then push without waiting for the
+  answer. No second `ASK` follows. An `ASK` that names the old head opens nothing.
+
+Anything else, a typo or an improvement, goes into a change of its own.
 
 Everything that does not depend on the approval continues meanwhile.

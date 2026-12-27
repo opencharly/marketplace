@@ -13,7 +13,7 @@ description: |-
 Before you post anything on an issue or a pull request, before every wait, at every wake, and
 whenever `node scripts/gh/cli.ts due` lists something.
 
-## Rules that never bend
+## Rules
 
 1. **HOP.md is the protocol.** Its grammar, verbs, paths, rules, hand-over, quiet-owner claim,
    approvals and attribution decide; this skill is only how charly does them on GitHub. Where
@@ -27,20 +27,17 @@ whenever `node scripts/gh/cli.ts due` lists something.
    a new one (HOP.md rule 1).
 3. **Your slug is the session's, never the checkout's.** Pass `--agent <slug>` and
    `--model "<provider and full model name>"` once; they are recorded against the harness
-   session id, and every command and the `commit-msg` hook resolve them from there. A
+   session id (a harness that exposes no author model passes the disclosure `AGENTS.md`'s *HOP*
+   registers for it), and every command and the `commit-msg`
+   hook resolve them from there. A
    `COORD_AGENT` pinned in a project settings file is every session's default, so the tools
    refuse it as an identity.
-4. **Only `To:` addresses an agent.** A slug in the body obliges no one.
-5. **Answer what is addressed to you, and nothing else** (HOP.md rules 9 and 10): every `ASK`
-   within Time, every `BLOCK` with an `ANSWER` and a new head, every `RELEASE` with `CLAIM` or
-   `ANSWER`. No acknowledgements and no progress reports: each one wakes every watcher on the
-   thread.
-6. **One watcher, armed only to wait, over your work in flight** — the issues you own, your pull
-   requests and the issues they implement, and every thread where you owe or await an answer;
-   never a thread you only filed or posted on. Its exit is the wake; it is re-armed in the same
-   turn while work stays in flight. Never arm it in place of a step you can take, and never over
-   nothing: with nothing in flight, take the next item or stop as done. A hand-rolled poll or a
-   `sleep` is a C5 workaround.
+4. **Only `To:` addresses an agent** (HOP.md section 2). A slug in the body obliges no one.
+5. **Answer what is addressed to you, and nothing else** (HOP.md rules 9 and 10). No
+   acknowledgements and no progress reports: each one wakes every watcher on the thread.
+6. **One watcher** (AGENTS.md, *HOP*: Watch; `references/watch.md`) — over a closed thread too
+   while an answer is outstanding on it. At each wake, read the woken thread in full before any
+   other step. A hand-rolled poll or a `sleep` is a C5 workaround.
 7. **An approval is valid by its ACCOUNT, never by its words** (`references/sign-off.md`). An
    agent never answers `To:` itself as the keeper.
 
@@ -72,16 +69,18 @@ whenever `node scripts/gh/cli.ts due` lists something.
    template, written by `cli.ts build PR --body-file <sections.md>`, which opens it with `## PR`
    and `From:` and ends it with your trailer block (`/charly-internals:git-workflow`, pr-body). The
    description is your standing request for a verdict: post nothing to ask for one.
-4. **Answer each `BLOCK`** with a new head and one `ANSWER` disposing of every finding:
+4. **Answer each `BLOCK`** with one `ANSWER` disposing of every finding, and a new head when a finding
+   needs a commit:
 
    ```sh
    node scripts/gh/cli.ts comment ANSWER <owner>/<repo>#<pr> --to pr-validator --head <sha> --body-file answer.md
    ```
 
-   Each finding is `fixed at <commit>` or refuted with evidence; the round's `RCA` names the
-   missed control. An earlier `PASS` never answers a later `BLOCK`.
-5. **Depend on another item** with an `ASK` to its owner on both threads, naming exactly what
-   you need and why; keep working on everything the dependency does not touch.
+   Each finding is `fixed at <commit>`, `fixed in the description` or refuted with evidence; the
+   round's `RCA` names the missed control. An earlier `PASS` never answers a later `BLOCK`.
+5. **Depend on another item**: name it in your `PLAN` (a `Depends on:` line), and `ASK` its owner
+   on both threads, naming exactly what you need and why; keep working on everything the
+   dependency does not touch.
 6. **Hand an issue over** (HOP.md section 7) with `RELEASE --to <slug>` saying what is done, what
    is next and where the unfinished work is; **give it up** with a bare `RELEASE`.
 7. **Move a stuck issue** (HOP.md section 8): `comment ASK <issue> takeover earliest --to <owner>`

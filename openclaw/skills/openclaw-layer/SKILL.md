@@ -16,7 +16,7 @@ description: |-
 |----------|-------|
 | Dependencies | `nodejs`, `socat`, `supervisord` |
 | Ports | 18789 |
-| Port relay | 18789 (eth0 -> loopback) |
+| Relay service | `openclaw-relay`: 18789 (eth0 -> loopback) |
 | Volumes | `data` -> `~/.openclaw` |
 | Aliases | `openclaw` -> `openclaw` |
 | Service | `openclaw` (supervisord) |
@@ -57,9 +57,10 @@ openclaw config                  # uses the alias
 
 - `/charly-openclaw:openclaw` — the family's gateway image (this layer plus the `openclaw:` check verb)
 
-## Port Relay
+## Loopback relay
 
-The gateway binds to `127.0.0.1:18789` (loopback only). A socat relay forwards from the
+The gateway binds to `127.0.0.1:18789` (loopback only). The `openclaw-relay` service runs
+`relay-wrapper 18789` (from the `socat` candy), which forwards from the
 container's network interface to loopback, so every connection appears as loopback to the
 gateway and OpenClaw's `allowedOrigins` requirement for the Control UI never applies. Same
 pattern as the `chrome` candy (CDP on port 9222).

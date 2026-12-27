@@ -13,51 +13,43 @@ description: |-
 While you design or write a change, and again before you call it done: whenever you are about
 to add something, copy something, wait for something, or reach around a tool.
 
-## Rules that never bend
+## Rules
 
-1. **Delete or reuse before you add.** Name what breaks without the new thing and who needs it;
-   look for the mechanism that already does it (`git grep`, the `charly` verb catalogue, the
-   DESIGN mechanism rows). What cannot be justified is not added.
-2. **One implementation per behaviour (C4).** The moment a pattern, predicate, filter or guard
-   would exist in a second place, extract it and apply it to every surface it covers, in the
-   same change. "Duplicate for now, unify later" is the violation.
-3. **Fix the cause, never around it (C5).** No sleep, blind retry, suppression, silent fallback,
-   magic number, hard-coded port, environment-specific path or serialisation that hides a race.
-   One race to know by name: a script under `pipefail` never pipes `echo` or `printf` into a
-   reader that stops early (`grep -q`, `head`). bash writes a multi-line value one line per
-   `write()`, so a write after the reader exits fails (EPIPE, or death by SIGPIPE) and the
-   pipeline fails by timing; hand the value over in one piece: `grep -q 'x' <<< "$value"`.
-4. **Never build on a shortcut.** If the code you extend is itself a workaround, remove it
-   first, or file it and do not add to it.
-5. **The `charly` CLI is the only operational interface** to a charly-managed resource. A probe
-   no verb expresses is a product gap: fix it when it blocks you, otherwise file it — never
-   substitute `podman`, `docker`, `systemctl`, `virsh` or a script.
-6. **The product is fixed before the prose (C7).** When text and behaviour disagree, establish
-   which holds the intent; text is never edited to match a bug or to avoid one. Every command a
-   reader is told to run works with only the `charly` binary installed.
+1. **`AGENTS.md`'s first principles, C4, C5 and C7 and its mandates *Charly CLI discipline* and
+   *Candyboxing* hold here.** The rules below say only what they do not.
+2. **Name who needs the new thing, and look where it would already be.** Its caller, and what
+   breaks without it; then `git grep`, the `charly` verb catalogue and the DESIGN mechanism rows.
+   What cannot be justified is not added.
+3. **An extracted pattern is applied to every surface it covers, in the same change (C4).**
+   "Duplicate for now, unify later" is the violation, and so is a sibling entity per variant
+   (`x-host`, `x-pod`): one entity knows its variants. Code generated from CUE changes only
+   through its source: never edit it, and never write by hand a type the schema can give (D-LAW-4,
+   `/charly-internals:go`).
+4. **A script under `pipefail` never pipes `echo` or `printf` into a reader that stops early**
+   (`grep -q`, `head`): it is a race (C5). bash writes a multi-line value one line per `write()`,
+   so a write after the reader exits fails (EPIPE, or death by SIGPIPE) and the pipeline fails by
+   timing. Hand the value over in one piece: `grep -q 'x' <<< "$value"`.
+5. **A probe no `charly` verb expresses is a product gap**: fix it when it blocks you, otherwise
+   file it. A script or `virsh` is no substitute either.
+6. **When text and behaviour disagree, establish which holds the intent before you fix either.**
+   C7 decides the order when it is the text. Text is never edited to match a bug or to avoid one.
+   Whichever side you fix, run the documented command with only the `charly` binary on `PATH`.
 7. **Difficulty, size and effort decide nothing.** They are inputs to finding the HOW; they
    never justify skipping, shrinking, deferring or keeping something as it is.
-8. **A change leaves its area measurably better** — simpler, truer, smaller or better proven —
-   and says how in the PR body. "It works" is not done.
-9. **A rule that does not pay for itself is a defect.** RCA it and fix it in the open; never
-   route around it.
-10. **Secure the boundary, not the toolset.** Every mind gets the full `charly` CLI inside
-    rootless containers, isolated VMs, encrypted volumes and disposable targets; a wrong
-    disposable candybox is rebuilt from its recipe, never patched in place.
 
 ## The procedure
 
 1. **Answer all six questions for every change, in the PR body** — at the plan, the diff and
    the review, in this order, because each can end the work early:
 
-   | # | Question | Answer it with | A "no" means |
+   | # | Question | Answer it with | The answer that stops you, and what you do |
    |---|---|---|---|
-   | 1 | Is it necessary? | the behaviour that breaks without it, and its caller | delete it, or do not add it |
-   | 2 | Is there a simpler way? | the candidates, counted in concepts, moving parts and special cases | take the simplest that works |
-   | 3 | Cause or symptom? | the RCA's mechanism: the fix removes it | redo the RCA |
-   | 4 | Does it already exist — in the code, or in DESIGN? | a search for the same behaviour in the code, and for its shape in `DESIGN.md` and `DESIGN.cue` | reuse or extend the canonical one; a designed shape the code lacks is built (`/charly-internals:design`) |
-   | 5 | Is it built on a shortcut? | a reading of the code it calls | remove that shortcut first |
-   | 6 | Is the system better afterwards? | the line in step 4 | the change is not done |
+   | 1 | Is it necessary? | the behaviour that breaks without it, and its caller | No: delete it, or do not add it |
+   | 2 | Is there a simpler way? | the candidates, counted in concepts, moving parts and special cases | Yes: take the simplest that works |
+   | 3 | Cause or symptom? | the RCA's mechanism: the fix removes it | Symptom: redo the RCA |
+   | 4 | Does it already exist — in the code, or in DESIGN? | a search for the same behaviour in the code, and for its shape in `DESIGN.md` and `DESIGN.cue` | Yes: reuse or extend the canonical one; a designed shape the code lacks is built (`/charly-internals:design`) |
+   | 5 | Is it built on a shortcut? | a reading of the code it calls | Yes: remove that shortcut first |
+   | 6 | Is the system better afterwards? | the line in step 4 | No: the change is not done |
 
 2. **Replace the shortcut with its real form:**
 
@@ -73,7 +65,6 @@ to add something, copy something, wait for something, or reach around a tool.
    | a path that exists on your machine | the standard path, resolved at start (`/charly-internals:xdg`) |
    | a default that hides a missing setting | fail, naming the setting |
    | a second copy with one token changed | the shared function, parameterised |
-   | a sibling entity per variant (`x-host`, `x-pod`) | the one entity, aware of the variant |
    | a `podman` / `systemctl` / `virsh` command | the `charly` verb (`references/charly-verbs.md`) |
    | a stand-in for a feature DESIGN specifies and the code lacks — today's shape, a hand-written bed | the feature itself, leg by leg (`/charly-internals:design`) |
    | keeping an implementation that diverges from DESIGN because it works, or wrapping or adapting around it | reimplement it to DESIGN, leg by leg, with its migrate row (`/charly-internals:design`) |
@@ -91,7 +82,7 @@ to add something, copy something, wait for something, or reach around a tool.
 | Symptom | Cause | The ONE action |
 |---|---|---|
 | "Just one more flag / branch / special case" | The six questions were not all answered | Answer all six (step 1); extend the existing mechanism or do not add |
-| "A small workaround, the real fix later" | A shortcut the next one will stand on | Fix the cause now, or stop and file it — never both add and defer |
+| "A small workaround, the real fix later" | A shortcut the next one will stand on | Fix the cause now (C5); an issue never makes a workaround you add legal |
 | The abstraction is unclear, so the code is copied | Unfinished design | Think it through; a spike over the candidate shapes (`/charly-internals:spike`) |
 | A test needs a sleep to pass | A race | RCA the race (`/charly-internals:root-cause-analyzer`) |
 | No `charly` verb does what you need | A product gap | Fix it in the owning plugin, or file it; describe the machinery freely, run only `charly` |

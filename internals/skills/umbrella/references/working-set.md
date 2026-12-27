@@ -59,17 +59,17 @@ Do it before the first push: a blocked push costs a full gate run.
 `ff` leaves the index and the checkouts of the pins it moves in agreement. Anything that rewrites the index
 afterwards — creating a branch off `origin/main`, a reset, an aborted commit — returns the
 gitlinks to the base while the checkouts stay advanced. `verify` then fails and names the
-direction: a checkout ahead of the index is an unstaged advance (`git add` records it), a
-checkout behind the index needs `git submodule update`. So a pin pass runs in the worktree and on
-the branch that will land it.
+direction: a checkout ahead of the index is an unstaged advance (the skill's table says how to keep
+or abandon it), a checkout behind the index needs `git submodule update`. So a pin pass runs in the
+worktree and on the branch that will land it.
 
 ## Authoring a task
 
 A task's parameter is substituted into its command's TEXT and then parsed by the shell, and a
 braced `${NAME}` the runner cannot resolve skips the step silently. So a command step carries
 no value in its text: it reads its input from the process environment at run time (a bare
-`$NAME`, or `$(printenv NAME 2>/dev/null || true)` under `set -eu`), and the caller passes it
-in the environment. `node scripts/check-task-command-vars.mjs` holds that rule.
+`$NAME`, or `$(printenv NAME 2>/dev/null || true)` under `set -eu`, where an
+unset parameter is an empty value and no failure), and the caller passes it in the environment. `node scripts/check-task-command-vars.mjs` holds that rule.
 
 ## Figures
 

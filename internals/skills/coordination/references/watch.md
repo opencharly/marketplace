@@ -8,15 +8,17 @@ of HOP's timers comes due, and its exit is the wake.
 
 ## The watch set
 
-HOP.md rule 11: the work you have in flight — every open issue you own (`claimed`), every pull
-request you author (`pr`) and the open issues it implements (`closes`), and every thread where
-an answer is outstanding: one you owe to an `ASK`, `BLOCK` or `RELEASE` addressed `To:` you
-(`owed`), or one you await to your own `ASK` or `RELEASE` (`awaited`). A `DONE` answers no
-question: an issue closed with an `ASK` to or from you still open stays in the set, read from the
-closed issues that changed in the last 14 days. An issue you only filed or posted on, with nothing
-outstanding, is not in it. `watch --owned` derives it again at every
-arm, so the list follows the threads; `due` prints it, each item with its reasons. An empty set
-is not a wait: `watch --owned` refuses it, and you take the next item or are done. The set is read from GitHub's search index, which lags a thread created
+HOP.md rule 11: every open issue and pull request you sent a message on, until it closes
+(`posted`: a comment you posted, or the description you filed or opened), with the reasons that
+add to it — an issue you own (`claimed`), a pull request you author (`pr`) and the open issues it
+implements (`closes`), and every thread where an answer is outstanding: one you owe to an `ASK`,
+`BLOCK` or `RELEASE` addressed `To:` you (`owed`), or one you await to your own `ASK` or `RELEASE`
+(`awaited`). Closing answers no question: an issue or pull request closed or merged with an `ASK`
+to or from you still open stays in the set, read from the closed threads that changed in the last 14
+days (the gate's notice on a merged pull request excepted). `watch --owned`
+derives it again at every arm, so the list follows the threads; `due` prints it, each item with
+its reasons. An empty set is not a wait: `watch --owned` refuses it, and you take the next item or
+are done. The set is read from GitHub's search index, which lags a thread created
 moments before, so the watch reads it again before every poll: an owned thread missing from the
 set read earlier — created moments before the arm, or yours only since — wakes it as `JOINED`. A thread outside the set is never watched to see what happens: when you need its state, read it once with `status <item>`. To read a thread in full: `gh issue view <n> --repo <owner>/<repo> --comments` (a pull
 request: `gh pr view`).
@@ -51,9 +53,11 @@ harness's monitor.
 | `CLOSED` (a pull request) | It did not land: find its successor |
 | `CLOSED` (an issue) | It closed while watched: read its closing message for the outcome or where the work went. An issue already closed at a re-arm stays watched for its open question and does not wake |
 | `VERDICT … PASS` | Nothing to fix; keep watching until `MERGED` |
-| `VERDICT … BLOCK` | Read the whole `BLOCK` and the thread; RCA; fix every finding in one commit and `ANSWER` it (`/charly-internals:git-workflow`) |
+| `VERDICT … BLOCK` | Read the whole `BLOCK` and the thread; RCA; dispose of every finding in one fix round and `ANSWER` it (`/charly-internals:git-workflow`, verdicts, "A fix round") |
 | `VERDICT … INCONCLUSIVE` | No code finding: read the gate's `RCA` notice and classify its cause (`/charly-internals:git-workflow`, verdicts) |
-| `MERGE … BEHIND` / `DIRTY` | Take the base in as ONE local act: merge, re-gate, re-key the description, push once |
+| `VERDICT … UNJUDGED` | No verdict: the keeper's approval of the head is awaited, or a job failed before the model. Read the run (`/charly-internals:git-workflow`, verdicts) |
+| `MERGE … BEHIND` | With a merge queue, nothing: the queue merges it. Without one, take the base in as ONE local act: merge, re-gate, re-key the description, push once |
+| `MERGE … DIRTY` | It conflicts: take the base in by the same local act, and resolve the conflict in it |
 | `MERGE … auto-merge DISARMED` | Read the pull request and its checks: something removed the arm |
 | `CHECKS` | Read the failing run in full; fix it, or RCA it if it is not your change's |
 | `ASK` | Answer it within Time — `ANSWER --to <asker>`, or the verb it calls for |
@@ -62,7 +66,7 @@ harness's monitor.
 | `JOINED` | An owned thread was missing from the set read at arm: read it in full — it may already hold a verdict — then re-arm |
 | `LAPSED` | Your `RELEASE` went unanswered for Time: the issue is unowned; nothing to post |
 | `COMMENT` | Read the message and its thread in full before any other work; it obliges you only if it is addressed `To:` you |
-| `LANDING` | A `PASS` that does not merge: on a merge-queue repository enqueue it; otherwise one empty re-trigger commit, the description re-keyed to it |
+| `LANDING` | A `PASS` that does not merge: on a merge-queue repository run the passed run again, once; otherwise one empty re-trigger commit (`/charly-internals:git-workflow`, verdicts, "A PASS that does not land") |
 | `TIMEOUT` | Your own deadline passed: act on it |
 | `ARM` / `NEEDS-YOU` | The item already needed you when you armed: act as for its state, before you wait |
 

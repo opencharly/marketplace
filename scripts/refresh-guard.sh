@@ -7,15 +7,17 @@
 # a green run; this script draws the bound so the workflow can close the stale one and go on.
 #
 # A refresh PR is LIVE when it can still merge (mergeable is not CONFLICTING; UNKNOWN is
-# GitHub's lazy "not computed yet" and counts as live) and was updated within the bound. Every
-# other open refresh PR is STALE and this script names it for the workflow to close as
-# superseded before the run continues.
+# GitHub's lazy "not computed yet" and counts as live), was updated within the bound, and no
+# check on its head FAILED. A failed check makes it STALE: a refresh PR is generated output, so no
+# review round can fix a gate that fails at its head, and leaving it live halts every later
+# refresh. Every other open refresh PR is STALE and this script names it for the workflow to close
+# as superseded before the run continues.
 #
 # Usage:
 #   refresh-guard.sh list <prs.json> <now-epoch>     # print: stale numbers on stdout, one per line; then "live=<n>"
 #   refresh-guard.sh --self-test                     # run the fixture table (no network)
 #
-# The JSON is `gh pr list --json number,mergeable,updatedAt`; the bound is LIVE_SECONDS
+# The JSON is `gh pr list --json number,mergeable,updatedAt,statusCheckRollup`; the bound is LIVE_SECONDS
 # (default 86400 — one day, longer than any landing the org's validator takes).
 set -euo pipefail
 
@@ -29,6 +31,7 @@ classify() {
         | select(
             (.mergeable == "CONFLICTING")
             or (($now - (.updatedAt | fromdateiso8601)) > $max)
+            or ([.statusCheckRollup[]? | select(.conclusion == "FAILURE")] | length > 0)
           )
         | .number
     '
@@ -42,6 +45,7 @@ live_count() {
           | select(
               (.mergeable != "CONFLICTING")
               and (($now - (.updatedAt | fromdateiso8601)) <= $max)
+              and ([.statusCheckRollup[]? | select(.conclusion == "FAILURE")] | length == 0)
             )
         ] | length
     '
@@ -69,6 +73,10 @@ self_test() {
     check "old-clean" '[{"number":3,"mergeable":"MERGEABLE","updatedAt":"1970-01-01T00:00:00Z"}]' "3 " 0
     # mergeable not computed yet: live (never close on an unknown).
     check "unknown-fresh" '[{"number":4,"mergeable":"UNKNOWN","updatedAt":"1970-01-12T13:46:40Z"}]' "" 1
+    # A check failed: stale, whatever its age or mergeability.
+    check "red-check" '[{"number":7,"mergeable":"MERGEABLE","updatedAt":"1970-01-12T13:46:40Z","statusCheckRollup":[{"conclusion":"FAILURE"},{"conclusion":"SUCCESS"}]}]' "7 " 0
+    # A check still running: live (a pending gate is not a verdict).
+    check "pending-check" '[{"number":8,"mergeable":"MERGEABLE","updatedAt":"1970-01-12T13:46:40Z","statusCheckRollup":[{"conclusion":null,"status":"IN_PROGRESS"}]}]' "" 1
     # Mixed: one live, two stale — the live one suppresses the run, the stale ones are named.
     check "mixed" '[{"number":5,"mergeable":"CONFLICTING","updatedAt":"1970-01-12T13:46:40Z"},{"number":6,"mergeable":"MERGEABLE","updatedAt":"1970-01-12T13:46:40Z"},{"number":7,"mergeable":"MERGEABLE","updatedAt":"1970-01-02T00:00:00Z"}]' "5 7 " 1
     return "$fail"

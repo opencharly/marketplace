@@ -22,7 +22,7 @@ plan the task for yourself.
 6. **The pre-push self-audit** (`/charly-internals:git-workflow`), when the worker prepares a
    pull request.
 7. **Discovery commands for every moving fact**: the repo's current gate
-   (`/charly-check:check` selects it for the change class), a pin, a tag, the base's head.
+   (the gate matrix of `/charly-internals:git-workflow` selects it for the change class), a pin, a tag, the base's head.
 8. **The stop conditions**: what the worker reports instead of deciding — a premise the tree
    contradicts, a conflict with the work order the keeper named, a scope question.
 9. **Its identity**: the slug it uses, and the parent slug its `Parent:` footer field names.

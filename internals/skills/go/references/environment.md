@@ -27,6 +27,11 @@ export TMPDIR=/var/tmp/g<2 chars> GOTMPDIR=/var/tmp/g<2 chars>
   fails, unchanged.
 - **One directory per lane**, because golangci-lint's lock lives at
   `$TMPDIR/golangci-lint.lock` and parallel lanes on one `TMPDIR` collide on it.
+- **A test that binds a unix socket holds a short base of its own**, because `t.TempDir()`
+  includes the test's own name: a socket under it can exceed the 107-byte `sun_path` limit even
+  with a short `TMPDIR` and `GOTMPDIR`. The test creates a short temporary base
+  (`os.MkdirTemp("/tmp", ...)`, removed by `t.Cleanup`) and sets `TMPDIR` to it; skipping on the
+  condition hides the behaviour the test proves.
 
 ## How each failure presents
 
@@ -128,3 +133,16 @@ watching the word stop resolving.
 
 Both arms need the flag. Without it, arm 2 still succeeds — the baked binary answers once the
 project candy is gone — so the removal would tell you nothing.
+
+## A check bed whose guest runs the build under test
+
+A worktree build stamps a version no release tag names, and a nested `charly` in a guest fetches
+`github.com/opencharly/charly` at that version. The bed delivers the committed checkout into the guest
+and writes `CHARLY_REPO_OVERRIDE` where the guest reads it (`check-local-vm`, step
+`guest-project-delivered`).
+
+## A form the change itself teaches is authored after the release
+
+The required `validate / config` check runs `charly box validate` with the latest released `charly`,
+not the pull request's build. An authored form that a change's own loader adds is written into
+`charly.yml` by a second pull request, after the release the first one makes.

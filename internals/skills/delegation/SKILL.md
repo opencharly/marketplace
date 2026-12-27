@@ -10,19 +10,20 @@ description: |-
 
 ## When to load
 
-Before you start a worker of any kind, while one is running, when its report arrives, and when
-a piece of work is larger than the context you have left.
+Before you start a worker of any kind, while one is running, and when its report arrives.
 
-## Rules that never bend
+## Rules
 
 1. **You answer for everything a worker does**: its pushes, comments, claims and mistakes.
    Responsibility never moves with the task.
-2. **Delegation is the answer to context pressure.** A task larger than your remaining
-   context is decomposed and handed to workers with fresh context; "I need a fresh session"
-   is never a reason to stop.
+2. **Delegate bounded, independent work when it pays** (AGENTS.md *Delegation*): a task whose
+   inputs and deliverable can be stated in one brief, and which waits on nothing you are doing.
+   Work that needs your judgment at each step stays with you.
 3. **A brief is complete or it is not sent**: ONE task, the skills to load by path, the exact
    deliverable and how it is accepted, and the pre-push self-audit. A decision left to the
-   worker is a defect in the brief.
+   worker is a defect in the brief. A sub-agent shares its parent's harness session, so the brief
+   gives it its own slug and parent: `COORD_AGENT=<child-slug>` and `COORD_PARENT=<parent-slug>`
+   in its environment (or `--agent` and `--parent` on each command).
 4. **A brief names discovery commands, never volatile facts** — no workflow file name, pin,
    tag, branch or moving issue number. Re-verify the brief's premise against upstream before
    every dispatch.
@@ -100,7 +101,7 @@ dispatched as a fan-out until ONE repo has carried it end to end:
    and the report comes back before anything fans out.
 5. **One validator run per corrected body.** A body edit fires no run; close→reopen cancels an
    in-flight run and leaves cancelled checks on the head; a rerun without a fix spends a round of
-   the thread's auto-close budget and teaches nothing. Fix the whole body, then trigger once.
+   the thread's verdict limit and teaches nothing. Fix the whole body, then trigger once.
 
 The canary is also the answer to "may I start the wave yet?" — it is merged or it is not.
 

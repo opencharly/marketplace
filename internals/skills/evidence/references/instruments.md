@@ -46,7 +46,10 @@ direction.
   credential and model, through the same client — never a neighbour such as a list endpoint
   that answers while the call is refused. A refusal the service makes for this caller (no
   listener, a missing or spent credential, a model it does not serve) is a visible skip that
-  names it; every other answer runs the test, which judges it.
+  names it; every other answer runs the test, which judges it. The guard reads the service's
+  own state before the steps run — a credential exists AND the quota is not spent — because a
+  quota or rate-limit refusal from a call already made reads as a failure of the code under
+  test, never as a skip.
 
 ## A probe in a bed
 

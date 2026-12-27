@@ -35,7 +35,7 @@ wrong one corrected by a `Relabel:` `RCA`): a requirement an `RCA` first names r
 
 | Axis | Values | Owed |
 |---|---|---|
-| `hive:` | one area hive and any number of target hives | as the rulebook's *Hives* mandate says (the model is HIVE.md) |
+| `hive:` | one area hive and any number of target hives | as the rulebook's *Issue labels and hives* mandate says (the model is HIVE.md) |
 | `origin:` | exactly one | on every issue you file, unless its test leaves it unset |
 | `rule:` | any number | whenever a value's test admits it |
 | `design:` | any number | whenever a value's test admits it |
@@ -56,7 +56,7 @@ gh issue edit <n> -R <owner/repo> --add-label hive:<area>[,hive:<target>…],ori
 At the `PLAN`, the same command takes the values the re-derivation drops as well:
 `--remove-label <old,…> --add-label <new,…>`.
 
-## At close (the rule is the rulebook's *Issue labels*)
+## At close (the rule is the rulebook's *Issue labels and hives*)
 
 - **A relabel** outside a `PLAN` is posted as an `RCA` whose first line is
   `Relabel: <old> → <new>` and whose body names the test that decides it, then applied with

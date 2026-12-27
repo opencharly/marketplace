@@ -1,7 +1,7 @@
 ---
 name: wayvnc
 description: |-
-  WayVNC server on port tcp:5900 for remote access to Wayland desktops.
+  WayVNC server on port 5900 for remote access to Wayland desktops.
   Use when working with VNC access, remote desktop, or wayvnc configuration.
 ---
 
@@ -14,7 +14,7 @@ description: |-
 | Property | Value |
 |----------|-------|
 | Dependencies | `supervisord` |
-| Ports | `tcp:5900` (non-HTTP protocol) |
+| Ports | `5900` (non-HTTP protocol) |
 | Service | `wayvnc` (supervisord, priority 20) |
 | Install files | `task:`, `wayvnc-wrapper` |
 

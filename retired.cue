@@ -139,6 +139,30 @@ retired: [
 	"github.com/opencharly/layer-punktfunk",
 	"github.com/opencharly/layer-punktfunk-client",
 	"github.com/opencharly/pod-hermes-full",
+	// Retired by opencharly/opencharly#438, #450 and #203; archived by the keeper's decision on
+	// opencharly/opencharly#1465 (all five carry RETIRED READMEs and are unpinned).
+	"github.com/opencharly/layer-charly-openclaw",
+	"github.com/opencharly/layer-openclaw-full",
+	"github.com/opencharly/layer-openclaw-full-ml",
+	"github.com/opencharly/pod-openclaw",
+	"github.com/opencharly/plugin-group",
+	// The Lobster plugin with its fork, and the example plugins.
+	"github.com/opencharly/lobster",
+	"github.com/opencharly/plugin-example",
+	"github.com/opencharly/plugin-example-bootstrap",
+	"github.com/opencharly/plugin-example-builder",
+	"github.com/opencharly/plugin-example-command",
+	"github.com/opencharly/plugin-example-deploy",
+	"github.com/opencharly/plugin-example-dispatch",
+	"github.com/opencharly/plugin-example-external",
+	"github.com/opencharly/plugin-example-kind",
+	"github.com/opencharly/plugin-example-lifecycle",
+	"github.com/opencharly/plugin-example-require",
+	"github.com/opencharly/plugin-example-step",
+	"github.com/opencharly/plugin-example-stepkind",
+	"github.com/opencharly/plugin-example-structkind",
+	"github.com/opencharly/plugin-examplerunverb",
+	"github.com/opencharly/plugin-lobster",
 ]
 
 // Individual CARDS whose thing was consolidated or removed while its owner repo lives on

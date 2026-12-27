@@ -15,8 +15,8 @@ issue someone filed, or the work order the keeper named — and each session tak
 
 - **Start sessions, not assignments.** The keeper, or one orchestrator session that claims no
   issue itself, starts standalone sessions with `charly deploy add` and
-  `charly agent terminal launch <runtime> --target <deployment>`, where the runtime is one
-  `charly agent runtime list` reports. Each starts with its own slug, model, worktrees and
+  `charly agent terminal launch <profile> --target <deployment>`, where `<profile>` is a
+  `#TerminalProfile` (JSON or `@file`) whose runtime is one `charly agent runtime list` reports. Each starts with its own slug, model, worktrees and
   watcher, and a discovery brief: the work order and the commands that print it, never an item
   chosen for it, and how its capability profile is produced
   (`node scripts/gh/cli.ts profile --from-doctor`), so the order it lists is the one its host can

@@ -63,9 +63,9 @@ After `charly start`:
 - `curl -s http://localhost:18789/healthz` — gateway liveness
 - `charly check run check-openclaw-pod` — the family's build+runtime witness (fresh rebuild + deploy + the baked and verb checks)
 
-## Port Relay Architecture
+## Loopback relay architecture
 
-The gateway binds loopback (`--bind loopback`), so it needs no auth and the Control UI never sees a non-loopback origin; `socat` relays it from the container interface (`port_relay: 18789`).
+The gateway binds loopback (`--bind loopback`), so it needs no auth and the Control UI never sees a non-loopback origin; the `openclaw-relay` service relays it from the container interface with `socat`.
 
 ## When to Use This Skill
 

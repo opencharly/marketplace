@@ -22,6 +22,18 @@ A top-level `charly` command has its own **command skill**, named for the comman
 that provides it; a concept that several commands or candies surface (an encrypted volume, a
 sidecar) is a **topic skill**, named for the concept, whose `description:` says it is one.
 
+## Earns its place
+
+Every statement in guidance earns its place by one of five tests, or it goes:
+
+| Test | It earns its place because |
+|---|---|
+| E1 | it gives context a session cannot know from the code, `--help` or the rulebook |
+| E2 | it marks a safety boundary: an irreversible, outward-facing or guarded act |
+| E3 | it prevents a failure that recurs |
+| E4 | it states a control's contract: what a gate, hook or tool decides, and how to satisfy it |
+| E5 | it carries a judgment only the author can make |
+
 ## What it contains
 
 - **Rules** — When / Do / Done when, plus one sentence of reasoning.
@@ -48,7 +60,7 @@ description: |-
 ## When to load
 <two lines>
 
-## Rules that never bend
+## Rules
 <at most ten, numbered, highest priority first>
 
 ## The procedure
@@ -63,8 +75,10 @@ description: |-
 
 - **Order:** sections in order of use; inside a section, what is irreversible or blocks the push
   first, the normal path next, the rare case last.
-- **Budgets:** `SKILL.md` at most 150 lines, a reference at most 200. A reference covers one
-  sub-phase, carries no frontmatter, and is loaded only at the step that names it.
+- **Budgets:** `SKILL.md` at most 150 lines, a reference at most 200, a cold-read set 3 to 8
+  tasks. `scripts/check-guidance-facts.mjs` holds them, in the commit hook, `charly task verify`
+  and `pr-check`. A reference covers one sub-phase, carries no frontmatter, and is loaded only at
+  the step that names it.
 - **Pointers:** another skill is cited as `/charly-<family>:<skill>`; a rule by its id.
 - **Cold-reader tasks:** `cold-read.md` beside `SKILL.md` (`references/cold-read.md`).
 

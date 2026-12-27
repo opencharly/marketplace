@@ -11,44 +11,45 @@ description: |-
 ## When to load
 
 Before you launch `charly check run` or `charly update` on a bed, before you run several beds
-at once, and when a run fails in a way a single bed alone does not. What a bed is and which
-gate a change class needs: `/charly-check:check`.
+at once, and when a run fails in a way a single bed alone does not. What a bed is:
+`/charly-check:check`. Which gate a change class needs: `/charly-internals:git-workflow` (the gate matrix).
 
-## Rules that never bend
+## Rules
 
-1. **Only a bed marked `disposable: true`, and only through its own command.** That flag is
-   the sole authorization for an unattended destroy and rebuild.
-2. **Runs are free; the push is gated.** Run beds throughout development to prove assumptions
-   and diagnose failures. Only the full run on the final committed code authorizes the push.
-3. **No scope-shrinking flag** — `--no-rebuild`, `--keep`, a step or scenario filter — unless
-   the project's keeper named it in this turn. "To go faster" is the confession.
-4. **A full bed run is a managed background job of the persistent session.** Its exit is the
+1. **`AGENTS.md` C10, C11 and its mandate *Disposable-Only Autonomy* hold here.** The rules below
+   say only what they do not. Runs are free: run beds throughout development, to prove an
+   assumption or to diagnose a failure.
+2. **No scope-shrinking flag** (`--no-rebuild`, `--keep`, a step or scenario filter) unless the
+   project's keeper named it in this turn: `/charly-check:check`, the reference on beds and R10,
+   *Flag discipline*.
+3. **A full bed run is a managed background job of the persistent session.** Its exit is the
    wake. Never run it in the foreground under a timeout, never keep it alive with a poll loop,
    and never from a worker whose process ends when it returns: each of those orphans the bed.
-5. **The worktree's own stamped binary runs the bed, with its directory first on `PATH`**, so
+4. **The worktree's own stamped binary runs the bed, with its directory first on `PATH`**, so
    the bed's inner `charly` calls resolve it too, **and charly's repository is served from the
    same checkout** (`CHARLY_REPO_OVERRIDE=github.com/opencharly/charly=<that checkout>`): a
    check instance installs the build under test from charly's own packaging node at the running
    build's release, and a worktree build is no release, so without the override its image build
    fails to fetch it. Build it with the bootstrap script, never a bare `go build`: an unstamped
    binary fails every step that asserts the version.
-6. **Never install to the host from a worktree while work is in flight.** A host install
+5. **Never install to the host from a worktree while work is in flight.** A host install
    publishes an unmerged branch's binary to every other session.
-7. **Freeze your worktree's Go source for the length of your own run.** The binary is compared
+6. **Freeze your worktree's Go source for the length of your own run.** The binary is compared
    with the source at every heavy step, so an edit mid-run fails a green run.
-8. **One run per bed name at a time, on the whole host.** A bed's deploy names are derived
-   from its name, in every worktree; check for a live run of that name before you launch (`pgrep -fa 'charly check run <bed>'` shows every worktree's).
-9. **Never kill a running bed or roster.** A kill mid-build corrupts the image store, and a
-   kill mid-create orphans a VM. Let it finish, or tear its deploys down with `charly` verbs.
-10. **The verdict is pasted verbatim, and the exit code decides.** A summary is not proof.
+7. **One run per bed name at a time, on the whole host.** A bed's deploy names are derived
+   from its name, in every worktree; check for a live run of that name before you launch
+   (`pgrep -fa 'charly check run <bed>'` shows every worktree's).
+8. **Never kill a running bed or roster.** A kill mid-build corrupts the image store, and a
+   kill mid-create orphans a VM. Let it finish; only what a dead run left behind is torn down.
 
 ## The procedure
 
 1. **Pick a bed that exercises your tree.** A pod bed bakes the worktree's binary into the
    image and a VM bed stages it into the guest. A host-local bed runs whatever `charly` the
-   host has installed: it never tests a worktree.
+   host has installed: it never tests a worktree. A changed plugin in its own repository joins the
+   override as another pair, `github.com/opencharly/<repo>=<its worktree>`, after a comma (D-REF-9).
 2. **Build the binary** when the Go source changed: `./charly/scripts/bootstrap-charly.sh`.
-3. **Check the name is free**, on the host and in every worktree's in-flight runs.
+3. **Check that the bed's name is free** (rule 7).
 4. **Launch it as a managed background command**, from the worktree root, with `TMPDIR` on
    disk (`/charly-internals:session`, Command hygiene) — the engine's image copies follow it:
 
@@ -60,41 +61,45 @@ gate a change class needs: `/charly-check:check`.
    Several beds: one background job each, the longest first — VM and desktop beds before pod
    beds — so the wall clock is the slowest bed, not the sum. Beds that claim the same
    exclusive resource run one after another; everything else overlaps.
-5. **When it exits**, read the exit code first, then the run's `summary.yml` under `.check/`:
+5. **When it exits**, read the exit code first — the `rc=` line of the log, because the job itself
+   exits with the `echo` — then the run's `summary.yml` under `.check/`:
    0 passed, 1 infrastructure, 2 checks failed, 3 skipped for a missing host prerequisite.
 6. **A failure is a C1 finding**: RCA it (`/charly-internals:root-cause-analyzer`). To tell a
    load effect from a defect, run the failing bed once alone.
-7. **Paste the verdict** — the exit code and the per-step status — where the claim is made.
+7. **Paste the verdict verbatim** — the exit code, which decides, and the per-step status — where
+   the claim is made. A summary is not proof.
 
-**Authoring a bed that can run beside others**: no hard-coded host port — a pod deploy with no
-`port:` key is auto-allocated, a VM bed uses `port_auto` and the `auto:<guest>` forward, and
-checks reference the assigned port by variable. A pod claims a GPU as `requires_shared`;
+**Authoring a bed that can run beside others**: no hard-coded host port. A deployment publishes
+its endpoints, and a `publish` entry without a port takes one derived from the deployment's
+identity (D-PUB-3), so two beds never collide; a check reaches an endpoint by its name, never by
+a host port (D-PUB-4). A pod claims a GPU as `requires_shared`;
 `requires_exclusive` is for a VM's device passthrough.
 
 **Speed that does not shrink the proof**: a pod bed builds its image once — the fresh update
 restarts onto it; same-base beds share cached layers, so build one first; a check-only edit
 rebuilds in seconds because labels are emitted last; the stages of one build run in parallel
-up to `stage_parallelism` (ceiling `stage_parallelism_cap`) in the project's `defaults:`.
+up to `action_concurrency` (ceiling `action_concurrency_limit`) in `plugin-box`'s section of
+the local document (D-STORE-15), the machine's setting, never the project's.
 
 ## When it goes wrong
 
 | Symptom | Cause | The ONE action |
 |---|---|---|
-| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | The fix is `transient_store = true` in the host's `storage.conf`, host configuration the host's keeper controls: ask them (the work loop's question 6). A failing bed run alone only separates load from defect; fewer concurrent beds hides the lock and is no fix (C5) |
+| `database is locked` (exit 125) in several beds at once | podman's single container-store write lock under many concurrent beds | The fix is `transient_store = true` in the host's `storage.conf`, host configuration the host's keeper controls: ask them (K6). A failing bed run alone only separates load from defect; fewer concurrent beds hides the lock and is no fix (C5) |
 | `held EXCLUSIVELY by "<bed>" — cannot share it` at the first step | Two exclusive claims on one resource | Run that group one at a time; clear a stranded lease with `charly preempt` |
-| The image build fails `could not resolve ref "v<build>"` for `github.com/opencharly/charly` | The running build is no release, and nothing serves charly's repository from the checkout | Set `CHARLY_REPO_OVERRIDE` to the checkout the binary was built from (rule 5) |
+| The image build fails `could not resolve ref "v<build>"` for `github.com/opencharly/charly` | The running build is no release, and nothing serves charly's repository from the checkout | Set `CHARLY_REPO_OVERRIDE` to the checkout the binary was built from (rule 4) |
 | The same `could not resolve ref "v<build>"` inside the GUEST, while the controller has `CHARLY_REPO_OVERRIDE` set | A nested charly in the guest resolves a check instance's packaging node itself (D-CHK-4), and an export on the controller does not cross ssh | Deliver the checkout into the guest and write `CHARLY_REPO_OVERRIDE=github.com/opencharly/charly=<guest path>` where the guest's pam_env reads it (`/etc/environment`), beside the delivered project |
 | A stale-binary refusal deep inside a green run | An edit to the Go source mid-run, or a step that runs a bare `charly` and resolves the host's | The guard is right and never the defect. Rebuild, put the worktree's `bin` first on `PATH`, re-run without editing. A host step that runs charly writes `${CHARLY_BIN}`, which the runner resolves to the active binary; a guest, a unit or an ssh hop runs the build under test the bed installs, proven by `${CHARLY_VERSION}` (`/charly-check:check`). A bare `charly` in a step is a bed defect |
 | `charly version` reports `unknown` and a version step fails | The binary came from a bare `go build` | Build with the bootstrap script |
 | `Address already in use` at start | A hard-coded host port | Use auto-allocation |
 | A bed passes alone and fails in a pool | A shared ceiling, usually the store lock | First row; never call it flaky |
 | `summary.yml` says `ok: true` with zero seconds | The bed was skipped for a missing prerequisite | Read the exit code: 3 is a skip, not a pass |
-| A VM is running and no run owns it | An orphan from a killed run | `charly vm destroy <vm entity>`, then confirm with `charly vm list` |
+| A VM is running and no run owns it | An orphan from a killed run | When its bed is `disposable: true`: `charly vm destroy <vm entity>`, then confirm with `charly vm list` |
 | Every `podman images` fails after a run was killed | A half-written image in the store | Remove the image the error names through `charly clean`; if no verb reaches it, that is a product gap to fix or file |
 | An unrelated bed fails to load its project while a sibling builds in the tree | A transient, unreadable build directory | A product defect in the tree walk: RCA and fix it, never retry around it |
-| The run was started in the foreground and died at the timeout | The harness's foreground cap | Rule 4 |
+| The run was started in the foreground and died at the timeout | The harness's foreground cap | Rule 3 |
 
 ## References
 
-None. Bed definitions, the change-class gate and the flag catalogue: `/charly-check:check`.
+None. Bed definitions and the flag catalogue: `/charly-check:check`.
 Why `disposable: true` is the only authorization: `/charly-internals:disposable`.

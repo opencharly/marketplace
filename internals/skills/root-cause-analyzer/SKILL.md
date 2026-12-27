@@ -14,7 +14,7 @@ At the FIRST occurrence of anything unexpected — a failed command, a warning, 
 `INCONCLUSIVE` check, a `BLOCK` on your PR, a doc that disagrees with the tree — before any fix,
 retry or classification.
 
-## Rules that never bend
+## Rules
 
 1. **Stop at the first anomaly.** A warning is a failure, and so is text the tree contradicts.
    Nothing is "probably expected", "good enough" or "for later".
@@ -109,7 +109,7 @@ observed and expected behaviour.
 | No candidate fix works | The mechanism is wrong | Return to step 3; never ship the closest |
 | The failure "was already there before my change" | A finding with no owner yet | Classify it: fix it, or file it with its RCA — never leave it unrecorded |
 | You want to file an issue to investigate later | The RCA is not finished | Finish it; an issue states verified facts and the conclusion |
-| The gate fails in another repo because of your change | A consequence you caused | Blocking: file it there `--blocking`, post the wait on both threads, fix it producer first |
+| The gate fails in another repo because of your change | A consequence you caused | Blocking: file it there and take it down its path yourself, post the wait on both threads, fix it producer first |
 | The same class returns after each fix | Each round patched one instance | The cause is in the missed control: fix the control |
 | A text and the tree disagree | Outdated text, or a product defect | Establish which side holds the intent; fix that side and every sibling copy |
 

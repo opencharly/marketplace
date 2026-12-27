@@ -8,7 +8,8 @@ edited into shape.
 ## 1. Inventory
 
 Read every file in scope in full. Record each normative statement once in a working ledger:
-every place it occurs, its class, and its new home or the reason it goes.
+every place it occurs, its class, the test that earns it its place (E1–E5, `skill-standard.md`),
+and its new home or the reason it goes. A Rule or Procedure row that earns no test is deleted.
 
 | Class | Test | Disposition |
 |---|---|---|

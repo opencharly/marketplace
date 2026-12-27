@@ -13,10 +13,10 @@ description: |-
 Before any non-trivial work (the issue comes before the branch), whenever a finding must be
 filed, when the project's keeper names a label combination to work through, and after a merge.
 
-## Rules that never bend
+## Rules
 
-1. **Search the org before you file or start.** An issue that fits your work is taken down its
-   path, never duplicated; a second issue is duplicate work.
+1. **Search the org before you file or start** (AGENTS.md, *Issue first*): a second issue is
+   duplicate work.
 2. **An issue's description is an `ISSUE` message in HOP's issue template** (HOP.md section 12):
    `## ISSUE` and `From:`, the problem statement — what happens and what should, with the
    observed and expected behaviour — and the HOP notice, all required; a root cause analysis, a spike and remedies only when you already
@@ -25,23 +25,20 @@ filed, when the project's keeper names a label combination to work through, and 
    filing goes on the thread.
 3. **A blocker is yours.** If the finding blocks YOUR progress, take it down its path yourself —
    in this change, or producer-first in its repo. You never wait on your own issue.
-4. **A separable finding is filed and left unclaimed**, and listed under the PR description's
-   `## Filed issues`. A filed issue is the only legal deferral; claiming what you will not start
-   hides it from the session that would.
-5. **A finding raised ON your PR is never filed away.** Fix it in the next round or refute it in
-   your `ANSWER` with evidence.
-6. **Exactly one value on each of three required axes** — `category:`, `type:`, `basis:` — decided
+4. **What is filed and what is fixed is AGENTS.md's C1.** A filed finding stays unclaimed:
+   claiming what you will not start hides it from the session that would.
+5. **Exactly one value on each of three required axes** — `category:`, `type:`, `basis:` — decided
    by the tests in `references/labels.md`, never by the repository's name; plus any number of
    optional `requires:` values when the fresh proof needs a specific environment, and the
    optional `hive:`, `rule:`, `design:` and `origin:` values (`references/optional-axes.md`). There is no
    fallback value: an issue that cannot be decided is improved or split, never guessed.
-7. **Labels say what the work is, never who has it, and never live in the description.**
+6. **Labels say what the work is, never who has it, and never live in the description.**
    Ownership is HOP's: the valid `CLAIM` on the thread, which the assignee mirrors.
-8. **Close it yourself.** After the implementing PR merges, the owner posts `DONE` and closes the
-   issue. An issue without a merged PR is not resolved. A split says where the work went and
-   closes as not planned; a duplicate closes as a duplicate (`references/optional-axes.md`).
-9. **A work order is worked one cutover at a time** (`references/work-orders.md`): never claim
-   the list.
+7. **Close it yourself** (AGENTS.md, *Close out*). An issue without a merged PR is not resolved.
+   A split says where the work went and closes as not planned; a duplicate closes as a duplicate
+   (`references/optional-axes.md`).
+8. **A work order is worked one issue at a time** (AGENTS.md, *Take one issue at a time*;
+   `references/work-orders.md`).
 
 ## The procedure
 
@@ -57,7 +54,10 @@ filed, when the project's keeper names a label combination to work through, and 
    owns it, `ASK` the owner about its `PLAN` or for a share.
 3. **No issue exists.** File ONE issue in the repository whose file or output the problem
    statement quotes as wrong — when it quotes several, the one whose rule or requirement it
-   cites, else the umbrella; the `PLAN` decides where the remedy lands:
+   cites, else the umbrella; the `PLAN` decides where the remedy lands. Reproduce the defect
+   first; for a wrong command, run it, confirm it fails, and give it as `--steps`. Ask whether
+   your own change's gate and claim hold without it (AGENTS.md C1): if they do, it stays
+   unclaimed; if not, rule 3 makes it yours. An RCA you already have goes in as `--rca-file`:
 
    ```sh
    node scripts/gh/cli.ts issue --repo opencharly/<repo> --title "<the specific defect>" \
@@ -74,11 +74,13 @@ filed, when the project's keeper names a label combination to work through, and 
    block as its footer, and posts the axes and every `--requires`
    value as labels; it refuses a label the repo lacks, because GitHub would create it. A person
    files the same template through the org's issue form and picks the labels; the label audit
-   applies them and rewrites the body into the template, an `ISSUE` message from the filer. Then take the issue down its path.
+   applies them and rewrites the body into the template, an `ISSUE` message from the filer. Then take the issue down its path
+   when it blocks you (rule 3) — and after its `CLAIM`, arm the watcher (`/charly-internals:coordination`) — or leave it unclaimed.
 4. **Reference it from the PR**: `Closes <owner>/<repo>#<n>` as plain text in the description's
    `## Issue`. A reference inside backticks is code to GitHub and closes nothing.
-5. **Close it after the merge** — step 2 of close-out (`/charly-internals:git-workflow`). The tag
-   is the one `tag-on-merge` cut for the merge commit (`git ls-remote --tags origin 'v*'`):
+5. **Close it after the merge** — step 2 of close-out (`/charly-internals:git-workflow`). Read the
+   issue's state first (`gh issue view <n> --repo <owner>/<repo> --json state --jq .state`): the
+   merge closes it only when step 4's keyword fired. The tag is the one `tag-on-merge` cut for the merge commit (`git ls-remote --tags origin 'v*'`):
 
    ```sh
    node scripts/gh/cli.ts comment DONE <owner>/<repo>#<n> --confidence "<tier>" --body "Fixed: <outcome, how checked>. Merged in <owner>/<repo>#<pr> (v<CalVer>)."
@@ -92,7 +94,7 @@ A work order — "fix every issue labelled X and Y" — follows `references/work
 | Symptom | Cause | The ONE action |
 |---|---|---|
 | The wrapper refuses: "--observed is required" | The problem statement is incomplete | Reproduce it; write what you observed and what you expected |
-| The API rejects a label | The value is outside the closed set | Read `references/labels.md`; never invent a label |
+| The wrapper refuses a label | Before it files, it checks each value's axis prefix and that the repo has the label | Read `references/labels.md`; never invent a label. A taxonomy label the repo lacks is provisioned by `labels.sh sync` in opencharly/.github |
 | Two categories fit equally | Two co-equal deliverables | Split (`references/labels.md`): file both halves, then close the original naming both, `gh issue close <n> --reason "not planned"` |
 | No axis can be decided | The issue names no file, artifact or requested addition | Add the reproducing step and the artifact, then label |
 | The PR merged and the issue is still open | The closing keyword did not fire | Step 5 |
