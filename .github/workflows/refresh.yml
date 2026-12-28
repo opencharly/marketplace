@@ -31,12 +31,14 @@ on:
     - cron: '41 4 * * *'   # daily 04:41 UTC — after the umbrella's 03:17 sync
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   refresh:
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
     # The runners on one fleet host share /tmp: every file this job makes is under $RUNNER_TEMP.
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'opencharly-ubuntu' }}
     # The pinned charly is built from source into .ci/charly/bin, so charly treats it as a
@@ -47,7 +49,7 @@ jobs:
     env:
       CHARLY_PLUGIN_ONLY: "1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The FULL history, not a depth-1 clone: the consumer-currency report judges each
           # consumer's recorded pin with `git merge-base --is-ancestor`, and on a SHALLOW

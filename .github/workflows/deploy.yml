@@ -26,16 +26,18 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Never let two runs of the same ref race; the later one wins.
+# Two runs of the same ref never race. On a pull request the later one wins; on `main` it waits, so no push cuts a
+# deployment short.
 concurrency:
   group: marketplace-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
   build:
+    timeout-minutes: 45
     # A FORK PR runs untrusted code and never lands on the fleet: the runners are long-lived
     # and keep state between jobs.
     runs-on: ${{ (github.event.pull_request.head.repo.fork == true) && 'ubuntu-latest' || (vars.CI_RUNNER_LABEL || 'opencharly-ubuntu') }}
@@ -47,7 +49,7 @@ jobs:
     env:
       CHARLY_PLUGIN_ONLY: "1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The body lint calibrates against merged bodies read from history at a pinned
           # commit (scripts/merged_corpus.py), so the checkout carries the full history.
@@ -138,6 +140,7 @@ jobs:
           path: _site
 
   deploy:
+    timeout-minutes: 15
     needs: build
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ vars.CI_RUNNER_LABEL || 'opencharly-ubuntu' }}
