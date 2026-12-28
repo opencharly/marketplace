@@ -9,19 +9,19 @@ import:
   distro-cachyos: '@github.com/opencharly/distro-cachyos:v2026.343.1134'
   distro-debian: '@github.com/opencharly/distro-debian:v2026.342.1614'
   distro-ubuntu: '@github.com/opencharly/distro-ubuntu:v2026.347.0801'
-  charly: '@github.com/opencharly/charly:v2026.361.1158'
+  charly: '@github.com/opencharly/charly:v2026.362.1053'
   plugin-egress: '@github.com/opencharly/plugin-egress:v2026.347.1107'
   plugin-marketplace: '@github.com/opencharly/plugin-marketplace:v2026.361.1400'
   plugin-deploy-vm: '@github.com/opencharly/plugin-deploy-vm:v2026.348.0512'
-  opencharly: '@github.com/opencharly/opencharly:v2026.361.1502'
-  spec: '@github.com/opencharly/spec:v0.2026361.612'
-  sdk: '@github.com/opencharly/sdk:v0.2026361.943'
+  opencharly: '@github.com/opencharly/opencharly:v2026.362.1325'
+  spec: '@github.com/opencharly/spec:v0.2026362.1306'
+  sdk: '@github.com/opencharly/sdk:v0.2026362.1250'
   plugin-box: '@github.com/opencharly/plugin-box:v2026.361.0731'
   plugin-migrate: '@github.com/opencharly/plugin-migrate:v2026.351.0202'
   plugin-docs: '@github.com/opencharly/plugin-docs:v2026.346.0654'
   plugin-secret: '@github.com/opencharly/plugin-secret:v2026.361.0141'
   plugin-settings: '@github.com/opencharly/plugin-settings:v2026.341.1609'
-  plugin-mcp: '@github.com/opencharly/plugin-mcp:v2026.361.1237'
+  plugin-mcp: '@github.com/opencharly/plugin-mcp:v2026.362.1015'
   layer-charly-check: '@github.com/opencharly/layer-charly-check:v2026.361.0027'
   layer-strata: '@github.com/opencharly/layer-strata:v2026.348.0323'
   pod-strata: '@github.com/opencharly/pod-strata:v2026.348.0904'
@@ -31,7 +31,7 @@ import:
   plugin-pod: '@github.com/opencharly/plugin-pod:v2026.351.0041'
   plugin-review: '@github.com/opencharly/plugin-review:v2026.361.0639'
   plugin-agent: '@github.com/opencharly/plugin-agent:v2026.341.1442'
-  plugin-candy: '@github.com/opencharly/plugin-candy:v2026.357.0517'
+  plugin-candy: '@github.com/opencharly/plugin-candy:v2026.362.1252'
   plugin-cardwire: '@github.com/opencharly/plugin-cardwire:v2026.346.1138'
   plugin-bpf: '@github.com/opencharly/plugin-bpf:v2026.342.1532'
   plugin-feature: '@github.com/opencharly/plugin-feature:v2026.348.1137'
@@ -148,7 +148,7 @@ import:
   plugin-openclaw: '@github.com/opencharly/plugin-openclaw:v2026.348.0015'
   plugin-media: '@github.com/opencharly/plugin-media:v2026.342.1715'
   plugin-doctor: '@github.com/opencharly/plugin-doctor:v2026.361.0712'
-  plugin-alias: '@github.com/opencharly/plugin-alias:v2026.341.1724'
+  plugin-alias: '@github.com/opencharly/plugin-alias:v2026.362.0253'
   plugin-enc: '@github.com/opencharly/plugin-enc:v2026.347.1107'
   plugin-status: '@github.com/opencharly/plugin-status:v2026.347.1125'
   plugin-clean: '@github.com/opencharly/plugin-clean:v2026.348.1117'
@@ -200,7 +200,7 @@ charly-plugins:
         bundle: charly-pod-verbs
         caption: OpenCharly Pod-verbs
         category: commands
-        description: "Pod-lifecycle CLI verbs served by candy/plugin-pod \u2014 cp (host<->container copy), volume (list/reset named volumes), restart."
+        description: "Pod-lifecycle CLI verbs served by plugin-pod \u2014 cp (host<->container copy), volume (list/reset named volumes), restart."
         keyword:
         - charly
         - pod
@@ -214,7 +214,7 @@ charly-plugins:
         bundle: charly-agent
         caption: OpenCharly Agent
         category: commands
-        description: The `charly tui` terminal UI for the agent control plane (candy/plugin-agent).
+        description: The `charly tui` terminal UI for the agent control plane (plugin-agent).
         keyword:
         - charly
         - agent
@@ -263,7 +263,7 @@ charly-plugins:
         bundle: charly-authoring
         caption: OpenCharly Authoring
         category: commands
-        description: The `charly box add-candy/cat/fetch/labels/refresh/rm-candy/set/write` authoring verbs served by candy/plugin-authoring.
+        description: The `charly box add-candy/cat/fetch/labels/refresh/rm-candy/set/write` authoring verbs served by plugin-authoring.
         keyword:
         - charly
         - authoring
@@ -275,7 +275,7 @@ charly-plugins:
         bundle: charly-candy-cli
         caption: OpenCharly Candy-cli
         category: commands
-        description: The `charly candy` authoring surface served by candy/plugin-candy.
+        description: The `charly candy` authoring surface served by plugin-candy.
         keyword:
         - charly
         - candy
@@ -286,7 +286,7 @@ charly-plugins:
         bundle: charly-bpf
         caption: OpenCharly Bpf
         category: commands
-        description: The `charly bpf` eBPF program surface served by candy/plugin-bpf.
+        description: The `charly bpf` eBPF program surface served by plugin-bpf.
         keyword:
         - charly
         - bpf
@@ -297,7 +297,7 @@ charly-plugins:
         bundle: charly-cardwire
         caption: OpenCharly Cardwire
         category: commands
-        description: The `charly cardwire` surface served by candy/plugin-cardwire.
+        description: The `charly cardwire` surface served by plugin-cardwire.
         keyword:
         - charly
         - cardwire
